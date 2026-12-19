@@ -81,7 +81,7 @@
   --bg: #0b0b0c;
   --surface: #161618;
   --surface-solid: #161618;
-  --surface-2: var(--surface-2);
+  --surface-2: #1f1f22;
   --surface-3: #2a2a2e;
   --glass:rgba(var(--glass-rgb),0.78);
   --glass-border:rgba(var(--ov),0.08);
@@ -89,7 +89,7 @@
   --card-shadow:0 0 0 1px rgba(var(--ov),0.05);
   --text: #f4f4f5;
   --text-2: #8a8a90;
-  --text-3: #5c5c63;
+  --text-3: #6f6f77;
   --accent: #3ddc97;
   --accent-2: #3ddc97;
   --accent-light:rgba(61,220,151,0.12);
@@ -331,6 +331,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-name{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx-sub{font-size:12px;color:var(--text-2);margin-top:2px;display:flex;align-items:center;gap:5px}
 .tx-sub-dot{color:var(--text-3)}
+.tx-sub-time{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--text-3)}
 .tx-amt{text-align:right;flex-shrink:0}
 .tx-amt-main{font-size:17px;font-weight:600;color:var(--text)}
 .tx-amt-fx{font-size:11px;color:var(--text-2);margin-top:1px}
@@ -442,7 +443,22 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .person-bal-name{font-size:14px;font-weight:600}
 .person-bal-sub{font-size:11px;color:var(--text-2);margin-top:1px}
 .person-bal-net{font-size:15px;font-weight:700;text-align:right;flex-shrink:0}
+.person-bal-row.summary-click:active{opacity:1;background:rgba(var(--ov),.05)}
 
+/* balance page: total by category */
+.cat-total-head{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 10px;font-size:13px;color:var(--text-2);border-bottom:.5px solid var(--sep)}
+.cat-total-sum{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.cat-total-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:.5px solid var(--sep);cursor:pointer}
+.cat-total-row:last-child{border-bottom:none}
+.cat-total-row:active{background:rgba(var(--ov),.05)}
+.cat-total-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:var(--cat-c);background:color-mix(in srgb,var(--cat-c) 16%,transparent)}
+.cat-total-info{flex:1;min-width:0}
+.cat-total-top{display:flex;align-items:baseline;gap:8px}
+.cat-total-top .cat-name{font-weight:600}
+.cat-total-amt{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:var(--text);flex-shrink:0}
+.cat-total-bar{height:4px;margin-top:6px;border-radius:2px;background:rgba(var(--ov),.08);overflow:hidden}
+.cat-total-bar>div{height:100%;border-radius:2px}
+.cat-total-pct{width:36px;text-align:right;font-family:var(--num);font-size:12px;color:var(--text-2);flex-shrink:0}
 .settle-row{display:flex;align-items:center;padding:11px 16px;border-bottom:.5px solid var(--sep);gap:8px}
 .settle-row:last-child{border-bottom:none}
 .settle-from{font-size:14px;font-weight:600;color:var(--text);flex-shrink:0}
@@ -839,14 +855,14 @@ input,textarea,select{caret-color:var(--accent)}
 /* round 6 */
 .tx-card{padding:10px 13px;gap:11px;margin-bottom:6px}
 .tx-name{font-size:13px;font-weight:500}
-.tx-sub{font-size:10.5px;margin-top:1px}
+.tx-sub{font-size:11px;margin-top:2px}
 .tx-amt-main{font-size:13.5px}
-.tx-amt-fx{font-size:10px}
+.tx-amt-fx{font-size:10.5px}
 .tx-cat-avatar{width:30px;height:30px;font-size:15px}
-.tx-group-hdr{font-size:10px;margin:16px 4px 7px}
+.tx-group-hdr{font-size:11px;margin:18px 4px 8px}
 .tx-group-sum{font-size:11px}
-.tx-dl{font-size:10.5px}
-.tx-dv{font-size:12.5px}
+.tx-dl{font-size:11.5px}
+.tx-dv{font-size:13px}
 .tx-hero-amt{font-size:21px}
 .trend-12{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 8px}
 .trend-12>div{background:rgba(var(--ov),.04);border-radius:12px;padding:8px 10px;min-width:0}
@@ -2754,7 +2770,9 @@ function mergeById(localItems=[], remoteItems=[]){
 
 function stripUndefined(value){
   if(Array.isArray(value)) return value.map(stripUndefined).filter(v=>v!==undefined);
-  if(value && typeof value==='object'){
+  // only rebuild plain objects: Firestore values such as serverTimestamp(), Timestamp and Date must stay as they are,
+  // otherwise a new record's "Added" time is saved as an empty map and never shows
+  if(value && typeof value==='object' && Object.getPrototypeOf(value)===Object.prototype){
     const out={};
     Object.entries(value).forEach(([k,v])=>{
       if(v===undefined) return;
@@ -2979,7 +2997,7 @@ function subscribeToTx(){
     snap.docChanges().forEach(ch=>{
       const id=ch.doc.id;
       if(ch.type==='removed') list=list.filter(t=>t.id!==id);
-      else list=mergeTxLists(list,[{id,...ch.doc.data(),ledgerId}]);
+      else list=mergeTxLists(list,[{id,...ch.doc.data({serverTimestamps:'estimate'}),ledgerId}]);
     });
     if(!snap.docChanges().length){
       list=mergeTxLists(list, snap.docs.map(d=>({id:d.id,...d.data(),ledgerId})));
@@ -2994,7 +3012,7 @@ function subscribeToTx(){
 
 function subscribeToBundles(ledgerId){
   const now=new Date(), keys=[-2,-1,0,1,2].map(k=>{ const d=new Date(now.getFullYear(),now.getMonth()+k,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });
-  const curKey=keys[2]; let healed=false;
+  const curKey=keys[2], healed=new Set();
   const unsubs=keys.map(key=>onSnapshot(bundleRef(ledgerId,key),snap=>{
     if(ledgerId!==currentLedgerId()) return;
     // replace this month's records with the bundle's (covers adds, edits and deletes from any device)
@@ -3003,15 +3021,17 @@ function subscribeToBundles(ledgerId){
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
     renderAll(); setSyncDot('ok');
     // self-check: if this month's count disagrees with the stats (e.g. a device on an older app version added a record), rebuild just this month
-    if(key===curKey&&!healed){ healed=true; healBundleMonth(ledgerId,key,fresh); }
+    // records saved by older versions lost their "Added" time in the bundle: rebuild that month from the records once
+    const broken=fresh.some(t=>t._created?._methodName||t._updated?._methodName);
+    if(!healed.has(key)&&(key===curKey||broken)){ healed.add(key); healBundleMonth(ledgerId,key,fresh,broken); }
   },err=>{ console.error(err); setSyncDot('err'); }));
   unsub=()=>unsubs.forEach(f=>f());
 }
-async function healBundleMonth(lid,key,fresh){
+async function healBundleMonth(lid,key,fresh,broken=false){
   try{
     const st=statsForLedger(lid).month?.[key];
     const n=fresh.filter(t=>t.status==='completed'&&t.type==='expense').length;
-    if(!st||Number(st.count||0)===n) return;
+    if(!broken&&(!st||Number(st.count||0)===n)) return;
     const [y,m]=key.split('-').map(Number), end=`${key}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
     const snap=await getDocs(query(ledgerCol(),where('date','>=',`${key}-01`),where('date','<=',end)));
     const tx={}; snap.docs.forEach(d=>{ tx[d.id]=bundleRecord({...d.data(),ledgerId:lid}); });
@@ -3420,7 +3440,7 @@ function bundleDel(lid,id,date){
   const key=monthKeyOf(date); if(!usesBundles(lid)||!/^\d{4}-\d{2}$/.test(key)) return;
   fire(updateDoc(bundleRef(lid,key),new FieldPath('tx',id),deleteField()).catch(()=>{}),'bundle');
 }
-const bundleList=(snapDoc,lid)=>Object.entries(snapDoc.data()?.tx||{}).map(([id,r])=>({id,...r,ledgerId:lid}));
+const bundleList=(snapDoc,lid)=>Object.entries(snapDoc.data({serverTimestamps:'estimate'})?.tx||{}).map(([id,r])=>({id,...r,ledgerId:lid}));
 // all records for these months, from bundles (one read per month)
 async function txsFromBundles(lid,fromKey,toKey){
   const q=query(collection(db,'ledgers',lid,'meta'),where(documentId(),'>=','bundle-'+fromKey),where(documentId(),'<=','bundle-'+toKey));
@@ -4914,10 +4934,12 @@ function renderTxCard(t){
   const avatarClass=`tx-cat-avatar${isTransfer?' transfer':''}`;
   if(isTransfer){
     nameHtml=`<div class="tx-name tx-transfer-name"><span>${escapeHtml(personName(t.fromPersonId))}</span><svg class="ic tx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${escapeHtml(personName(t.toPersonId))}</span></div>`;
+    if(t.time&&/^\d{1,2}:\d{2}/.test(t.time)) subParts.push(`<span class="tx-sub-time">${String(t.time).slice(0,5).padStart(5,'0')}</span>`);
     subParts.push(`<span class="tx-sub-transfer">Transfer</span>`);
     if(t.remark) subParts.push(escapeHtml(String(t.remark)));
   } else {
     nameHtml=`<div class="tx-name">${t.itemName||'—'}</div>`;
+    if(t.time&&/^\d{1,2}:\d{2}/.test(t.time)) subParts.push(`<span class="tx-sub-time">${String(t.time).slice(0,5).padStart(5,'0')}</span>`);
     subParts.push(catName(t.categoryId));
     subParts.push(t._virtual&&!t.paidByPersonId?'Ask payer when due':`Paid by ${personName(t.paidByPersonId)}`);
     if(t.recurringRuleId) subParts.push('<span><span class="recur-dot"></span>Recurring</span>');
@@ -6103,11 +6125,30 @@ function renderSettle(){
   } else {
     html+=`<div class="card"><div style="padding:16px;text-align:center;color:var(--text-2);font-size:14px">${ic('checkCircle','lead')}All settled up</div></div>`;
   }
+  html+=renderCategoryTotals(scope);
   // assets are personal, not per-ledger: show them only on the first ledger in the list
   const firstLedgerId=(cfg.ledgers||[])[0]?.id||SHARED_LEDGER_ID;
   if(currentLedgerId()===firstLedgerId) html+=renderAssetsSection();
   body.innerHTML=html;
   requestAnimationFrame(()=>placeAssetThumb(false));
+}
+
+// all-time spending per category in this ledger (from the stats, so no records are read)
+function renderCategoryTotals(scope){
+  const cats=Object.entries(scope.cats||{}).filter(([,v])=>Number(v)>0.005).sort((a,b)=>b[1]-a[1]);
+  if(!cats.length) return '';
+  const total=cats.reduce((s,[,v])=>s+Number(v),0);
+  const year=new Date().getFullYear();
+  return `<div class="sec-label sec-split"><span>By category</span><span>${baseCur()}</span></div><div class="card cat-total-card">
+    <div class="cat-total-head"><span>Total</span><span class="cat-total-sum">${fmtBase(total)}</span></div>`
+    +cats.map(([catId,v])=>`<div class="cat-total-row" onclick="${isUtilityCategoryId(catId)?`openUtilitySummary(${year})`:`openCategorySummary('${catId}',${year})`}">
+      <div class="cat-total-ic" style="--cat-c:${catColor(catId)}">${ic(catIconKey(catId))}</div>
+      <div class="cat-total-info">
+        <div class="cat-total-top"><span class="cat-name">${catName(catId)}</span><span class="cat-total-amt">${fmtBase(v)}</span></div>
+        <div class="cat-total-bar"><div style="width:${(v/cats[0][1]*100).toFixed(1)}%;background:${catColor(catId)}"></div></div>
+      </div>
+      <div class="cat-total-pct">${Math.round(v/total*100)}%</div>
+    </div>`).join('')+`</div>`;
 }
 
 // ════════════════════════════════════════════════
