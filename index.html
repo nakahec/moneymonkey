@@ -71,8 +71,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.9.05">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=1.9.05">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.9.06">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=1.9.06">
 <style>
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    TOKENS
@@ -331,7 +331,6 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-name{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx-sub{font-size:12px;color:var(--text-2);margin-top:2px;display:flex;align-items:center;gap:5px}
 .tx-sub-dot{color:var(--text-3)}
-.tx-sub-time{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--text-3)}
 .tx-amt{text-align:right;flex-shrink:0}
 .tx-amt-main{font-size:17px;font-weight:600;color:var(--text)}
 .tx-amt-fx{font-size:11px;color:var(--text-2);margin-top:1px}
@@ -4934,12 +4933,10 @@ function renderTxCard(t){
   const avatarClass=`tx-cat-avatar${isTransfer?' transfer':''}`;
   if(isTransfer){
     nameHtml=`<div class="tx-name tx-transfer-name"><span>${escapeHtml(personName(t.fromPersonId))}</span><svg class="ic tx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${escapeHtml(personName(t.toPersonId))}</span></div>`;
-    if(t.time&&/^\d{1,2}:\d{2}/.test(t.time)) subParts.push(`<span class="tx-sub-time">${String(t.time).slice(0,5).padStart(5,'0')}</span>`);
     subParts.push(`<span class="tx-sub-transfer">Transfer</span>`);
     if(t.remark) subParts.push(escapeHtml(String(t.remark)));
   } else {
     nameHtml=`<div class="tx-name">${t.itemName||'—'}</div>`;
-    if(t.time&&/^\d{1,2}:\d{2}/.test(t.time)) subParts.push(`<span class="tx-sub-time">${String(t.time).slice(0,5).padStart(5,'0')}</span>`);
     subParts.push(catName(t.categoryId));
     subParts.push(t._virtual&&!t.paidByPersonId?'Ask payer when due':`Paid by ${personName(t.paidByPersonId)}`);
     if(t.recurringRuleId) subParts.push('<span><span class="recur-dot"></span>Recurring</span>');
@@ -6571,7 +6568,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.05</div>
+      <div>v1.9.06</div>
       <div>Last updated: 2026-11-21</div>
     </div>
   `;
