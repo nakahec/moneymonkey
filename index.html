@@ -71,8 +71,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.9.06">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=1.9.06">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.9.07">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=1.9.07">
 <style>
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    TOKENS
@@ -5666,6 +5666,16 @@ window.deleteRecurring=async function(id){
 let trendSel=null;
 const monYr=(m,y)=>window.UI_LANG==='zh'?`${y}年${m+1}月`:`${MON[m]} ${y}`;
 const MON=window.UI_LANG==='zh'?['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// Trend leaves out travel: any category named 旅行 / Travel
+function isTravelCat(id){ const c=catObj(id); return !!c && /旅行|travel/i.test(`${c.name||''} ${c.nameEn||''}`); }
+function withoutTravel(cats){ return Object.fromEntries(Object.entries(cats||{}).filter(([id])=>!isTravelCat(id))); }
+// Charlie's and Ivan's share of this month's travel spending (the part of the Trend total to leave out)
+function travelShareForMonth(key){
+  const pc=statsForLedger(currentLedgerId()).month?.[key]?.pc;
+  if(pc) return Object.entries(pc).reduce((s,[pid,cats])=>isSummaryMemberId(pid)?s+Object.entries(cats||{}).reduce((a,[c,v])=>isTravelCat(c)?a+Number(v||0):a,0):s,0);
+  return (txs||[]).filter(t=>t.status==='completed'&&t.type==='expense'&&isTravelCat(t.categoryId)&&String(t.date||'').startsWith(key))
+    .reduce((s,t)=>s+(t.usedByPersonIds||[]).filter(isSummaryMemberId).length*Number(t.baseAmount||0)/((t.usedByPersonIds||[]).length||1),0);
+}
 function trendMonths(){
   const st=statsForLedger(currentLedgerId());
   const keys=Object.keys(st.month||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)&&Number(st.month[k]?.count||0)>0).sort();
@@ -5680,7 +5690,7 @@ function trendMonths(){
   while(y<ey||(y===ey&&m<=em)){
     const key=`${y}-${String(m).padStart(2,'0')}`;
     const scope=st.month?.[key];
-    out.push({key,y,m:m-1,total:monthMemberTotalForSummary(y,m-1),count:Number(scope?.count||0),cats:scope?.cats||{}});
+    out.push({key,y,m:m-1,total:Math.max(0,monthMemberTotalForSummary(y,m-1)-travelShareForMonth(key)),count:Number(scope?.count||0),cats:withoutTravel(scope?.cats)});
     m++; if(m>12){m=1;y++;}
   }
   return out;
@@ -6018,10 +6028,10 @@ function renderTrend(body){
 window.selectTrendCat=function(id){ keepTrendAnchor(()=>{ trendCat=id; window._trendKeepScroll=true; renderSummary(); }); };
 function trendByPersonHtml(sel){
   const fromStats=pcFromStats([sel.key]);
-  if(fromStats) return renderByPersonCats(fromStats,sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:13px">No spending this month</div>`;
+  if(fromStats) return renderByPersonCats(Object.fromEntries(Object.entries(fromStats).map(([pid,cats])=>[pid,withoutTravel(cats)])),sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:13px">No spending this month</div>`;
   const yk=`${currentLedgerId()}:${sel.y}`;
   if(!_yearTxsCache[yk]){ ensureYearTxs(sel.y).then(()=>{ keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }); }).catch(()=>{}); }
-  const list=(_yearTxsCache[yk]||txs||[]).filter(t=>String(t.date||'').startsWith(sel.key));
+  const list=(_yearTxsCache[yk]||txs||[]).filter(t=>String(t.date||'').startsWith(sel.key)&&!isTravelCat(t.categoryId));
   return renderByPersonCats(catsByPersonFromList(list),sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:13px">No spending this month</div>`;
 }
 // keep the chart you tapped in the same spot on screen (the cards above it change height between months)
@@ -6568,7 +6578,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.06</div>
+      <div>v1.9.07</div>
       <div>Last updated: 2026-11-21</div>
     </div>
   `;
