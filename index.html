@@ -1440,10 +1440,10 @@ body::after{content:'';display:block;height:1px}
 
 /* ── number pad: big plain figures, round glass keys ── */
 .numpad-sheet .sheet-title{text-align:center;padding-bottom:0!important}
-#sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 16px 14px;padding:6px 4px 0;text-align:center}
+#sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 24px 14px;padding:6px 0 0;text-align:right}
 .np-cur{margin-top:8px;font:600 13px/1 var(--num);letter-spacing:.08em;color:var(--gl-on);height:14px}
 #sheet-numpad .np-expr{font-family:var(--num);font-size:15px;line-height:20px;height:20px;color:var(--text-2);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;min-height:70px;color:var(--text);white-space:nowrap}
+#sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;display:block;height:70px;min-height:0;line-height:70px;color:var(--text);white-space:nowrap} /* block, not flex: the auto-shrink can't see text spilling off the left of a flex box */
 #sheet-numpad .amount-number.small{font-size:46px}
 #sheet-numpad .amount-cur-pick{margin:0 20px 16px;padding:4px}
 #sheet-numpad .cur-pill{padding:9px 4px}
@@ -1470,7 +1470,7 @@ body::after{content:'';display:block;height:1px}
 #sheet-numpad .numpad-action:active{transform:scale(1.03);opacity:1;transition-duration:.06s}
 #sheet-numpad .numpad-action.cancel{background:rgba(var(--ov),.085)!important;border:none!important;box-shadow:none!important;color:var(--text)}
 #sheet-numpad .numpad-action.ok.no-amt{opacity:.45}
-@media (max-height:700px){#sheet-numpad .npk{height:52px}#sheet-numpad .amount-number{min-height:58px;font-size:50px}}
+@media (max-height:700px){#sheet-numpad .npk{height:52px}#sheet-numpad .amount-number{height:58px;line-height:58px;font-size:50px}}
 
 /* + menu: glass, rising from the bottom-bar button */
 .am-ov{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,0);transition:background .2s}
@@ -6931,7 +6931,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.15</div>
+      <div>v1.9.16</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
