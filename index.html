@@ -1001,8 +1001,8 @@ input,textarea,select{caret-color:var(--accent)}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* the page behind is drawn by liquidGL (not while its picture is of another page: then only the tint shows) */
-html.lg-on:not(.lg-stale) #app>:is(.tab-bar,.pin),html.lg-on:not(.lg-stale) #fab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.lg-stale canvas[data-liquid-ignore]{visibility:hidden}
+html.lg-on:not(.lg-stale):not(.lg-lost) #app>:is(.tab-bar,.pin),html.lg-on:not(.lg-stale):not(.lg-lost) #fab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lg-stale canvas[data-liquid-ignore],html.lg-lost canvas[data-liquid-ignore]{visibility:hidden!important}
 /* what's on the glass */
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
@@ -2489,7 +2489,7 @@ async function fetchFxFrankfurter(currency,date){
   const bc=baseCur().toUpperCase();
   currency=currency.toUpperCase();
   if(!frankfurterSupported(currency)||!frankfurterSupported(bc)) throw new Error('Frankfurter unsupported currency');
-  const r=await fetchWithTimeout(`https://api.frankfurter.app/${date}?from=${encodeURIComponent(currency)}&to=${encodeURIComponent(bc)}`, {}, 4500);
+  const r=await fetchWithTimeout(`https://api.frankfurter.dev/v1/${date}?from=${encodeURIComponent(currency)}&to=${encodeURIComponent(bc)}`, {}, 4500);
   if(!r.ok) throw new Error('Frankfurter HTTP '+r.status);
   const j=await r.json();
   const rate=j?.rates?.[bc];
@@ -2550,26 +2550,47 @@ function nearRawFx(cur,date,maxDays=5){
 async function fetchRawFx(cur,date){
   // X → AUD for this date; Frankfurter first (fast, CORS-friendly), then Yahoo
   if(frankfurterSupported(cur)){
-    const r=await fetchWithTimeout(`https://api.frankfurter.app/${date}?from=${cur}&to=${FX_ANCHOR}`,{},3000);
+    const r=await fetchWithTimeout(`https://api.frankfurter.dev/v1/${date}?from=${cur}&to=${FX_ANCHOR}`,{},3000);
     if(r.ok){ const j=await r.json(); const v=Number(j?.rates?.[FX_ANCHOR]); if(v>0) return {rate:v,source:'frankfurter',sourceDate:j.date||date}; }
   }
+  // backup: free daily rates on jsDelivr (covers TWD, which Frankfurter lacks)
+  try{
+    const c=yahooCurrency(cur).toLowerCase(), a=FX_ANCHOR.toLowerCase(), tag=date>=isoDate()?'latest':date;
+    const urls=[`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${tag}/v1/currencies/${c}.json`,`https://${tag}.currency-api.pages.dev/v1/currencies/${c}.json`];
+    return await Promise.any(urls.map(async u=>{ const r=await fetchWithTimeout(u,{},3500); if(!r.ok) throw 0; const j=await r.json(); const v=Number(j?.[c]?.[a]); if(!(v>0)) throw 0; return {rate:v,source:'currency-api',sourceDate:j.date||date}; }));
+  }catch(e){}
   const pair=`${yahooCurrency(cur)}${FX_ANCHOR}=X`, t0=Math.floor(new Date(date+'T00:00:00Z').getTime()/1000)-4*86400, t1=t0+6*86400;
   const url=`https://query1.finance.yahoo.com/v8/finance/chart/${pair}?interval=1d&period1=${t0}&period2=${t1}`;
   const read=async u=>{ const r=await fetchWithTimeout(u,{},3500); const j=await r.json(); const res=j?.chart?.result?.[0]; const ts=res?.timestamp||[], cl=res?.indicators?.quote?.[0]?.close||[];
     let best=null; ts.forEach((t,i)=>{ const d=isoDate(new Date(t*1000)); if(cl[i]>0&&d<=date) best={rate:Number(cl[i]),source:'yahoo',sourceDate:d}; }); if(!best) throw 0; return best; };
   return await Promise.any([read(url),read(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`)]);
 }
+const _fxFresh={}; // "CUR|date" -> time of the last successful lookup on this device
 async function ensureRawFx(cur,date,force){
-  if(cur===FX_ANCHOR) return;
+  if(cur===FX_ANCHOR) return true;
   if(date>isoDate()) date=isoDate(); // no rate exists for a future date yet: use today's, and don't save it under that day
-  if(!force&&cfg.fxRates?.[date]?.[cur]!=null) return;
+  if(!force&&cfg.fxRates?.[date]?.[cur]!=null) return true;
   // use a recent stored rate straight away for past dates; only today/new dates need a lookup
-  if(!force&&date<isoDate()&&nearRawFx(cur,date,4)!=null) return;
+  if(!force&&date<isoDate()&&nearRawFx(cur,date,4)!=null) return true;
+  if(force&&Date.now()-(_fxFresh[cur+'|'+date]||0)<600000) return true;
   try{
     const out=await fetchRawFx(cur,date);
     setFxRateForDate(cur,date,out.rate,out); queueFxShare(date,cur,out.rate);
+    _fxFresh[cur+'|'+date]=Date.now();
     cfg.fxLastUpdated=isoDate(); saveCfg();
-  }catch(e){ console.warn('FX lookup failed',cur,date); }
+    return true;
+  }catch(e){ console.warn('FX lookup failed',cur,date); return false; }
+}
+// Look the rate up again from the rate service (used when an entry is edited).
+// Returns the rate, or null if the lookup failed or took too long.
+async function refreshFxRate(currency,date,maxWaitMs=6000){
+  currency=(currency||baseCur()).toUpperCase();
+  if(currency===baseCur()) return 1;
+  const need=[currency,baseCur()].filter(c=>c!==FX_ANCHOR);
+  const ok=await Promise.race([Promise.all(need.map(c=>ensureRawFx(c,date,true))).then(r=>r.every(Boolean)),new Promise(r=>setTimeout(()=>r(false),maxWaitMs))]);
+  if(!ok) return null;
+  const rate=Number(fxRateForDate(currency,date));
+  return Number.isFinite(rate)&&rate>0?rate:null;
 }
 async function ensureFxRateForDate(currency,date,{force=false,quiet=true,maxWaitMs=2500}={}){
   currency=(currency||baseCur()).toUpperCase();
@@ -2595,7 +2616,7 @@ async function syncFxRates(){
   const fxCurs=CURRENCIES.filter(c=>c!==FX_ANCHOR&&frankfurterSupported(c));
   if(fxCurs.every(have)) return;
   try{
-    const r=await fetchWithTimeout(`https://api.frankfurter.app/latest?from=${FX_ANCHOR}&to=${fxCurs.join(',')}`,{},5000);
+    const r=await fetchWithTimeout(`https://api.frankfurter.dev/v1/latest?from=${FX_ANCHOR}&to=${fxCurs.join(',')}`,{},5000);
     const j=await r.json(); const d=j.date||today;
     Object.entries(j.rates||{}).forEach(([c,v])=>{ if(Number(v)>0){ const raw=1/Number(v); setFxRateForDate(c,d,raw,{source:'frankfurter',sourceDate:d}); queueFxShare(d,c,raw); } });
     cfg.fxLastUpdated=today; saveCfg();
@@ -2623,7 +2644,7 @@ async function downloadFxRates(){
       // Try Frankfurter bulk (supports EUR-family currencies)
       if(frankfurterSupported(sym)&&frankfurterSupported(bc)){
         try{
-          const r=await fetch(`https://api.frankfurter.app/${from}..${to}?from=${sym}&to=${bc}&amount=1`);
+          const r=await fetch(`https://api.frankfurter.dev/v1/${from}..${to}?from=${sym}&to=${bc}&amount=1`);
           if(r.ok){
             const j=await r.json();
             Object.entries(j.rates||{}).forEach(([d,rateMap])=>{
@@ -4277,7 +4298,7 @@ window.onTxDateChange=function(kind){
   if(!el||!el.value) return;
   flowData.date=el.value;
   refreshDetailAmountOnly();
-  updateFxForCurrentInput({force:false});
+  updateFxForCurrentInput({force:!!editTxId});
 };
 window.selectUtilitySub=function(id){ flowData.utilitySub=id; renderUtilityPeriodFields(); if(navigator.vibrate) navigator.vibrate(5); };
 window.onUtilityPeriodChange=function(){
@@ -4303,7 +4324,7 @@ function renderUtilityPeriodFields(){
 function refreshDetailSheet(){
   // amount header, including FX rate for the currently selected transaction date
   refreshDetailAmountOnly();
-  updateFxForCurrentInput({force:false});
+  updateFxForCurrentInput({force:!!editTxId}); // editing: look the rate up again
 
   // type toggle
   setTxType(flowData.isTransfer?'transfer':'expense', true);
@@ -4528,11 +4549,14 @@ async function saveTxNow(){
   if(btn){ btn.disabled=true; btn.textContent=editTxId?'Updating…':'Saving…'; }
   // any check that stops the save must give the button back
   const fail=msg=>{ if(btn){ btn.disabled=false; btn.textContent=editTxId?'Update':'Save'; } showToast(msg); };
-  let rate=await ensureFxRateForDate(npCur,date);
+  let rate=null;
+  // editing: look the rate up again, so a wrong rate gets corrected
+  if(old) rate=await refreshFxRate(npCur,date);
+  // lookup failed: keep the rate it was recorded with when the currency and date are unchanged
+  if(rate==null&&old&&npCur===old.currency&&date===old.date&&Number(old.fxRate)>0) rate=Number(old.fxRate);
+  if(rate==null) rate=await ensureFxRateForDate(npCur,date);
   rate=Number(rate);
   if(!Number.isFinite(rate) || rate<=0) rate=1;
-  // same currency and date: keep the rate it was recorded with, so editing a note doesn't change the balance
-  if(old&&npCur===old.currency&&date===old.date&&Number(old.fxRate)>0) rate=Number(old.fxRate);
   const baseAmt=Number((v*rate).toFixed(6));
 
   let data;
@@ -4777,7 +4801,7 @@ document.addEventListener('click',e=>{
 // ── liquid glass (liquidGL, MIT) on the bottom bar, the + button and the pinned switches ──
 // It takes a picture of the open page and bends that picture under each bar. The picture
 // moves with the page while scrolling, and is retaken when the page or the list changes.
-let lgTimer=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
+let lgTimer=0, lgFails=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
 const lgPage=()=>document.querySelector('.page.active .page-scroll');
 const lgDark=()=>document.documentElement.getAttribute('data-theme')!=='light';
 // liquidGL's own settings. It bends by a share of the page's size, so the px figures below are divided by
@@ -4815,7 +4839,10 @@ function lgCapture(delay=400){
     }
     lgLive=performance.now()+300;
     document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
+    // a picture can be refused (e.g. liquidGL is still taking its own first one when the app opens): try again
+    lgFails=ok?0:lgFails+1;
     if(lgAgain||page!==lgPage()){ lgAgain=false; lgCapture(200); }
+    else if(!ok&&lgFails<6) lgCapture(500*lgFails);
   },delay);
 }
 addEventListener('load',()=>{
@@ -4828,6 +4855,11 @@ addEventListener('load',()=>{
     on:{init:()=>document.documentElement.classList.add('lg-on')}
   });
   const r=window.__liquidGLRenderer__; if(!r) return;
+  // iPhone can drop the glass's WebGL drawing surface (often while the app is in the background); the bars would
+  // then show only their grey tint. Fall back to the CSS frosted glass until the app is next opened.
+  const lgLost=()=>document.documentElement.classList.add('lg-lost');
+  r.canvas?.addEventListener('webglcontextlost',lgLost);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&(r.backend?.gl||r.gl)?.isContextLost?.()) lgLost(); });
   // the bars never move, so the glass is only redrawn while the page scrolls or right after a change
   const draw=r.render.bind(r), live=ms=>{ lgLive=Math.max(lgLive,performance.now()+ms); };
   r.render=()=>{ if(performance.now()<lgLive) draw(); };
@@ -6931,7 +6963,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.17</div>
+      <div>v1.9.18</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
