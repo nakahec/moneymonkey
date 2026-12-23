@@ -1,6 +1,6 @@
 // Ledger offline support: keeps the app's own files on the phone so it opens without internet.
 // Your data is cached separately by Firebase (IndexedDB) and syncs when you're back online.
-const CACHE = 'ledger-shell-v1.5.2';
+const CACHE = 'ledger-shell-v1.5.3';
 const SHELL = ['./', './index.html', './liquidGL.js', './manifest.json', './logo.svg', './apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 // third-party files the app needs (Firebase SDK, fonts, spreadsheet import)
 const CDN = /^https:\/\/(www\.gstatic\.com\/firebasejs|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   // The page itself: network first (so updates arrive), fall back to the cached copy when offline.
   if (req.mode === 'navigate' || (sameOrigin && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith(
-      fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
+      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); } return res; })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
     return;

@@ -847,10 +847,6 @@ input,textarea,select{caret-color:var(--accent)}
 /* liquid indicator */
 .tx-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx-sub .tx-sub-dot{margin:0 3px}
-.tab-goo{position:absolute;inset:0;z-index:0;pointer-events:none;filter:url(#goo);-webkit-filter:url(#goo)}
-.tab-goo .tab-ind,.tab-goo .tab-drop{position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--accent);will-change:transform}
-.tab-goo .tab-ind{width:44px}
-.tab-goo .tab-drop.d2{width:1px;height:20px;margin-top:-10px;border-radius:0;transform-origin:0 50%}
 
 /* round 6 */
 .tx-card{padding:10px 13px;gap:11px;margin-bottom:6px}
@@ -876,9 +872,6 @@ input,textarea,select{caret-color:var(--accent)}
 .tab-ripple{position:fixed;z-index:9998;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:ripple .65s ease-out forwards}
 @keyframes ripple{from{transform:scale(.6);opacity:.9}to{transform:scale(1.7);opacity:0}}
 
-/* liquid indicator (inline SVG so the goo filter also works on iOS Safari) */
-.tab-goo-svg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
-.tab-goo{display:none}
 /* bills polish */
 .trend-svg .t-avg-bg{fill:var(--surface-2);stroke:rgba(var(--ov),.12)}
 .trend-scroll{position:relative;scroll-snap-type:x mandatory}
@@ -985,38 +978,49 @@ input,textarea,select{caret-color:var(--accent)}
 .period-btn,.cat-summary-nav-btn,.pk-nav{display:flex;align-items:center;justify-content:center;padding:0;line-height:0}
 .period-btn .chev,.cat-summary-nav-btn .chev,.pk-nav .chev{width:18px;height:18px;stroke-width:2.4;vertical-align:0;display:block}
 
-/* ── iOS Liquid Glass tab bar ── */
-:root{--lg-tint:rgba(28,28,32,.34);--lg-rim:rgba(255,255,255,.55);--lg-hi:rgba(255,255,255,.22);--lg-lens:#ffffff;--lg-lens-op:.16;--lg-ink:var(--accent)}
-:root[data-theme="light"]{--lg-tint:rgba(255,255,255,.42);--lg-rim:rgba(255,255,255,.95);--lg-hi:rgba(255,255,255,.65);--lg-lens:#000000;--lg-lens-op:.07;--lg-ink:#9a7417}
-.tab-bar{
-  background:var(--lg-tint)!important;
-  backdrop-filter:blur(18px) saturate(190%) brightness(1.08);
-  -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.08);
-  border:none!important;
-  box-shadow:
-    inset 0 1px 1px var(--lg-hi),
-    inset 0 -1px 1px rgba(255,255,255,.06),
-    inset 0 0 14px rgba(255,255,255,.05),
-    0 14px 34px rgba(0,0,0,.32),
-    0 2px 8px rgba(0,0,0,.18)!important;
-  isolation:isolate;
-}
-.tab-bar::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 48%),radial-gradient(90% 70% at 20% -20%,rgba(255,255,255,.16),transparent 60%)}
-.tab-bar::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1px;
-  background:linear-gradient(135deg,var(--lg-rim),rgba(255,255,255,0) 28%,rgba(255,255,255,0) 70%,rgba(255,255,255,.35));
+/* ── Liquid glass ──
+   One recipe for every floating glass part: bottom bar, + button, Month/Trend, Past/Upcoming and the + menu.
+   liquidGL bends the page behind them; where it can't run, the same tint sits on a plain CSS blur.
+   Settings for the bend and frost: LG, in the script. */
+:root{--gl-tint:rgba(20,20,24,.30);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
+  --gl-blur:blur(2px) brightness(.6);--gl-menu:rgba(30,30,34,.62);
+  --gl-pill:rgba(255,255,255,.17);
+  --gl-rim:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.16) 30%,rgba(255,255,255,.06) 65%,rgba(255,255,255,.50));
+  --gl-shadow:0 8px 28px rgba(0,0,0,.30),0 1px 3px rgba(0,0,0,.16)}
+:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.34);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
+  --gl-blur:blur(2px);--gl-menu:rgba(255,253,247,.70);
+  --gl-pill:rgba(60,45,10,.11);
+  --gl-rim:linear-gradient(135deg,#fff,rgba(255,255,255,.45) 32%,rgba(255,255,255,.30) 62%,rgba(255,255,255,.95));
+  --gl-shadow:0 0 0 .5px rgba(60,45,10,.13),0 8px 28px rgba(60,45,10,.14),0 1px 3px rgba(60,45,10,.07)}
+#app :is(.tab-bar,.page>.seg-ctrl,.page>.future-tabs),#fab,.am-ov .am{
+  background:var(--gl-tint)!important;border:none!important;box-shadow:var(--gl-shadow)!important;isolation:isolate;
+  backdrop-filter:var(--gl-blur)!important;-webkit-backdrop-filter:var(--gl-blur)!important}
+/* the menu opens over text, so it needs more frost than the bars */
+.am-ov .am{background:var(--gl-menu)!important;backdrop-filter:blur(14px) saturate(170%)!important;-webkit-backdrop-filter:blur(14px) saturate(170%)!important}
+/* light catching the edge: brightest top-left, a softer echo bottom-right */
+:is(.tab-bar,.page>.seg-ctrl,.page>.future-tabs,#fab,.am-ov .am)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1px;
+  background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.goo-lens{fill:var(--lg-lens);opacity:var(--lg-lens-op)}
-.tab{color:var(--text-2)}
-.tab.active{color:var(--lg-ink)!important}
+/* the page behind is drawn by liquidGL (not while its picture is of another page: then the CSS blur shows) */
+html.lg-on:not(.lg-stale) #app :is(.tab-bar,.page>.seg-ctrl,.page>.future-tabs),html.lg-on:not(.lg-stale) #fab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lg-stale canvas[data-liquid-ignore]{visibility:hidden}
+/* what's on the glass */
+.tab{color:var(--gl-ink)}
+.tab.active{color:var(--gl-on)!important}
 .tab.active .ic{transform:scale(1.08);transition:transform .3s cubic-bezier(.34,1.4,.5,1)}
-.tab-scan-btn{
-  background:rgba(255,255,255,.08)!important;color:var(--lg-ink)!important;border:none!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.18)!important;
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-:root[data-theme="light"] .tab-scan-btn{background:rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.1)!important}
-:root[data-theme="light"] .tab-bar{box-shadow:inset 0 1px 1px var(--lg-hi),inset 0 0 0 1px rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06)!important}
+.tab-bar{padding:6px 14px}
+.tab-pill{position:absolute;top:5px;bottom:5px;left:0;width:62px;border-radius:999px;background:var(--gl-pill);z-index:0;pointer-events:none}
+.tab-scan-btn{background:none!important;color:var(--gl-on)!important;border:none!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#app .page>:is(.seg-ctrl,.future-tabs)>:is(.seg-btn,.future-tab){color:var(--gl-ink)!important}
+#app .page>:is(.seg-ctrl,.future-tabs)>:not(.active) .ic{color:inherit!important}
+#app .page>:is(.seg-ctrl,.future-tabs)>.active{color:var(--text)!important}
+#app .page>:is(.seg-ctrl,.future-tabs)>.active .ic{color:var(--gl-on)}
+#app .page>:is(.seg-ctrl,.future-tabs)>.seg-thumb{background:var(--gl-pill);box-shadow:none}
+:root[data-theme="light"] #app .page>:is(.seg-ctrl,.future-tabs)>.seg-thumb{background:var(--gl-pill);box-shadow:none}
+.fab{width:52px!important;height:52px!important;border-radius:26px!important}
+.fab .ic{color:var(--gl-on);width:24px;height:24px}
+.fab:active{transform:scale(.94)}
 
 /* ── consistent page headers ── */
 .nav{height:calc(var(--safe-t) + 60px);min-height:0;padding:var(--safe-t) 16px 0 20px!important;display:flex;align-items:center;gap:10px;box-sizing:border-box}
@@ -1185,32 +1189,9 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 :root[data-theme="light"] .nav .ledger-chip.ledger-tab{background:#9a7417!important;color:#fff!important;border:none!important;box-shadow:-2px 2px 8px rgba(0,0,0,.14)!important}
 :root[data-theme="light"] .nav .ledger-chip.ledger-tab .ic{color:#fff!important}
 
-/* ── Liquid Glass tab bar: clear lens, bright rim, specular sheen ── */
-:root{--lg-tint:rgba(20,20,24,.06);--lg-rim:rgba(255,255,255,.85)}
-:root[data-theme="light"]{--lg-tint:rgba(255,255,255,.34)}
-.tab-bar{backdrop-filter:blur(3px) saturate(210%) brightness(1.12) contrast(1.05)!important;-webkit-backdrop-filter:blur(3px) saturate(210%) brightness(1.12) contrast(1.05)!important;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(255,255,255,.12),inset 0 0 18px rgba(255,255,255,.10),inset 0 -8px 16px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.15)!important}
-.tab-bar::before{background:radial-gradient(60% 120% at 18% -30%,rgba(255,255,255,.32),transparent 55%),radial-gradient(40% 90% at 90% 130%,rgba(255,255,255,.14),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%)!important}
-.tab-bar::after{padding:1.2px!important;background:linear-gradient(140deg,rgba(255,255,255,.9),rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 60%,rgba(255,255,255,.55))!important}
-:root[data-theme="light"] .tab-bar{backdrop-filter:blur(10px) saturate(210%)!important;-webkit-backdrop-filter:blur(10px) saturate(210%)!important;
-  box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 0 18px rgba(255,255,255,.35),0 0 0 1px rgba(60,45,10,.10),0 10px 28px rgba(60,45,10,.16),0 1px 3px rgba(0,0,0,.08)!important}
-
-/* Month / Trend and Past / Upcoming switches: liquid glass, pinned under the header.
+/* Month / Trend and Past / Upcoming switches: pinned under the header.
    top = header (60px) + 12px. They sit outside the scrolling part, so they never move. */
-:is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs){position:absolute;top:calc(var(--safe-t) + 72px);z-index:50;isolation:isolate;
-  background:rgba(34,34,40,.52);
-  backdrop-filter:blur(12px) saturate(200%) brightness(1.1);-webkit-backdrop-filter:blur(12px) saturate(200%) brightness(1.1);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 0 16px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.30)!important}
-:is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:radial-gradient(60% 120% at 18% -30%,rgba(255,255,255,.20),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%)}
-:is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1.2px;
-  background:linear-gradient(140deg,rgba(255,255,255,.65),rgba(255,255,255,.06) 30%,rgba(255,255,255,0) 65%,rgba(255,255,255,.4));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-:is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs) .seg-thumb{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.25)}
-:root[data-theme="light"] :is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs){background:rgba(255,255,255,.45);
-  box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 0 16px rgba(255,255,255,.35),0 0 0 1px rgba(60,45,10,.10),0 8px 22px rgba(60,45,10,.14)!important}
-:root[data-theme="light"] :is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs) .seg-thumb{background:rgba(255,255,255,.88);box-shadow:0 0 0 1px rgba(60,45,10,.08),0 2px 6px rgba(60,45,10,.14)}
+:is(#page-summary,#page-history)>:is(.seg-ctrl,.future-tabs){position:absolute;top:calc(var(--safe-t) + 72px);z-index:50}
 
 /* swipe left on a record: Edit / Duplicate / Delete */
 .tx-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -1226,16 +1207,13 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .page>.seg-ctrl+.page-scroll,.page>.future-tabs+.page-scroll{padding-top:68px}
 #app .page>.seg-ctrl,#app .page>.future-tabs{left:0;right:0;width:calc(100% - 32px);margin:0 auto!important}
 .fab{position:absolute!important;z-index:50!important}
-/* bars drawn by liquidGL: keep buttons tappable, and swap the CSS blur for a light tint */
+/* liquidGL turns pointer events off on the bars: keep their buttons tappable */
 .tab-bar>*,.page>.seg-ctrl>*,.page>.future-tabs>*,#fab>*{pointer-events:auto}
 .page>.seg-ctrl>.seg-thumb,.page>.future-tabs>.seg-thumb{pointer-events:none}
-html.lg-on #app .tab-bar,html.lg-on #fab,html.lg-on #app .page>.seg-ctrl,html.lg-on #app .page>.future-tabs{background:rgba(22,22,28,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.lg-on[data-theme="light"] #app .tab-bar,html.lg-on[data-theme="light"] #fab,html.lg-on[data-theme="light"] #app .page>.seg-ctrl,html.lg-on[data-theme="light"] #app .page>.future-tabs{background:rgba(255,255,255,.30)!important}
 
-/* glass sliders (language, theme, currency): they sit on flat cards, so CSS draws them */
-.set-seg,.asset-cur-seg,.amount-cur-pick{box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 12px rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.20)!important}
-.ss-thumb,.acs-thumb,.cur-thumb{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 52%,rgba(255,255,255,.16)),color-mix(in srgb,var(--accent) 82%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 8px rgba(255,255,255,.28),0 3px 10px rgba(0,0,0,.28)}
-:root[data-theme="light"] .set-seg,:root[data-theme="light"] .asset-cur-seg,:root[data-theme="light"] .amount-cur-pick{box-shadow:inset 0 1.5px 0 #fff,inset 0 0 12px rgba(255,255,255,.5),0 0 0 1px rgba(60,45,10,.10),0 4px 14px rgba(60,45,10,.12)!important}
+/* sliders on flat cards (language, theme, currency): nothing behind them to bend, so a sunken track and a plain capsule */
+.set-seg,.asset-cur-seg,.amount-cur-pick{background:rgba(var(--ov),.08)!important;border:none!important;box-shadow:none!important}
+.ss-thumb,.acs-thumb,.cur-thumb{background:var(--accent)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),0 1px 5px rgba(0,0,0,.20)}
 
 /* hero number vertical odometer */
 .hero-num.rolling{line-height:1}
@@ -1255,9 +1233,6 @@ html.lg-on[data-theme="light"] #app .tab-bar,html.lg-on[data-theme="light"] #fab
 .tab-bar .tab .ic-f{display:none;fill:currentColor;stroke:none}
 .tab-bar .tab.active .ic-o{display:none}
 .tab-bar .tab.active .ic-f{display:inline-block}
-/* light mode: make the selection circle easy to see */
-:root[data-theme="light"]{--lg-lens:#9a7417;--lg-lens-op:.16}
-
 
 /* softer category colours on Summary */
 #summary-body .cat-name .ic{margin-right:2px}
@@ -1437,24 +1412,13 @@ body::after{content:'';display:block;height:1px}
 .rcx-btns .tx-btn-del{background:rgba(214,48,40,.1);color:#d63028}
 .rcx-btns .ic{width:15px;height:15px}
 
-/* + button: dark glass (matches the bottom bar), jade + */
-.fab{width:52px!important;height:52px!important;border-radius:26px!important;background:rgba(40,40,46,.72)!important;color:var(--accent)!important;
-  border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.5)!important}
-.fab .ic{color:var(--accent);width:24px;height:24px}
-.fab:active{transform:scale(.94)}
-:root[data-theme="light"] .fab{background:rgba(255,253,247,.86)!important;border:1px solid rgba(60,45,10,.12)!important;color:#9a7417!important;
-  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(60,45,10,.16)!important}
-:root[data-theme="light"] .fab .ic{color:#9a7417}
-
-/* + menu: app card style, rising from the bottom-bar button */
+/* + menu: glass, rising from the bottom-bar button */
 .am-ov{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,0);transition:background .2s}
-.am-ov.open{background:rgba(0,0,0,.45)}
-.am{position:absolute;transform:translate(-50%,14px);opacity:0;width:min(300px,calc(100vw - 32px));padding:6px;border-radius:20px;
-  background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);box-shadow:0 18px 44px rgba(0,0,0,.45);
+.am-ov.open{background:rgba(0,0,0,.22)}
+.am{position:absolute;transform:translate(-50%,14px);opacity:0;width:min(300px,calc(100vw - 32px));padding:6px;border-radius:26px;
   transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .2s}
 .am-ov.open .am{transform:translate(-50%,0);opacity:1}
-.am button{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:14px;text-align:left;background:none;color:var(--text)}
+.am button{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:20px;text-align:left;background:none;color:var(--text)}
 .am button+button{margin-top:2px}
 .am button:active{background:rgba(var(--ov),.06)}
 .am-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-light);color:var(--accent)}
@@ -1776,7 +1740,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 
   <!-- Tab bar -->
   <div class="tab-bar">
-    <svg class="tab-goo-svg" id="tab-goo" aria-hidden="true" focusable="false"><defs><filter id="goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs><g class="goo-lens" filter="url(#goo)"><circle id="goo-b5" cx="-100" cy="0" r="22"/><circle id="goo-b4" cx="-100" cy="0" r="22"/><circle id="goo-b3" cx="-100" cy="0" r="22"/><circle id="goo-b2" cx="-100" cy="0" r="22"/><circle id="goo-b1" cx="-100" cy="0" r="22"/><circle id="goo-b0" cx="-100" cy="0" r="22"/></g></svg>
+    <span class="tab-pill" id="tab-pill" aria-hidden="true"></span>
     <div class="tab active" role="button" aria-label="Summary" onclick="switchTab('summary',this)">
       <svg class="ic ic-o" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 2.7 10.4a1 1 0 0 0 1.3 1.53l.5-.42V20a1.5 1.5 0 0 0 1.5 1.5H10V15.5h4v6h4a1.5 1.5 0 0 0 1.5-1.5v-8.5l.5.42a1 1 0 0 0 1.3-1.53z"/></svg>
       Summary
@@ -2210,7 +2174,7 @@ import {
   getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc,
   getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction,
-  deleteField, FieldPath, documentId
+  deleteField, FieldPath, documentId, increment
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 // ════════════════════════════════════════════════
@@ -2435,7 +2399,7 @@ function uiDialog({title='',message='',ok='OK',cancel='Cancel',danger=false,inpu
     const inp=ov.querySelector('.ui-dialog-input');
     if(inp){ setTimeout(()=>{ inp.focus(); inp.select(); },60); }
     const done=v=>{ ov.classList.remove('open'); setTimeout(()=>ov.remove(),200); document.removeEventListener('keydown',onKey,true); res(v); };
-    const onKey=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); done(input!=null?null:false); } if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); done(input!=null?inp.value:true); } };
+    const onKey=e=>{ if(e.isComposing||e.keyCode===229) return; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); done(input!=null?null:false); } if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); done(input!=null?inp.value:true); } };
     document.addEventListener('keydown',onKey,true);
     ov.querySelector('.ok').onclick=()=>done(input!=null?inp.value:true);
     ov.querySelector('.cancel')?.addEventListener('click',()=>done(input!=null?null:false));
@@ -2537,6 +2501,7 @@ async function fetchRawFx(cur,date){
 }
 async function ensureRawFx(cur,date,force){
   if(cur===FX_ANCHOR) return;
+  if(date>isoDate()) date=isoDate(); // no rate exists for a future date yet: use today's, and don't save it under that day
   if(!force&&cfg.fxRates?.[date]?.[cur]!=null) return;
   // use a recent stored rate straight away for past dates; only today/new dates need a lookup
   if(!force&&date<isoDate()&&nearRawFx(cur,date,4)!=null) return;
@@ -2584,7 +2549,7 @@ function toBase(amount, currency, date){
 async function downloadFxRates(){
   const btn=document.getElementById('fx-update-btn');
   if(btn){ btn.disabled=true; btn.textContent='Updating…'; }
-  const bc=baseCur();
+  const bc=FX_ANCHOR; // rates are always stored against AUD, whatever this ledger's base currency is
   const syms=CURRENCIES.filter(c=>c!==bc);
   const to=isoDate();
   const from=isoDate(new Date(Date.now()-365*2*24*3600*1000));
@@ -2799,14 +2764,17 @@ function findPersonByName(name){
 
 function findCategoryByName(name){
   const key=normalizeEntityName(name);
-  return (cfg.categories||[]).find(c=>normalizeEntityName(c.name)===key);
+  // also match the English name, which is what CSV exports contain in English mode
+  return (cfg.categories||[]).find(c=>normalizeEntityName(c.name)===key)
+    ||(cfg.categories||[]).find(c=>[c.nameEn,CAT_EN[String(c.name||'').trim()]].some(n=>n&&normalizeEntityName(n)===key));
 }
 
-// Ledger merge can still use local + remote because ledger selection is user-facing app state.
+// Firebase wins, so a rename / archive / currency change made on another phone shows up here
+// (and isn't overwritten by this phone's old copy). Ledgers that only exist locally are kept.
 function mergeById(localItems=[], remoteItems=[]){
   const map=new Map();
   [...remoteItems,...localItems].forEach(item=>{
-    if(item?.id) map.set(item.id,{...(map.get(item.id)||{}),...item});
+    if(item?.id) map.set(item.id,{...item,...(map.get(item.id)||{})});
   });
   return [...map.values()];
 }
@@ -3039,7 +3007,11 @@ function subscribeToTx(){
     let list=[...(txs||[])];
     snap.docChanges().forEach(ch=>{
       const id=ch.doc.id;
-      if(ch.type==='removed') list=list.filter(t=>t.id!==id);
+      if(ch.type==='removed'){
+        // "removed" also fires when a newer record pushes this one out of the latest 100: only drop it if it was really deleted
+        const oldest=snap.docs[snap.docs.length-1]?.data().date||'', gone=list.find(t=>t.id===id);
+        if(snap.docs.length<TX_LIST_LIMIT||String(gone?.date||'')>oldest) list=list.filter(t=>t.id!==id);
+      }
       else list=mergeTxLists(list,[{id,...ch.doc.data({serverTimestamps:'estimate'}),ledgerId}]);
     });
     if(!snap.docChanges().length){
@@ -3085,6 +3057,8 @@ async function healBundleMonth(lid,key,fresh,broken=false){
 
 const UTILITY_CATEGORY_ID='cat-utility';
 function isUtilityCategoryId(catId){ return String(catId||'')===UTILITY_CATEGORY_ID; }
+// whole days from local midnight a to b, inclusive (rounded: days are 23 or 25 hours long when daylight saving changes)
+function daysInclusive(a,b){ return Math.round((b-a)/86400000)+1; }
 function daysInMonthNum(year, monthIndex){ return new Date(year, monthIndex+1, 0).getDate(); }
 function utilityDefaultPeriodForDate(dateStr){
   const d=parseIsoDateLocal(dateStr) || new Date();
@@ -3139,7 +3113,7 @@ function utilityMonthlyBreakdownForYear(year){
     const p=utilityPeriodForTx(tx); if(!p) return;
     const amount=Number(tx.baseAmount||0); if(!Number.isFinite(amount) || !amount) return;
     const item=utilityItemName(tx);
-    const totalDays=Math.floor((p.de-p.ds)/86400000)+1;
+    const totalDays=daysInclusive(p.ds,p.de);
     if(totalDays<=0) return;
     for(let m=0;m<12;m++){
       const ms=new Date(y,m,1);
@@ -3147,7 +3121,7 @@ function utilityMonthlyBreakdownForYear(year){
       const os=p.ds>ms?p.ds:ms;
       const oe=p.de<me?p.de:me;
       if(oe>=os){
-        const days=Math.floor((oe-os)/86400000)+1;
+        const days=daysInclusive(os,oe);
         const part=amount*(days/totalDays);
         months[m].total+=part;
         months[m].items[item]=Number(months[m].items[item]||0)+part;
@@ -3292,7 +3266,25 @@ function scopeFromLoadedTxsForPeriod({mode=statsMode, year=statsYear, monthIndex
   });
   return scope;
 }
+// A month without rent, worked out from the stats so months whose records aren't loaded are right too
+// (null if the stats were built before per-person category totals existed)
+function monthScopeWithoutRent(key){
+  const RENT='cat-rent', m=statsForLedger(currentLedgerId()).month?.[key];
+  if(!m||!Number(m.count)) return {total:0,count:0,cats:{},people:{}};
+  const rent=Number(m.cats?.[RENT]||0);
+  if(!rent) return m;
+  if(!m.pc) return null;
+  const cats={...m.cats}; delete cats[RENT];
+  const people={};
+  Object.entries(m.people||{}).forEach(([pid,d])=>{ people[pid]={...d,used:Number(d.used||0)-Number(m.pc[pid]?.[RENT]||0)}; });
+  const loaded=(txs||[]).filter(t=>t.status==='completed'&&t.type==='expense'&&t.categoryId===RENT&&String(t.date||'').startsWith(key)).length;
+  return {...m,total:Number(m.total||0)-rent,count:Math.max(0,Number(m.count)-(loaded||1)),cats,people};
+}
 function displayScopeForCurrentPeriod(){
+  if(summaryExcludeRent&&statsMode==='month'){
+    const s=monthScopeWithoutRent(`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`);
+    if(s) return s;
+  }
   if(summaryExcludeRent){
     const y=statsMode==='month'?statsPeriod.getFullYear():statsYear;
     const m=statsMode==='month'?statsPeriod.getMonth():0;
@@ -3435,6 +3427,8 @@ async function ensureYearTxs(year){
 }
 function monthMemberTotalForSummary(year, monthIndex){
   if(summaryExcludeRent){
+    const s=monthScopeWithoutRent(`${year}-${String(monthIndex+1).padStart(2,'0')}`);
+    if(s) return summaryMemberUsedTotal(s);
     return summaryMemberUsedTotal(scopeFromLoadedTxsForPeriod({mode:'month', year, monthIndex, excludeRent:true}));
   }
   const st=statsForLedger(currentLedgerId());
@@ -3449,6 +3443,27 @@ function fire(p,what='change'){
   Promise.resolve(p).then(()=>{}).catch(e=>{ console.error('Sync failed:',what,e); showToast('Couldn’t sync a '+what+': '+(e?.code||e?.message||e)); })
     .finally(()=>{ pendingWrites=Math.max(0,pendingWrites-1); updateOfflineBanner(); });
 }
+// Add only this record's change to the shared totals. Writing the whole stats map back would erase
+// whatever another phone added since this one last synced (e.g. while offline).
+function pushStatsDelta(ledgerId,changes){
+  if(!db) return;
+  const keep=ledgerStats[ledgerId];
+  ledgerStats[ledgerId]=makeEmptyStats();
+  let delta;
+  try{ changes.forEach(([tx,sign])=>applyTxToStats(tx,sign,ledgerId)); delta=ledgerStats[ledgerId]; }
+  finally{ if(keep) ledgerStats[ledgerId]=keep; else delete ledgerStats[ledgerId]; }
+  const toInc=o=>{ // numbers → increment(); drop zeros and empty maps (a merge would treat {} as "clear this map")
+    const out={};
+    Object.entries(o||{}).forEach(([k,v])=>{
+      if(typeof v==='number'){ if(Math.abs(v)>1e-9) out[k]=increment(v); }
+      else if(v&&typeof v==='object'){ const c=toInc(v); if(c) out[k]=c; }
+    });
+    return Object.keys(out).length?out:null;
+  };
+  const inc=toInc(delta);
+  if(inc) fire(setDoc(sharedMetaDoc(),{stats:{[ledgerId]:inc},updatedAt:serverTimestamp()},{merge:true}),'stats update');
+}
+// Replace the whole stats map: only for rebuilds, which recount every record
 async function persistStats(){
   if(!db) return;
   const payload = stripUndefined({
@@ -3508,7 +3523,7 @@ async function rebuildBundles(lid,all){
 // One-off setup / repair for every ledger: read all records once, rebuild stats (incl. per-person totals) and bundles.
 // check=true only compares the rebuilt stats with the saved ones and writes nothing.
 window.rebuildAllBundles=async function(check=false){
-  const out={};
+  const out={}, rebuilt={};
   for(const l of cfg.ledgers.filter(x=>x&&x.id)){
     const snap=await getDocs(collection(db,'ledgers',l.id,'transactions'));
     const all=snap.docs.map(d=>({id:d.id,...d.data(),ledgerId:l.id}));
@@ -3517,11 +3532,13 @@ window.rebuildAllBundles=async function(check=false){
     all.forEach(t=>applyTxToStats(t,+1,l.id));
     const diffs=[...new Set([...Object.keys(old.month||{}),...Object.keys(fresh.month||{})])].filter(k=>Math.abs(Number(old.month?.[k]?.total||0)-Number(fresh.month?.[k]?.total||0))>0.01||Number(old.month?.[k]?.count||0)!==Number(fresh.month?.[k]?.count||0)).map(k=>`${k}: ${Number(old.month?.[k]?.total||0).toFixed(2)}/${old.month?.[k]?.count||0} → ${Number(fresh.month?.[k]?.total||0).toFixed(2)}/${fresh.month?.[k]?.count||0}`);
     out[l.id]={records:all.length,statDiffs:diffs};
-    if(check){ ledgerStats[l.id]=keep; continue; }
-    fresh.rebuiltAt=isoDate();
+    ledgerStats[l.id]=keep;
+    if(check) continue;
+    fresh.rebuiltAt=isoDate(); rebuilt[l.id]=fresh;
     if(usesBundles(l.id)) out[l.id].months=await rebuildBundles(l.id,all);
   }
-  if(!check){ await persistStats(); subscribeToTx(); renderAll(); }
+  // apply at the end: rebuildBundles() writes to the shared doc, which reloads ledgerStats from Firebase
+  if(!check){ Object.assign(ledgerStats,rebuilt); await persistStats(); subscribeToTx(); renderAll(); }
   return out;
 };
 
@@ -3537,7 +3554,7 @@ async function fbAdd(data){
   const localTx={id:ref.id,...data,ledgerId,_created:Date.now()};
   upsertLocalTx(localTx, ledgerId);
   applyTxToStats(localTx,+1,ledgerId);
-  await persistStats();
+  pushStatsDelta(ledgerId,[[localTx,+1]]);
   renderHistoryStay();
   return true;
 }
@@ -3571,7 +3588,7 @@ async function fbSet(id,data){
   if(old) applyTxToStats(old,-1,ledgerId);
   applyTxToStats(localTx,+1,ledgerId);
   upsertLocalTx(localTx, ledgerId);
-  await persistStats();
+  pushStatsDelta(ledgerId,[...(old?[[old,-1]]:[]),[localTx,+1]]);
   renderHistoryStay();
 }
 async function fbDel(id){
@@ -3580,7 +3597,7 @@ async function fbDel(id){
   const old=txs.find(t=>t.id===id);
   fire(deleteDoc(ledgerDoc(id)),'delete');
   if(old) bundleDel(ledgerId,id,old.date);
-  if(old){ applyTxToStats(old,-1,ledgerId); await persistStats(); }
+  if(old){ applyTxToStats(old,-1,ledgerId); pushStatsDelta(ledgerId,[[old,-1]]); }
   removeLocalTx(id, ledgerId);
   renderHistoryStay();
 }
@@ -3652,38 +3669,17 @@ let filterActive=false;
 // ════════════════════════════════════════════════
 // NAV
 // ════════════════════════════════════════════════
-let _indX=null, _indRaf=0;
+// the capsule stretches like liquid from the old tab to the new one, then settles
+let _indX=null;
 function moveTabIndicator(animate=true){
-  const svg=document.getElementById('tab-goo');
-  const blobs=[0,1,2,3,4,5].map(i=>document.getElementById('goo-b'+i));
-  const act=document.querySelector('.tab-bar .tab.active');
-  if(!svg||!blobs[0]||!act) return;
-  const R=22, cy=svg.clientHeight/2||28, N=blobs.length;
-  const x1=act.offsetLeft+act.offsetWidth/2;
-  const x0=_indX; _indX=x1;
-  cancelAnimationFrame(_indRaf);
-  const place=(i,x,r)=>{ const b=blobs[i]; b.setAttribute('cx',x.toFixed(2)); b.setAttribute('cy',cy); b.setAttribute('r',Math.max(0,r).toFixed(2)); };
-  const rest=()=>blobs.forEach((_,i)=>place(i,x1,R));
-  if(!animate||x0==null||Math.abs(x1-x0)<1||matchMedia('(prefers-reduced-motion: reduce)').matches){ rest(); return; }
-  const dx=x1-x0, dist=Math.abs(dx);
-  const dur=Math.min(760,460+dist*1.1), t0=performance.now();
-  // all droplets ride the same curve, slightly staggered; the stagger is sized so neighbours always overlap
-  const lag=Math.min(.05,26/(dist*3)), span=1-(N-1)*lag;
-  const inOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const clamp=v=>Math.max(0,Math.min(1,v));
-  const step=now=>{
-    const t=Math.min(1,(now-t0)/dur);
-    for(let i=0;i<N;i++){
-      const local=clamp((t-i*lag)/span);
-      let e=inOut(local);
-      if(i===0) e+=0.035*Math.sin(Math.PI*clamp((local-.7)/.3)); // small overshoot, then settle
-      const swell=Math.sin(Math.PI*local);
-      const r=i===0?R*(1-.08*swell):R*(1-(.06+i*.075)*swell);
-      place(i,x0+dx*e,r);
-    }
-    if(t<1) _indRaf=requestAnimationFrame(step); else rest();
-  };
-  _indRaf=requestAnimationFrame(step);
+  const pill=document.getElementById('tab-pill'), act=document.querySelector('.tab-bar .tab.active');
+  if(!pill||!act) return;
+  const w=pill.offsetWidth, x0=_indX, x1=act.offsetLeft+act.offsetWidth/2-w/2;
+  _indX=x1;
+  pill.getAnimations?.().forEach(a=>a.cancel());
+  pill.style.left=x1+'px';
+  if(!animate||x0==null||Math.abs(x1-x0)<1||!pill.animate||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  pill.animate([{left:x0+'px',width:w+'px'},{left:Math.min(x0,x1)+'px',width:w+Math.abs(x1-x0)+'px',transform:'scaleY(.88)',offset:.42},{left:x1+'px',width:w+'px'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
 }
 window.addEventListener('resize',()=>moveTabIndicator(false));
 function switchTab(name,el){
@@ -3820,7 +3816,7 @@ function renderLedgerList(){
   const activeId=currentLedgerId();
   const rows=(cfg.ledgers||[]).map(l=>`
     <div class="settings-row" onclick="switchLedger('${l.id}')" style="cursor:pointer">
-      <span class="settings-lbl" style="font-weight:${l.id===activeId?800:500}">${l.name}</span>
+      <span class="settings-lbl" style="font-weight:${l.id===activeId?800:500}">${escapeHtml(l.name)}</span>
       <span style="font-size:12px;color:var(--text-3)">${l.baseCurrency}</span>
       ${l.archived?'<span class="lbl-badge orange">Archived</span>':(l.id===activeId?'<span class="lbl-badge blue">Current</span>':'')}
       <span class="settings-arrow">›</span>
@@ -4073,7 +4069,16 @@ window.npToggleSign=function(){
   else npVal='-';
   updateNpDisplay();
 };
+// keep what's typed in the form: refreshDetailSheet() refills it from flowData when you come back
+function keepDetailInputs(){
+  const val=id=>document.getElementById(id)?.value||'';
+  flowData.name=val('d-name'); flowData.time=val('d-time');
+  flowData.date=val(flowData.isTransfer?'d-tr-date':'d-date')||flowData.date;
+  flowData.remark=val(flowData.isTransfer?'d-tr-remark':'d-remark');
+  flowData._keepRepeat=true;
+}
 function openAmountNumpadFromDetail(){
+  keepDetailInputs();
   refreshNumpad();
   closeSheet('sheet-detail');
   openSheet('sheet-numpad');
@@ -4095,7 +4100,7 @@ function handleNumpadKeyboard(e){
 }
 document.addEventListener('keydown', handleNumpadKeyboard);
 document.addEventListener('keydown', function(e){
-  if(e.key!=='Enter') return;
+  if(e.key!=='Enter'||e.isComposing||e.keyCode===229) return; // Enter that confirms a Chinese input-method word isn't a save
   const dEl=document.getElementById('sheet-detail'); const detailOpen=dEl?.classList.contains('open')&&!dEl._closing;
   if(!detailOpen) return;
   const target=e.target;
@@ -4114,6 +4119,8 @@ window.npConfirm=function(){
   openSheet('sheet-detail');
 };
 window.backToNumpad=function(){
+  keepDetailInputs();
+  refreshNumpad();
   closeSheet('sheet-detail');
   openSheet('sheet-numpad');
 };
@@ -4375,8 +4382,17 @@ window.pickerMultiDone=function(){ closeSheet('sheet-picker'); };
 // ════════════════════════════════════════════════
 // SAVE TRANSACTION
 // ════════════════════════════════════════════════
+let _savingTx=false;
 window.saveTx=async function(){
-  const v=npAmount();
+  if(_savingTx) return; // Enter pressed twice
+  _savingTx=true;
+  try{ await saveTxNow(); } finally{ _savingTx=false; }
+};
+async function saveTxNow(){
+  const old=editTxId?txs.find(t=>t.id===editTxId):null;
+  // amount not touched: keep the exact figure (e.g. an imported HKD 88.88) instead of rounding it for display
+  const sameAmt=old&&npVal===String(old.amount)&&npCur===old.currency;
+  const v=sameAmt?Number(old.amount):npAmount();
   if(!v) return showToast('Invalid amount');
   const date=flowData.isTransfer?
     document.getElementById('d-tr-date').value:
@@ -4390,6 +4406,8 @@ window.saveTx=async function(){
   let rate=await ensureFxRateForDate(npCur,date);
   rate=Number(rate);
   if(!Number.isFinite(rate) || rate<=0) rate=1;
+  // same currency and date: keep the rate it was recorded with, so editing a note doesn't change the balance
+  if(old&&npCur===old.currency&&date===old.date&&Number(old.fxRate)>0) rate=Number(old.fxRate);
   const baseAmt=Number((v*rate).toFixed(6));
 
   let data;
@@ -4451,6 +4469,12 @@ window.saveTx=async function(){
     }
   }
 
+  // keep fields the form doesn't show
+  if(old&&old.type===data.type){
+    if(old.recurringRuleId){ data.recurringRuleId=old.recurringRuleId; if(old.recurringFreq) data.recurringFreq=old.recurringFreq; }
+    if(data.type==='transfer'&&old.time) data.time=old.time;
+  }
+
   if(!editTxId){
     const ok=await confirmIfDuplicate(data);
     if(!ok){ if(btn){ btn.disabled=false; btn.textContent='Save'; } return; }
@@ -4466,6 +4490,7 @@ window.saveTx=async function(){
         currency:npCur, amount:v, freq:flowData.repeat, anchorDay:Number(date.slice(8,10)),
         remark:data.remark||'', active:true, createdAt:Date.now(), pending:[], nextDue:date, done:0
       };
+      if(data.utilitySub) rule.utilitySub=data.utilitySub;
       if(flowData.repeatEnd==='date'){
         const u=document.getElementById('d-repeat-until')?.value||'';
         if(!u) return showToast('Choose the last date');
@@ -4476,7 +4501,7 @@ window.saveTx=async function(){
       }
       if(date<=today){
         if(ask) rule.pending=[date];
-        else await fbAdd({...data, recurringRuleId:rule.id, recurringFreq:rule.freq});
+        else if(!await fbAdd({...data, recurringRuleId:rule.id, recurringFreq:rule.freq})) return;
         rule.done=1;
         rule.nextDue=addPeriod(date,rule.freq,rule.anchorDay);
         if(!ruleCanOccur(rule,rule.nextDue,rule.done)){ rule.active=false; rule.ended=true; }
@@ -4493,7 +4518,7 @@ window.saveTx=async function(){
     const flyFrom=document.getElementById('detail-amt-box')?.getBoundingClientRect();
     const flyLabel=`${ic(flowData.isTransfer?'transfer':'plus')} ${npCur} ${fmt(v,npCur)}`;
     if(editTxId){ await fbSet(editTxId,data); showToast('Updated'); }
-    else { await fbAdd(data); showToast('Saved'); }
+    else { if(!await fbAdd(data)) return; showToast('Saved'); }
     closeSheet('sheet-detail');
     if(!editTxId) setTimeout(()=>flyToRecords(flyLabel,flyFrom),120);
   }catch(e){
@@ -4502,7 +4527,7 @@ window.saveTx=async function(){
   }finally{
     if(btn){ btn.disabled=false; btn.textContent=editTxId?'Update':'Save'; }
   }
-};
+}
 
 // ════════════════════════════════════════════════
 // DELETE
@@ -4627,30 +4652,54 @@ document.addEventListener('click',e=>{
 // ── liquid glass (liquidGL, MIT) on the bottom bar, the + button and the pinned switches ──
 // It takes a picture of the open page and bends that picture under each bar. The picture
 // moves with the page while scrolling, and is retaken when the page or the list changes.
-let lgTimer=0;
-function lgCapture(){
+let lgTimer=0, lgBusy=false, lgAgain=false, lgShown=null;
+const lgPage=()=>document.querySelector('.page.active .page-scroll');
+// liquidGL's own settings. It bends by a share of the page's size, so the px figures below are divided by
+// the page height after each picture: every page then bends the same.
+const LG={resolution:2,bend:10,rim:22,bevelWidth:.35,frost:.55,specular:false,aberration:0,magnify:1,
+  // dark mode: dim what's behind (multiplied), so white labels stay readable over a white card
+  dim:[.56,.56,.59,1]};
+function lgCapture(delay=300){
   clearTimeout(lgTimer);
-  lgTimer=setTimeout(()=>{
+  lgTimer=setTimeout(async()=>{
     if(swipe?._dragging) return lgCapture();
-    window.__liquidGLRenderer__.snapshotTarget=document.querySelector('.page.active .page-scroll');
-    window.__liquidGLRenderer__.captureSnapshot();
-  },300);
+    // liquidGL ignores a capture asked for during another one: remember it and go again afterwards
+    if(lgBusy){ lgAgain=true; return; }
+    lgBusy=true;
+    const r=window.__liquidGLRenderer__, page=lgPage();
+    r.snapshotTarget=page;
+    let ok=false;
+    try{ ok=await r.captureSnapshot(); }catch(e){ console.warn('glass',e); }
+    lgBusy=false;
+    if(ok) r.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
+      bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,
+      tint:document.documentElement.getAttribute('data-theme')==='light'?null:LG.dim}));
+    if(ok) lgShown=page;
+    document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
+    if(lgAgain||page!==lgPage()){ lgAgain=false; lgCapture(0); }
+  },delay);
 }
 addEventListener('load',()=>{
   if(!window.liquidGL) return; // the CSS glass stays
   window.liquidGL({
     target:'.tab-bar,#fab,.page>.seg-ctrl,.page>.future-tabs', snapshot:'.page.active .page-scroll',
-    engine:'webgl2', resolution:1, zIndex:50, reveal:'none', shadow:false, specular:false,
-    refraction:0, bevelDepth:.06, bevelWidth:.2, frost:1,
+    engine:'webgl2', resolution:LG.resolution, zIndex:50, reveal:'none', shadow:false, specular:false, refraction:0, bevelDepth:0,
     on:{init:()=>document.documentElement.classList.add('lg-on')}
   });
   if(!window.__liquidGLRenderer__) return;
-  const changes=new MutationObserver(lgCapture);
+  const changed=()=>{
+    // another tab opened: don't show the old page's picture under the bars while the new one is taken
+    const other=lgShown!==lgPage();
+    document.documentElement.classList.toggle('lg-stale',other);
+    lgCapture(other?60:300);
+  };
+  const changes=new MutationObserver(changed);
   document.querySelectorAll('.page').forEach(page=>{
     changes.observe(page,{attributes:true,attributeFilter:['class']});
     changes.observe(page.querySelector('.page-scroll'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style']});
   });
-  lgCapture();
+  new MutationObserver(()=>lgCapture(0)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  lgCapture(0);
 });
 
 // ════════════════════════════════════════════════
@@ -4770,6 +4819,20 @@ let filterLoadInFlight=false;
 function currentFilterLoadKey(){
   return JSON.stringify({ledgerId:currentLedgerId(),catId:filters.catId||'',personId:filters.personId||'',type:filters.type||'',currency:filters.currency||'',dateFrom:filters.dateFrom||'',dateTo:filters.dateTo||''});
 }
+// Load every record between two dates (either may be blank) into txs
+async function loadTxRange(from,to){
+  if(!db) return;
+  const lid=currentLedgerId();
+  let incoming;
+  if(bundlesReady(lid)) incoming=(await txsFromBundles(lid,from?monthKeyOf(from):'0000-00',to?monthKeyOf(to):'9999-99'))
+    .filter(t=>(!from||t.date>=from)&&(!to||t.date<=to));
+  else {
+    const parts=[]; if(from) parts.push(where('date','>=',from)); if(to) parts.push(where('date','<=',to));
+    const snap=await getDocs(query(ledgerCol(),...parts,orderBy('date','desc'))); incoming=snap.docs.map(d=>({id:d.id,...d.data(),ledgerId:lid}));
+  }
+  if(lid!==currentLedgerId()) return; // switched ledger while loading
+  txs=mergeTxLists(txs,incoming);
+}
 async function ensureFilteredHistoryLoaded(){
   if(!db || !filterActive || filterLoadInFlight) return;
   if(!filters.dateFrom && !filters.dateTo) return;
@@ -4777,18 +4840,7 @@ async function ensureFilteredHistoryLoaded(){
   if(key===lastFilterLoadKey) return;
   filterLoadInFlight=true;
   try{
-    const parts=[];
-    if(filters.dateFrom) parts.push(where('date','>=',filters.dateFrom));
-    if(filters.dateTo) parts.push(where('date','<=',filters.dateTo));
-    parts.push(orderBy('date','desc'));
-    parts.push(limit(1500));
-    let incoming;
-    if(bundlesReady()) incoming=(await txsFromBundles(currentLedgerId(),filters.dateFrom?monthKeyOf(filters.dateFrom):'0000-00',filters.dateTo?monthKeyOf(filters.dateTo):'9999-99'))
-      .filter(t=>(!filters.dateFrom||t.date>=filters.dateFrom)&&(!filters.dateTo||t.date<=filters.dateTo));
-    else { const snap=await getDocs(query(ledgerCol(), ...parts)); incoming=snap.docs.map(d=>({id:d.id,...d.data()})); }
-    const byId=new Map((txs||[]).map(t=>[t.id,t]));
-    incoming.forEach(t=>byId.set(t.id,t));
-    txs=sortTxList([...byId.values()]);
+    await loadTxRange(filters.dateFrom,filters.dateTo);
     lastFilterLoadKey=key;
     renderHistory();
   }catch(e){
@@ -4802,7 +4854,7 @@ function periodDateRange(){
   if(statsMode==='month'){
     const y=statsPeriod.getFullYear(), m=statsPeriod.getMonth();
     const from=`${y}-${String(m+1).padStart(2,'0')}-01`;
-    const to=new Date(y,m+1,0).toISOString().slice(0,10);
+    const to=isoDate(new Date(y,m+1,0));
     return {from,to};
   }
   return {from:`${statsYear}-01-01`, to:`${statsYear}-12-31`};
@@ -4811,6 +4863,11 @@ function goHistoryWithFilter(extra={}){
   const r=periodDateRange();
   filters={catId:'',personId:'',type:'expense',currency:'',dateFrom:r.from,dateTo:r.to,amtMin:'',amtMax:'',...extra};
   filterActive=true;
+  document.querySelector('.nav-btn[onclick="openFilterSheet()"]')?.classList.add('has-filter');
+  // start from a clean Past list: an old search, "Recent" or the Upcoming tab would hide the records
+  const q=document.getElementById('tx-search'); if(q) q.value='';
+  filterRecent=false; document.getElementById('chip-recent')?.classList.remove('active');
+  if(txTab!=='history'){ txTab='history'; document.querySelectorAll('.future-tab').forEach((t,i)=>t.classList.toggle('active',i===0)); }
   const tab=[...document.querySelectorAll('.tab')].find(t=>t.getAttribute('onclick')?.includes('history')) || document.querySelector('.tab');
   switchTab('history', tab);
   renderHistory();
@@ -4821,7 +4878,7 @@ let categorySummaryCatId='';
 let categorySummaryYear=new Date().getFullYear();
 function monthRangeForYearMonth(year, monthIndex){
   const from=`${year}-${String(monthIndex+1).padStart(2,'0')}-01`;
-  const to=new Date(year,monthIndex+1,0).toISOString().slice(0,10);
+  const to=isoDate(new Date(year,monthIndex+1,0));
   return {from,to};
 }
 function averageMonthsForYear(year){
@@ -5024,13 +5081,9 @@ function renderHistory(keepPage=false){
   if(filters.amtMin!==''&&filters.amtMin!=null) list=list.filter(t=>Number(t.baseAmount||0)>=Number(filters.amtMin));
   if(filters.amtMax!==''&&filters.amtMax!=null) list=list.filter(t=>Number(t.baseAmount||0)<=Number(filters.amtMax));
   if(filterRecent){
-    const cutoff=new Date(Date.now()-7*24*3600*1000).toISOString();
-    list=list.filter(t=>t._created && (t._created?.toDate?.()?.toISOString()||String(t._created))>=cutoff);
-    list=[...list].sort((a,b)=>{
-      const ta=a._created?.toDate?.()?.toISOString()||String(a._created||'');
-      const tb=b._created?.toDate?.()?.toISOString()||String(b._created||'');
-      return tb.localeCompare(ta);
-    });
+    const cutoff=Date.now()-7*24*3600*1000;
+    list=list.filter(t=>(txMillis(t._created)||0)>=cutoff);
+    list=[...list].sort((a,b)=>(txMillis(b._created)||0)-(txMillis(a._created)||0));
   }
   const body=document.getElementById('tx-body');
   if(!list.length){
@@ -5084,9 +5137,9 @@ function renderTxCard(t){
     subParts.push(`<span class="tx-sub-transfer">Transfer</span>`);
     if(t.remark) subParts.push(escapeHtml(String(t.remark)));
   } else {
-    nameHtml=`<div class="tx-name">${t.itemName||'—'}</div>`;
-    subParts.push(catName(t.categoryId));
-    subParts.push(t._virtual&&!t.paidByPersonId?'Ask payer when due':`Paid by ${personName(t.paidByPersonId)}`);
+    nameHtml=`<div class="tx-name">${escapeHtml(t.itemName||'—')}</div>`;
+    subParts.push(escapeHtml(catName(t.categoryId)));
+    subParts.push(t._virtual&&!t.paidByPersonId?'Ask payer when due':`Paid by ${escapeHtml(personName(t.paidByPersonId))}`);
     if(t.recurringRuleId) subParts.push('<span><span class="recur-dot"></span>Recurring</span>');
     if(isUtilityCategoryId(t.categoryId)&&t.utilityPeriodStart&&t.utilityPeriodEnd) subParts.push(`${fmtDateShort(t.utilityPeriodStart).replace(/ \d{4}$/,'')} – ${fmtDateShort(t.utilityPeriodEnd).replace(/ \d{4}$/,'')}`);
   }
@@ -5114,7 +5167,7 @@ function renderTxCard(t){
       const bp=utilityPeriodForTx(t);
       if(bp){
         const iso=d=>isoDate(d);
-        const days=Math.floor((bp.de-bp.ds)/86400000)+1;
+        const days=daysInclusive(bp.ds,bp.de);
         const perDay=days>0?(Number(t.baseAmount)||0)/days:0;
         rows+=row('calendarRange','Bill period',`${fmtDateShort(iso(bp.ds))} – ${fmtDateShort(iso(bp.de))}<br><span class="muted">${days} days · ${baseCur()} ${fmtBase(perDay)}/day${t.utilityPeriodStart?'':' · estimated'}</span>`);
       }
@@ -5446,6 +5499,7 @@ async function createRecurringTx(rule,date,payer){
   const used=(rule.usedByPersonIds&&rule.usedByPersonIds.length)?rule.usedByPersonIds:[payer];
   const amount=Number(rule.amount)||0;
   return fbAdd({
+    ...(rule.utilitySub&&isUtilityCategoryId(rule.categoryId)?{utilitySub:rule.utilitySub}:{}),
     type:'expense', ledgerId:rule.ledgerId, itemName:rule.itemName, categoryId:rule.categoryId,
     paidByPersonId:payer, usedByPersonIds:used, currency:rule.currency, amount,
     fxRate:rate, baseAmount:Number((amount*rate).toFixed(6)), date,
@@ -5923,22 +5977,22 @@ function utilityProjections(months){
     if(tx.ledgerId&&tx.ledgerId!==lid) return;
     if(tx.status!=='completed'||tx.type!=='expense'||!isUtilityCategoryId(tx.categoryId)) return;
     const p=utilityPeriodForTx(tx); const amt=Number(tx.baseAmount||0); if(!p||!amt) return;
-    (byType[utilityItemName(tx)]||(byType[utilityItemName(tx)]=[])).push({ds:p.ds,de:p.de,amt,days:Math.floor((p.de-p.ds)/DAY)+1});
+    (byType[utilityItemName(tx)]||(byType[utilityItemName(tx)]=[])).push({ds:p.ds,de:p.de,amt,days:daysInclusive(p.ds,p.de)});
   });
   const out={};
   Object.entries(byType).forEach(([name,list])=>{
     const last=new Date(Math.max(...list.map(x=>+x.de)));
     const first=new Date(Math.min(...list.map(x=>+x.ds)));
-    const ws=new Date(Math.max(+first,+last-89*DAY));
-    const span=Math.floor((last-ws)/DAY)+1;
+    const ws=new Date(Math.max(+first,+new Date(last.getFullYear(),last.getMonth(),last.getDate()-89)));
+    const span=daysInclusive(ws,last);
     let sum=0;
-    list.forEach(x=>{ const os=x.ds>ws?x.ds:ws, oe=x.de<last?x.de:last; if(oe>=os) sum+=x.amt*((Math.floor((oe-os)/DAY)+1)/x.days); });
+    list.forEach(x=>{ const os=x.ds>ws?x.ds:ws, oe=x.de<last?x.de:last; if(oe>=os) sum+=x.amt*(daysInclusive(os,oe)/x.days); });
     const rate=span>0?sum/span:0;
     const vals=months.map(m=>{
       const ms=new Date(m.y,m.m,1), me=new Date(m.y,m.m+1,0);
       if(me<=last) return null;
-      const from=ms>last?ms:new Date(+last+DAY);
-      return Math.floor((me-from)/DAY)+1;
+      const from=ms>last?ms:new Date(last.getFullYear(),last.getMonth(),last.getDate()+1);
+      return daysInclusive(from,me);
     });
     // a type with no bill for over 6 months (e.g. moved or cancelled) isn't projected
     if(!rate||vals.every(v=>v==null)||Date.now()-last>183*DAY) return;
@@ -6726,8 +6780,8 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.11</div>
-      <div>Last updated: 2026-11-21</div>
+      <div>v1.9.12</div>
+      <div>Last updated: 2026-12-23</div>
     </div>
   `;
   renderLedgersManage();
@@ -7157,6 +7211,9 @@ function parseImportDate(v){
   const s=String(v).trim();
   const m=s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
   if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  // day first (Australia / Hong Kong), unless only month-first makes sense
+  const dm=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})(?!\d)/);
+  if(dm){ let d=+dm[1], mo=+dm[2], y=+dm[3]; if(y<100) y+=2000; if(mo>12&&d<=12) [d,mo]=[mo,d]; if(mo>=1&&mo<=12&&d>=1&&d<=31) return ymd(y,mo,d); }
   const d=new Date(s);
   return isNaN(d)?isoDate():isoDate(d);
 }
@@ -7249,6 +7306,7 @@ async function importRows(rows){
   if(!txsToImport.length) return showToast('No importable rows found');
   if(!await uiConfirm('New people and categories will be added and synced to all devices.',{ok:'Import',title:`Import ${txsToImport.length} transactions?`})) return;
   await saveEntityArraysToFirebase();
+  const statChanges=[];
   let batch=writeBatch(db), n=0, batchN=0;
   for(const tx of txsToImport){
     const saved={...tx,_created:serverTimestamp(),_imported:true};
@@ -7256,11 +7314,12 @@ async function importRows(rows){
     batch.set(ref, saved);
     if(usesBundles(currentLedgerId())&&/^\d{4}-\d{2}$/.test(monthKeyOf(saved.date))) batch.set(bundleRef(currentLedgerId(),monthKeyOf(saved.date)),{tx:{[ref.id]:bundleRecord({...saved,ledgerId:currentLedgerId()})}},{merge:true});
     applyTxToStats(saved,+1,currentLedgerId());
+    statChanges.push([saved,+1]);
     n++; batchN+=2;
     if(batchN>=440){ await batch.commit(); batch=writeBatch(db); batchN=0; }
   }
   if(batchN) await batch.commit();
-  saveCfg(); await persistStats(); await saveSharedMeta(); subscribeToTx(); renderSettings(); renderDetailChips();
+  saveCfg(); pushStatsDelta(currentLedgerId(),statChanges); await saveSharedMeta(); subscribeToTx(); renderSettings(); renderDetailChips();
   showToast(`Imported ${n} transactions`);
 }
 window.openImportExcel=function(){
@@ -7275,7 +7334,7 @@ window.handleExcelImport=async function(input){
     let rows=[];
     if(file.name.toLowerCase().endsWith('.csv')){
       const text=new TextDecoder().decode(buf);
-      const wb=XLSX.read(text,{type:'string'});
+      const wb=XLSX.read(text,{type:'string',raw:true});
       rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
     } else {
       const wb=XLSX.read(buf,{type:'array',cellDates:false});
@@ -7668,6 +7727,9 @@ Object.assign(window, {
     const ledger=currentLedger();
     const bc=baseCur();
 
+    // only recent months are kept loaded: fetch the whole period first so nothing is missing from the PDF
+    try{ await loadTxRange(dateFrom,dateTo); }
+    catch(e){ console.error('PDF load',e); showToast('Couldn’t load all records for this period'); return; }
     let all=[...txs].filter(t=>t.ledgerId===currentLedgerId()||(t.ledgerId==null&&currentLedgerId()===SHARED_LEDGER_ID));
     all=all.filter(t=>t.status!=='scheduled'&&t.status!=='cancelled');
     if(dateFrom) all=all.filter(t=>String(t.date||'')>=dateFrom);
@@ -8070,7 +8132,7 @@ Items: ${JSON.stringify(items)}`;
           itemName:t.itemName||'',
           categoryId:t._catId||cfg.categories[0]?.id||'',
           paidByPersonId:paidById,
-          usedByPersonIds:t._usedByIds||[paidById],
+          usedByPersonIds:t._usedByIds?.length?t._usedByIds:[paidById],
           date,
           currency:cur,
           amount:Number(t.amount)||0,
@@ -8232,7 +8294,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
           const d=new Date(date+'T00:00:00'); d.setDate(d.getDate()-1); date=isoDate(d);
         }
         const isOpal=OPAL_RE.test(String(item.description||''));
-        if(isOpal) date=shiftIsoDate(date,-1);
+        if(isOpal&&!/TRANSPORTFORNSW/i.test(String(item.description||''))) date=shiftIsoDate(date,-1);
         return {date,
           description:String(item.description||''),
           amount:Number(item.amount)||0,
@@ -8245,6 +8307,9 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
           _usedByIds:[...fallbackUsed],
         };
       });
+      // records for the statement's dates may not be loaded yet; without them everything would look "missing"
+      const ds=bankItems.map(x=>x.date).filter(Boolean).sort();
+      if(ds.length) await loadTxRange(ds[0],ds[ds.length-1]).catch(e=>{ console.error('bank load',e); showToast('Could not load older records — matches may be incomplete'); });
       computeBankMatches();
 
       renderBankStmtReview();
@@ -8270,26 +8335,21 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
   }
 
   function computeBankMatches(){
-    const ledgerTxs=txs.filter(t=>t.ledgerId===currentLedgerId()&&t.status!=='cancelled');
+    const lid=currentLedgerId();
+    const ledgerTxs=txs.filter(t=>(t.ledgerId===lid||(!t.ledgerId&&lid===SHARED_LEDGER_ID))&&t.status!=='cancelled');
     const usedIds=new Set();
+    const open=item=>ledgerTxs.filter(t=>t.date===item.date&&(t.currency||baseCur())===item.currency&&!usedIds.has(t.id));
+    const take=(item,ids)=>{ item._matchedTxIds=ids; ids.forEach(id=>usedIds.add(id)); item._action='exists'; };
+    bankItems.forEach(item=>{ item._matchedTxIds=[]; });
+    // exact matches first, so a combination can't use up a record that belongs to another line
     bankItems.forEach(item=>{
-      item._matchedTxIds=[];
-      const dateTxs=ledgerTxs.filter(t=>t.date===item.date&&!usedIds.has(t.id));
-      // Single exact match
-      const single=dateTxs.find(t=>Math.abs(Number(t.amount||0)-item.amount)<0.01);
-      if(single){
-        item._matchedTxIds=[single.id];
-        usedIds.add(single.id);
-        item._action='exists';
-        return;
-      }
-      // Combination match
-      const combo=findSubsetSum(dateTxs,item.amount);
-      if(combo&&combo.length){
-        item._matchedTxIds=combo;
-        combo.forEach(id=>usedIds.add(id));
-        item._action='exists';
-      }
+      const single=open(item).find(t=>Math.abs(Number(t.amount||0)-item.amount)<0.01);
+      if(single) take(item,[single.id]);
+    });
+    bankItems.forEach(item=>{
+      if(item._matchedTxIds.length) return;
+      const combo=findSubsetSum(open(item),item.amount);
+      if(combo&&combo.length) take(item,combo);
     });
   }
 
@@ -8350,7 +8410,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
         const btn=(key,label,col,bg)=>`<button onclick="setBankAction(${i},'${key}')" style="flex:1;padding:5px 2px;border-radius:8px;font-size:11px;font-weight:700;border:1.5px solid ${a===key?col:'var(--sep)'};background:${a===key?bg:'transparent'};color:${a===key?col:'var(--text-3)'}">${label}</button>`;
         const highlight=a==='add'?'border-left:3px solid var(--accent);':a==='exists'?'border-left:3px solid var(--green);':'border-left:3px solid transparent;';
         return `<div style="padding:8px 8px 8px 10px;border-bottom:.5px solid var(--sep);${highlight}">
-          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;word-break:break-word">${item.description}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;word-break:break-word">${escapeHtml(item.description)}</div>
           <div style="font-size:12px;color:var(--text-2);margin-bottom:6px">${item.currency} ${fmt(item.amount,item.currency)}</div>
           <div style="display:flex;gap:4px">${btn('exists',ic('check')+'Exists','var(--green)','var(--green-light)')}${btn('add','＋Add','var(--accent)','var(--accent-light)')}${btn('ignore','−Skip','var(--text-2)','rgba(0,0,0,.06)')}</div>
         </div>`;
@@ -8364,7 +8424,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
             return `<div style="padding:8px;border-bottom:.5px solid var(--sep);${matched?'border-left:3px solid var(--green);background:var(--green-light);':'border-left:3px solid transparent;'}">
               <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
                 ${matched?`<span style="color:var(--green);font-size:13px;font-weight:800;flex-shrink:0">${ic('check')}</span>`:''}
-                <span style="font-size:13px;font-weight:600;color:var(--text);word-break:break-word">${name}</span>
+                <span style="font-size:13px;font-weight:600;color:var(--text);word-break:break-word">${escapeHtml(name)}</span>
               </div>
               <div style="font-size:12px;color:var(--text-2)">${t.currency} ${fmt(t.amount,t.currency)}</div>
             </div>`;
