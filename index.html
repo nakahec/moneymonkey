@@ -5647,7 +5647,7 @@ function renderSummary(){
   }
 
   if(cats.length){
-    html+=`<div class="summary-tools"><div style="display:flex;gap:5px"><button class="summary-toggle-btn ${summaryExcludeRent?'active':''}" onclick="toggleSummaryExcludeRent()" style="font-size:var(--fs-body);padding:4px 9px">Excl. rent</button><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-body);padding:4px 9px">By person</button></div></div>`;
+    html+=`<div class="summary-tools"><div style="display:flex;gap:5px"><button class="summary-toggle-btn ${summaryExcludeRent?'active':''}" onclick="toggleSummaryExcludeRent()" style="font-size:var(--fs-small);padding:4px 9px">Excl. rent</button><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
     if(summaryCatByPerson){
       if(statsMode==='year'){
         const cacheKey=`${currentLedgerId()}:${statsYear}`;
@@ -6156,17 +6156,60 @@ function shortNum(v){
 }
 let trendCat=null;
 const TC={COL:58,H:196,TOP:30,BOT:40,PADX:26};
-function projectCurrent(vals){
-  // current month so far + blended daily rate of (current + previous month) for the remaining days
-  const n=vals.length; if(n<1) return null;
-  const now=new Date();
-  const elapsed=now.getDate();
-  const dim=daysIn(now.getFullYear(),now.getMonth()+1);
-  const prevDays=daysIn(now.getFullYear(),now.getMonth());
-  const cur=Number(vals[n-1]||0), prev=Number(vals[n-2]||0);
-  if(elapsed>=dim) return null;
-  const rate=(cur+prev)/(elapsed+(n>1?prevDays:0));
-  return cur+rate*(dim-elapsed);
+// One month's completed expenses, or null when they aren't all on this phone yet
+function monthTxsIfComplete(key){
+  const lid=currentLedgerId();
+  const list=(txs||[]).filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||lid)===lid&&String(t.date||'').startsWith(key));
+  return list.length>=Number(statsForLedger(lid).month?.[key]?.count||0)?list:null;
+}
+// Trend compares and projects from this month's and last month's records: fetch them once if some are missing
+const _trendLoads=new Set();
+function trendTxs(curKey,prevKey){
+  const cur=monthTxsIfComplete(curKey), prev=monthTxsIfComplete(prevKey);
+  if(cur&&prev) return {cur,prev};
+  const k=`${currentLedgerId()}:${prevKey}`;
+  if(db&&!_trendLoads.has(k)){
+    _trendLoads.add(k);
+    loadTxRange(prevKey+'-01',curKey+'-31').then(()=>{ if(statsMode==='year') keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }); })
+      .catch(e=>{ _trendLoads.delete(k); console.error('trend load',e); });
+  }
+  return null;
+}
+// How much of a record counts in the Trend total: Charlie's and Ivan's share, without travel (or rent, when that's switched off)
+function trendShare(t){
+  if(isTravelCat(t.categoryId)||(summaryExcludeRent&&t.categoryId==='cat-rent')) return 0;
+  const used=t.usedByPersonIds||[];
+  return used.length?Number(t.baseAmount||0)*used.filter(isSummaryMemberId).length/used.length:0;
+}
+// Made by a recurring rule, or typed in by hand under the same name and category as one
+function isRecurringTx(t){
+  if(t.recurringRuleId) return true;
+  const n=normName(t.itemName);
+  return !!n&&recurringRules.some(r=>r.ledgerId===currentLedgerId()&&r.categoryId===t.categoryId&&normName(r.itemName)===n);
+}
+// Recurring expenses that belong to this month but aren't recorded yet: waiting for a payer, or still to come
+function recurringLeftThisMonth(key){
+  const lid=currentLedgerId(), out=[];
+  const add=(r,d)=>{ if(String(d).startsWith(key)) out.push({categoryId:r.categoryId,date:d,baseAmount:(Number(r.amount)||0)*(fxRateForDate(r.currency,d)||1),
+    usedByPersonIds:r.usedByPersonIds?.length?r.usedByPersonIds:[r.paidByPersonId||duePeople()[0]?.id].filter(Boolean)}); };
+  recurringRules.forEach(r=>{
+    if(r.ledgerId!==lid) return;
+    (r.pending||[]).forEach(d=>add({...r,...((r.pendingSnap||{})[d]||{})},d));
+    if(r.active===false) return;
+    let d=r.nextDue, done=r.done||0;
+    for(let k=0;d&&d.slice(0,7)<=key&&k<60&&ruleCanOccur(r,d,done);k++){ add(r,d); done++; d=addPeriod(d,r.freq,r.anchorDay); }
+  });
+  return out;
+}
+// Full-month estimate = spent so far + everyday spending at the daily rate of this and last month (recurring left out)
+// for the days that remain + the recurring expenses still to come. amountOf picks what counts (all of it, or one category).
+function projectCurrent(curTotal,data,key,amountOf){
+  const now=new Date(), elapsed=now.getDate(), dim=daysIn(now.getFullYear(),now.getMonth()+1);
+  if(!data||elapsed>=dim) return null;
+  const prevDays=new Date(now.getFullYear(),now.getMonth(),0).getDate();
+  const sum=list=>list.reduce((a,t)=>a+amountOf(t),0), everyday=list=>sum(list.filter(t=>!isRecurringTx(t)));
+  const rate=Math.max(0,everyday(data.cur)+everyday(data.prev))/(elapsed+(data.prev.length?prevDays:0));
+  return curTotal+rate*(dim-elapsed)+sum(recurringLeftThisMonth(key));
 }
 function lineChart(id, months, series, opts={}){
   const {COL,H,TOP,BOT,PADX}=TC;
@@ -6379,11 +6422,16 @@ function renderTrend(body){
   const sel=months.find(x=>x.key===trendSel);
   const selIdx=months.indexOf(sel);
   const prev=months[selIdx-1];
-  const diff=prev&&prev.total?((sel.total-prev.total)/prev.total*100):null;
+  // this month is still running, so it's compared with last month up to the same day
+  const now=new Date(), curData=months.length>1?trendTxs(curKey,months[months.length-2].key):null;
+  const toDate=sel.key===curKey, cmpDay=prev?Math.min(now.getDate(),daysIn(prev.y,prev.m+1)):0;
+  const prevTotal=!prev?0:!toDate?prev.total:curData?curData.prev.filter(t=>Number(t.date.slice(8,10))<=cmpDay).reduce((a,t)=>a+trendShare(t),0):0;
+  const diff=prevTotal>0.005?((sel.total-prevTotal)/prevTotal*100):null;
+  const cmpLabel=!prev?'':!toDate?MON[prev.m]:_zh()?`${MON[prev.m]}1${cmpDay>1?`–${cmpDay}`:''}日`:`1${cmpDay>1?`–${cmpDay}`:''} ${MON[prev.m]}`;
 
   // ── overall ──
   const totals=months.map(x=>x.total);
-  const projAll=projectCurrent(totals);
+  const projAll=projectCurrent(totals[totals.length-1],curData,curKey,trendShare);
   const avgVals=totals.map((v,i)=>i===months.length-1?null:v); // exclude the partial current month
   const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals});
 
@@ -6395,7 +6443,7 @@ function renderTrend(body){
   let catHtml='<div style="padding:18px 16px;color:var(--text-3);font-size:var(--fs-body)">No category data yet.</div>';
   if(trendCat){
     const cv=months.map(x=>Number(st.month?.[x.key]?.cats?.[trendCat]||0));
-    const cp=projectCurrent(cv);
+    const cp=projectCurrent(cv[cv.length-1],curData,curKey,t=>t.categoryId===trendCat?Number(t.baseAmount||0):0);
     const col=catColor(trendCat);
     const cSel=cv[selIdx]||0;
     const c12=cv.slice(-12).reduce((a,b)=>a+b,0);
@@ -6437,7 +6485,7 @@ function renderTrend(body){
     <div class="hero-num">${fmtBase(sum12)}</div>
     <div class="hero-sub"><span></span><span class="hero-tag">${cnt12} records</span></div>
   </div>
-  <div class="summary-tools"><div style="display:flex;gap:5px"><button class="summary-toggle-btn ${summaryExcludeRent?'active':''}" onclick="toggleSummaryExcludeRent()" style="font-size:var(--fs-body);padding:4px 9px">Excl. rent</button><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-body);padding:4px 9px">By person</button></div></div>
+  <div class="summary-tools"><div style="display:flex;gap:5px"><button class="summary-toggle-btn ${summaryExcludeRent?'active':''}" onclick="toggleSummaryExcludeRent()" style="font-size:var(--fs-small);padding:4px 9px">Excl. rent</button><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>
   <div class="card trend-card">
     <div class="trend-head"><span class="eyebrow" style="color:var(--text-2)">Monthly spending</span><span class="trend-key"><span><i class="k-dash"></i>avg in view</span>${projAll?`<span><i class="k-dot"></i>projected</span>`:''}</span></div>
     <div class="trend-scroll" data-chart="tc-all">${overall}${snapMarks(months.length)}</div>
@@ -6445,7 +6493,7 @@ function renderTrend(body){
   <div class="card">
     <div class="trend-sel">
       <div><div class="m">${monYr(sel.m,sel.y)}${isCur?' · so far':''}</div><div class="v">${fmtBase(sel.total)}</div>
-      <div class="ts-meta">${diff==null?'':`<span class="ts-chg ${diff>0?'up':'down'}"><em>${_zh()?'較':'vs'} ${MON[prev.m]}</em>${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}%</span>`}<span class="ts-cnt">${sel.count} ${_zh()?'筆記錄':'records'}</span></div>
+      <div class="ts-meta">${diff==null?'':`<span class="ts-chg ${diff>0?'up':'down'}"><em>${_zh()?'較':'vs'} ${cmpLabel}</em>${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}%</span>`}<span class="ts-cnt">${sel.count} ${_zh()?'筆記錄':'records'}</span></div>
 </div>
       <button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button>
     </div>
@@ -7022,7 +7070,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.38</div>
+      <div>v1.9.39</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
