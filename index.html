@@ -755,35 +755,40 @@ input,textarea,select{caret-color:var(--accent)}
 .tx-expand .tx-dv{text-align:right}
 .tx-expand-actions{margin-top:14px}
 /* due recurring panel */
-.due-card{background:var(--surface-solid);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:0 10px 0 12px;margin:4px 0 12px}
-.due-item{padding:8px 0}
-.due-item+.due-item{border-top:1px solid var(--sep)}
+/* light glass card, one payment at a time. The glass is painted (glow, rim, shine), not blurred, so it costs nothing to scroll */
+.due-card{position:relative;margin:4px 0 12px;padding:12px 14px 13px;border-radius:20px;overflow:hidden;touch-action:pan-y;background-color:var(--light-card);
+  background-image:radial-gradient(120% 90% at 0 0,rgba(245,184,75,.30),transparent 58%),radial-gradient(90% 110% at 100% 100%,rgba(61,220,151,.20),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0) 45%);
+  box-shadow:inset 0 10px 14px -10px #fff,inset 0 -10px 14px -11px rgba(60,45,10,.22),0 6px 18px rgba(0,0,0,.16)}
+.due-card::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(135deg,#fff,rgba(245,184,75,.75) 28%,rgba(255,255,255,.5) 60%,rgba(255,255,255,.95));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.due-head{display:flex;align-items:center;justify-content:space-between;min-height:22px;margin-bottom:8px;font-size:var(--fs-small);font-weight:600;color:#96600c}
+.due-n{font-weight:500;color:var(--text-2)}
+button.due-n{position:relative;display:flex;align-items:center;gap:2px;height:22px;padding:0 6px 0 9px;font-size:var(--fs-small)}
+button.due-n::after{content:'';position:absolute;inset:-10px -12px}
+.due-n .ic{width:12px;height:12px;stroke-width:2.4}
 .due-top{display:flex;align-items:center;gap:10px}
-.due-ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
-@media (max-width:350px){.due-ic{display:none!important}}
+.due-ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
 .due-main{flex:1;min-width:0}
-.due-name{font-size:var(--fs-body);font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.due-sub{font-size:var(--fs-small);line-height:1.3;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.due-amt{font-weight:600;color:var(--text)}
-.due-when{color:var(--orange)}
-/* one capsule, one tap: Charlie | Ivan | Split */
-.due-people{display:flex;flex-shrink:0;border-radius:999px;background:rgba(var(--ov),.07)}
-.due-p{position:relative;display:flex;align-items:center;gap:3px;height:28px;padding:0 10px;border:none;background:none;color:var(--text);font-size:var(--fs-small);font-weight:500;transition:opacity .15s}
-.due-p:first-child{padding-left:12px}
-.due-p:last-child{padding-right:12px}
-.due-p+.due-p::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:rgba(var(--ov),.14)}
-.due-p::after{content:'';position:absolute;inset:-8px 0} /* taller touch area than it looks */
-.due-p:active{opacity:.45}
-.due-p:is(.split,.on){color:var(--accent);font-weight:600}
+.due-name{font-size:var(--fs-body);font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.due-sub{font-size:var(--fs-small);line-height:1.4;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.due-amt{flex-shrink:0;font-size:var(--fs-title);font-weight:700;white-space:nowrap}
+.due-amt small{font-size:var(--fs-small);font-weight:500;letter-spacing:0;color:var(--text-2);margin-right:4px}
+.due-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.due-people{display:flex;flex-wrap:wrap;gap:6px}
+.due-p,button.due-n,.due-save{border:none;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.35));box-shadow:inset 0 1px 1px #fff,inset 0 -5px 7px -5px rgba(60,45,10,.18),0 0 0 .5px rgba(60,45,10,.16),0 2px 6px rgba(60,45,10,.12);transition:transform .15s}
+.due-p{position:relative;display:flex;align-items:center;gap:4px;height:28px;padding:0 12px;color:var(--text);font-size:var(--fs-small);font-weight:600}
+.due-p::after{content:'';position:absolute;inset:-8px -3px} /* bigger touch area than it looks */
+.due-p:active,button.due-n:active,.due-save:active{transform:scale(.95)}
+.due-p:is(.split,.on),.due-save{color:#0b6b43;background:linear-gradient(180deg,rgba(61,220,151,.38),rgba(61,220,151,.62))}
 .due-p .ic{width:12px;height:12px;stroke-width:2.6;flex-shrink:0}
-.due-people.many{flex-wrap:wrap;margin-top:8px;border-radius:14px}
-.due-bar{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-small);color:var(--text-2)}
-.due-bar span{flex:1}
-.due-bar b{font-family:var(--num);font-weight:600;color:var(--text);margin-left:4px}
-.due-link,.due-save{height:28px;padding:0 12px;border:none;border-radius:999px;background:none;color:var(--text-2);font-size:var(--fs-small);font-weight:500}
-.due-save{background:var(--accent);color:var(--on-accent);font-weight:600}
-.due-save:disabled{opacity:.35}
-:root[data-theme="light"] .due-p:is(.split,.on){color:#7a5a08}
+.due-each{flex-shrink:0;font-size:var(--fs-small);color:var(--text-2)}
+.due-each b{font-family:var(--num);font-weight:600;color:var(--text);margin-left:3px}
+@media (max-width:350px){.due-card .due-ic{display:none}.due-people{gap:5px}.due-p{padding:0 10px}.due-amt{font-size:var(--fs-body)}}
+.due-acts{display:flex;align-items:center;gap:4px}
+.due-link,.due-save{height:28px;padding:0 12px;border:none;font-size:var(--fs-small);font-weight:600}
+.due-link{background:none;color:var(--text-2)}
+.due-save:disabled{opacity:.4}
+:root[data-theme="light"] .due-p:is(.split,.on),:root[data-theme="light"] .due-save{color:#6b4e05;background:linear-gradient(180deg,rgba(212,166,54,.32),rgba(212,166,54,.58))}
+:root[data-theme="light"] .due-card{box-shadow:inset 0 10px 14px -10px #fff,inset 0 -10px 14px -11px rgba(60,45,10,.18),0 0 0 .5px rgba(60,45,10,.18),0 6px 18px rgba(60,45,10,.10)!important;background-image:radial-gradient(120% 90% at 0 0,rgba(245,184,75,.26),transparent 58%),radial-gradient(90% 110% at 100% 100%,rgba(212,166,54,.16),transparent 60%)}
 /* scan sheet payer chips */
 .due-chips{display:flex;flex-wrap:wrap;gap:6px}
 .due-chips .chip{font-size:var(--fs-body);padding:7px 13px;border:none}
@@ -5857,22 +5862,47 @@ function renderDuePanel(){
     return n<=0?(z?'今日到期':'Due today'):n===1?(z?'昨日到期':'Due yesterday'):(z?`${n} 日前到期`:`Due ${n} days ago`);
   };
   const person=(p,on,click)=>`<button class="due-p${on?' on':''}" onclick="${click}">${on?ic('check'):''}<span class="due-pn">${escapeHtml(p.name)}</span></button>`;
-  return `<div class="due-card">`+
-    items.map(({r,d})=>{
-      const col=catColor(r.categoryId), key=r.id+'|'+d, sp=dueSplit[key], ok=sp&&sp.length>1;
-      const parts=ok?splitAmounts(Number(r.amount)||0,sp.length,r.currency):[];
-      const many=people.length>2;
-      const pick=`<div class="due-people${many?' many':''}" role="group" aria-label="${z?'付款人':'Paid by'}">${people.map(p=>person(p,sp&&sp.includes(p.id),sp?`toggleDueSplitPerson('${key}','${p.id}')`:`assignRecurring('${r.id}','${d}','${p.id}')`)).join('')}${!sp&&people.length>1?`<button class="due-p split" onclick="${many?`toggleDueSplit('${key}')`:`splitDueBoth('${r.id}','${d}')`}">${z?'分帳':'Split'}</button>`:''}</div>`;
-      return `<div class="due-item">
-        <div class="due-top">
-          <div class="due-ic" style="background:${col}22;color:${col}">${catIcon(r.categoryId)}</div>
-          <div class="due-main"><div class="due-name">${escapeHtml(r.itemName||(z?'定期支出':'Recurring'))}</div><div class="due-sub"><span class="due-amt">${r.currency!==baseCur()?r.currency+' ':''}${fmt(r.amount,r.currency)}</span> · <span class="due-when">${when(d)}</span></div></div>
-          ${many?'':pick}
-        </div>${many?pick:''}
-        ${sp?`<div class="due-bar"><span>${ok?`${z?'每人':'Each pays'}<b>${fmt(parts[0],r.currency)}</b>`:(z?'請選擇至少兩人':'Pick at least two people')}</span><button class="due-link" onclick="toggleDueSplit('${key}')">${z?'取消':'Cancel'}</button><button class="due-save" ${ok?'':'disabled'} onclick="assignRecurringSplit('${r.id}','${d}')">${z?'儲存':'Save'}</button></div>`:''}
-      </div>`;
-    }).join('')+`</div>`;
+  _dueCount=items.length; if(_dueIdx>=items.length) _dueIdx=0;
+  const {r,d}=items[_dueIdx];
+  const col=catColor(r.categoryId), key=r.id+'|'+d, sp=dueSplit[key], ok=sp&&sp.length>1, many=people.length>2;
+  const each=n=>`<span class="due-each">${z?'每人':'Each'} <b>${fmt(splitAmounts(Number(r.amount)||0,n,r.currency)[0],r.currency)}</b></span>`;
+  // who paid last time (a split leaves one record per person on the same day)
+  const past=(txs||[]).filter(t=>t.recurringRuleId===r.id&&String(t.date)<d).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const last=past.length?[...new Set(past.filter(t=>t.date===past[0].date).map(t=>t.paidByPersonId))]:[];
+  const info=[
+    last.length?(last.length>1?(z?'上次分帳':'Last: split'):(z?`上次 ${personName(last[0])} 付`:`Last: ${personName(last[0])}`)):'',
+    r.nextDue&&!r.ended&&r.active!==false&&r.nextDue>d?`${z?'下次':'Next'} ${new Date(r.nextDue+'T00:00:00').toLocaleDateString(z?'zh-HK':'en-AU',{day:'numeric',month:'short'})}`:''
+  ].filter(Boolean).join(' · ');
+  return `<div class="due-card light-scope"${items.length>1?' ontouchstart="dueSwipe(event)" ontouchend="dueSwipe(event)"':''}>
+    <div class="due-head"><span>${z?'到期 · 邊個付？':'Due · who paid?'}</span>${items.length>1?`<button class="due-n" onclick="dueNext(1)" aria-label="${z?'下一項':'Next payment'}">${_dueIdx+1} / ${items.length}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`:`<span class="due-n">${z?'1 項待處理':'1 pending'}</span>`}</div>
+    <div class="due-item light-scope">
+      <div class="due-top">
+        <div class="due-ic" style="background:${col}26;color:${col}">${catIcon(r.categoryId)}</div>
+        <div class="due-main"><div class="due-name">${escapeHtml(r.itemName||(z?'定期支出':'Recurring'))}</div><div class="due-sub">${when(d)} · ${freqLabel(r.freq)}</div>${info?`<div class="due-sub">${escapeHtml(info)}</div>`:''}</div>
+        <div class="due-amt"><small>${r.currency}</small>${fmt(r.amount,r.currency)}</div>
+      </div>
+      <div class="due-foot"><div class="due-people">${people.map(p=>person(p,sp&&sp.includes(p.id),sp?`toggleDueSplitPerson('${key}','${p.id}')`:`assignRecurring('${r.id}','${d}','${p.id}')`)).join('')}${!sp&&people.length>1?`<button class="due-p split" onclick="${many?`toggleDueSplit('${key}')`:`splitDueBoth('${r.id}','${d}')`}">${z?'分帳':'Split'}</button>`:''}</div>${!many&&people.length>1?each(people.length):''}</div>
+      ${sp&&many?`<div class="due-foot">${ok?each(sp.length):`<span class="due-each">${z?'請選擇至少兩人':'Pick at least two people'}</span>`}<div class="due-acts"><button class="due-link" onclick="toggleDueSplit('${key}')">${z?'取消':'Cancel'}</button><button class="due-save" ${ok?'':'disabled'} onclick="assignRecurringSplit('${r.id}','${d}')">${z?'儲存':'Save'}</button></div></div>`:''}
+    </div>
+  </div>`;
 }
+// several payments due: tap the counter or swipe the card to move between them
+let _dueIdx=0, _dueCount=0, _dueX=null;
+window.dueNext=function(dir){
+  if(_dueCount<2) return;
+  _dueIdx=(_dueIdx+dir+_dueCount)%_dueCount;
+  const old=document.querySelector('.due-card'); if(!old) return;
+  old.outerHTML=renderDuePanel();
+  const el=document.querySelector('.due-card .due-item');
+  if(el?.animate&&!_reduceMotion()) el.animate([{transform:`translateX(${dir*24}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.32,.72,0,1)'});
+};
+window.dueSwipe=function(e){
+  const t=e.changedTouches[0];
+  if(e.type==='touchstart'){ _dueX=[t.clientX,t.clientY]; return; }
+  if(!_dueX) return;
+  const dx=t.clientX-_dueX[0], dy=t.clientY-_dueX[1]; _dueX=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){ if(e.cancelable) e.preventDefault(); dueNext(dx<0?1:-1); }
+};
 window.assignRecurring=async function(ruleId,date,pid){
   const dueEl=document.querySelector(`[onclick*="assignRecurring('${ruleId}','${date}'"]`)?.closest('.due-item');
   try{
@@ -6997,7 +7027,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.32</div>
+      <div>v1.9.33</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
