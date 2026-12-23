@@ -1027,6 +1027,14 @@ input,textarea,select{caret-color:var(--accent)}
 #app>.pin>:is(.seg-btn,.future-tab){z-index:4}
 /* the item under the lens is magnified and coloured */
 #app>:is(.tab-bar,.pin) .ic{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+/* Records: the bottom bar shrinks to icons while scrolling down (transforms only, so scrolling stays smooth) */
+#app>.tab-bar{transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.2,.5,1)}
+#app>.tab-bar :is(.tab,.tab-lbl){-webkit-text-fill-color:currentColor;transition:-webkit-text-fill-color .2s,color .25s}
+#app>.tab-bar .ic{translate:0 0;scale:1;transition:transform .2s cubic-bezier(.3,1.5,.5,1),translate .3s cubic-bezier(.3,1.2,.5,1),scale .3s cubic-bezier(.3,1.2,.5,1)}
+#app>.tab-bar.mini{transform:scale(.8)}
+#app>.tab-bar.mini :is(.tab,.tab-lbl){-webkit-text-fill-color:transparent}
+#app>.tab-bar.mini .ic{translate:0 7px;scale:1.12}
+@media (prefers-reduced-motion:reduce){#app>.tab-bar,#app>.tab-bar *{transition:none!important}}
 #app>.glassy .hot .ic{transform:scale(1.2)}
 #app>.tab-bar.glassy .tab:not(.hot){color:var(--gl-ink)!important}
 #app>.tab-bar.glassy .tab.hot{color:var(--gl-on)!important}
@@ -3838,7 +3846,7 @@ function liquidPill(bar,itemSel){
   bar.addEventListener('pointermove',e=>{
     if(!held) return;
     if(!moved){ if(Math.abs(e.clientX-startX)<8) return; moved=true; bar.setPointerCapture(e.pointerId); stop(); last=performance.now(); raf=requestAnimationFrame(follow); }
-    const all=items(), min=all[0].offsetLeft, max=all[all.length-1].offsetLeft, p=e.clientX-bar.getBoundingClientRect().left-w/2;
+    const all=items(), min=all[0].offsetLeft, max=all[all.length-1].offsetLeft, r=bar.getBoundingClientRect(), p=(e.clientX-r.left)*bar.offsetWidth/r.width-w/2; // the bar may be shrunk
     goal=p<min?min-(min-p)/4:p>max?max+(p-max)/4:p; // resists at both ends
   });
   const up=ok=>{
@@ -3856,11 +3864,26 @@ function liquidPill(bar,itemSel){
 }
 function moveTabIndicator(animate=true){ const b=document.querySelector('.tab-bar'); (b._liquid||liquidPill(b,'.tab')).sync(animate); }
 window.addEventListener('resize',()=>moveTabIndicator(false));
+// Records: scrolling down shrinks the bottom bar; scrolling up, reaching the top or changing tab brings it back
+(function shrinkBar(){
+  const page=document.getElementById('page-history'), bar=document.querySelector('.tab-bar');
+  let from=0, mini=false;
+  const set=on=>{ if(on!==mini){ mini=on; bar.classList.toggle('mini',on); } };
+  page.addEventListener('scroll',()=>{
+    const y=Math.max(0,Math.min(page.scrollTop,page.scrollHeight-page.clientHeight)); // ignore the bounce at the ends
+    if(mini?y>from:y<from) from=y; // furthest point reached in the current direction
+    if(y<24) set(false);
+    else if(!mini&&y-from>24){ set(true); from=y; }
+    else if(mini&&from-y>16){ set(false); from=y; }
+  },{passive:true});
+  bar._grow=()=>{ set(false); from=page.scrollTop; };
+})();
 function switchTab(name,el){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   el.classList.add('active');
+  document.querySelector('.tab-bar')._grow();
   moveTabIndicator(true);
   requestAnimationFrame(()=>{ document.querySelectorAll('.pin').forEach(c=>segThumb(c,false)); });
   // draw the page just after the capsule has set off, so tapping never feels stuck
@@ -6950,7 +6973,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.23</div>
+      <div>v1.9.24</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
