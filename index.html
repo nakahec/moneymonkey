@@ -377,6 +377,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .total-hero-num{font-size:48px;font-weight:800;letter-spacing:-1.5px;color:var(--text);line-height:1}
 .total-hero-sub{font-size:13px;color:var(--text-2);margin-top:4px}
 
+#page-summary{touch-action:pan-y} /* sideways drags change the month (monthSwipe) */
 .period-nav{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:4px}
 .period-label{font-size:15px;font-weight:700;color:var(--text)}
 .period-btn{width:32px;height:32px;border-radius:50%;background:rgba(var(--ov),0.077);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:16px}
@@ -977,16 +978,16 @@ input,textarea,select{caret-color:var(--accent)}
 
 /* ── Liquid glass ──
    One recipe for every floating glass part: bottom bar, + button, Month/Trend, Past/Upcoming and the + menu.
-   Speed first: only backdrop-filter (drawn by the phone's graphics chip, no script) with a small blur, on the few
+   Speed first: only backdrop-filter (drawn by the phone's graphics chip, no script) with a plain blur, on the few
    parts that float, which never move or resize. The glass look is painted once: tint, edge light, inner shine. */
 :root{--gl-tint:rgba(18,18,22,.58);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
-  --gl-blur:blur(5px) saturate(160%);--gl-menu:rgba(30,30,34,.62);
-  --gl-pill:rgba(255,255,255,.14);--gl-lens:rgba(255,255,255,.05);--gl-lens-in:inset 0 5px 10px -5px rgba(255,255,255,.34),inset 0 -6px 12px -6px rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.45);
+  --gl-blur:blur(14px) saturate(180%);--gl-menu:rgba(30,30,34,.62);
+  --gl-pill:rgba(56,56,62,.50);--gl-lens:rgba(255,255,255,.05);--gl-lens-in:inset 0 5px 10px -5px rgba(255,255,255,.34),inset 0 -6px 12px -6px rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.45);
   --gl-rim:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.16) 30%,rgba(255,255,255,.06) 65%,rgba(255,255,255,.50));
   --gl-shadow:inset 0 9px 12px -9px rgba(255,255,255,.26),inset 0 -9px 12px -10px rgba(255,255,255,.18),0 6px 20px rgba(0,0,0,.30)}
 :root[data-theme="light"]{--gl-tint:rgba(255,255,255,.62);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
-  --gl-blur:blur(5px) saturate(160%);--gl-menu:rgba(255,253,247,.70);
-  --gl-pill:rgba(60,45,10,.10);--gl-lens:rgba(255,255,255,.22);--gl-lens-in:inset 0 5px 9px -4px #fff,inset 0 -6px 10px -6px rgba(60,45,10,.28),0 0 0 .5px rgba(60,45,10,.20),0 8px 22px rgba(60,45,10,.22);
+  --gl-blur:blur(14px) saturate(180%);--gl-menu:rgba(255,253,247,.70);
+  --gl-pill:rgba(255,253,246,.30);--gl-lens:rgba(255,255,255,.22);--gl-lens-in:inset 0 5px 9px -4px #fff,inset 0 -6px 10px -6px rgba(60,45,10,.28),0 0 0 .5px rgba(60,45,10,.20),0 8px 22px rgba(60,45,10,.22);
   --gl-rim:linear-gradient(135deg,#fff,rgba(255,255,255,.45) 32%,rgba(255,255,255,.30) 62%,rgba(255,255,255,.95));
   --gl-shadow:inset 0 9px 12px -9px #fff,inset 0 -9px 12px -9px rgba(60,45,10,.16),0 0 0 .5px rgba(60,45,10,.13),0 6px 20px rgba(60,45,10,.14)}
 #app>:is(.tab-bar,.pin),#fab,.am-ov .am{
@@ -999,6 +1000,11 @@ input,textarea,select{caret-color:var(--accent)}
   background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* the blur has a hole in it that travels with the capsule, so the selected tab shows the page sharp and clear.
+   .deck clips; .deck>i carries blur + tint + hole and only ever gets a transform (liquidPill moves it with the capsule) */
+#app>.has-deck{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.deck{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:0;pointer-events:none}
+.deck>i{position:absolute;will-change:transform;background:var(--gl-tint);backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur)}
 /* what's on the glass */
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
@@ -1010,8 +1016,9 @@ input,textarea,select{caret-color:var(--accent)}
 #app>.tab-bar .tab-scan-btn .ic{width:22px;height:22px}
 /* the capsule: quiet at rest; while touched it swells past the bar into a clear lens (liquidPill, in the script) */
 #app :is(.tab-pill,.pin>.seg-thumb){position:absolute;top:4px;bottom:4px;left:0;border-radius:999px!important;background:var(--gl-pill)!important;box-shadow:none!important;z-index:1;pointer-events:none;will-change:transform;transition:none!important}
-#app :is(.tab-pill,.pin>.seg-thumb)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;opacity:.35;transition:opacity .16s;background:var(--gl-rim);
+#app :is(.tab-pill,.pin>.seg-thumb)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;opacity:.6;transition:opacity .16s;background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:root[data-theme="light"] #app :is(.tab-pill,.pin>.seg-thumb){box-shadow:inset 0 0 0 1px rgba(60,45,10,.17),inset 0 5px 8px -5px rgba(60,45,10,.16)!important}
 /* glass look = a second layer that only fades, so nothing is repainted while the capsule moves */
 #app :is(.tab-pill,.pin>.seg-thumb)::before{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .16s;background:var(--gl-lens);box-shadow:var(--gl-lens-in)}
 #app .glassy>:is(.tab-pill,.seg-thumb){z-index:3;background:transparent!important}
@@ -1041,24 +1048,21 @@ input,textarea,select{caret-color:var(--accent)}
 .search-wrap{display:flex;align-items:center;gap:10px;padding:10px 16px}
 .search-inner,.search-side{background:rgba(var(--ov),.07)!important;
   box-shadow:inset 0 1px 0 rgba(var(--ov),.20),inset 0 -1px 0 rgba(var(--ov),.05),inset 0 0 0 .5px rgba(var(--ov),.12),0 10px 30px rgba(0,0,0,.22)!important}
-.search-inner{flex:1;min-width:0;height:52px;padding:0 7px!important;gap:12px;border-radius:999px!important;transition:box-shadow .2s}
+.search-inner{flex:1;min-width:0;height:40px;padding:0 6px!important;gap:9px;border-radius:999px!important;transition:box-shadow .2s}
 .search-inner:focus-within{box-shadow:inset 0 1px 0 rgba(var(--ov),.20),inset 0 0 0 1.5px var(--accent),0 10px 30px rgba(0,0,0,.22)!important}
-.search-orb{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;
+.search-orb{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;
   background:var(--accent)}
-.search-inner .search-orb svg{width:17px;height:17px;color:var(--on-accent,#0b0b0c)}
+.search-inner .search-orb svg{width:14px;height:14px;color:var(--on-accent,#0b0b0c)}
 .search-input{font-size:16px!important;font-weight:500;letter-spacing:.1px;min-width:0}
 .search-input::placeholder{color:rgba(var(--ov),.45)}
 .search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .search-btn{border:0;padding:0;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:rgba(var(--ov),.78);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.4,.5,1)}
 .search-btn:active{transform:scale(.9)}
-.search-btn svg{width:19px;height:19px}
-.search-inner .search-btn svg{width:17px;height:17px;color:inherit}
-.search-clear{width:36px;height:36px;background:rgba(var(--ov),.09)}
+.search-btn svg{width:18px;height:18px}
+.search-inner .search-btn svg{width:14px;height:14px;color:inherit}
+.search-clear{width:28px;height:28px;background:rgba(var(--ov),.09)}
 .search-input:placeholder-shown~.search-clear{display:none}
-.search-side{width:52px;height:52px}
-.search-erase{color:var(--accent)}
-:root[data-theme="light"] .search-erase{color:#9a7417}
-.search-erase .ic{width:20px;height:20px}
+.search-side{width:40px;height:40px}
 .toggle-switch{width:56px;height:30px}
 #app .toggle-track,.toggle-track{background:rgba(var(--ov),.18)}
 .toggle-switch .toggle-track::after,.toggle-switch input:checked+.toggle-track::after{width:34px;height:24px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.3,1.4,.5,1),background-color .14s}
@@ -1196,7 +1200,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .nav-btn.has-filter{position:relative}
 .nav-btn.has-filter::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .search-side.has-filter{position:relative}
-.search-side.has-filter::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.search-side.has-filter::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
 
 /* duplicate warning */
 .dup-list{margin:10px 0;display:flex;flex-direction:column;gap:6px}
@@ -1780,7 +1784,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         <button class="search-btn search-clear" type="button" aria-label="Clear search" onclick="const i=document.getElementById('tx-search');i.value='';renderHistory();i.focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
       </div>
       <button class="search-btn search-side" type="button" aria-label="Filter" onclick="openFilterSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-      <button class="search-btn search-side search-erase" type="button" onclick="clearFilters()" title="Clear filters and search" aria-label="Clear filters and search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13l-5 6.5V18l-3 2v-9.5z"/><path d="m16 13 5 5M21 13l-5 5"/></svg></button>
+      <button class="search-btn search-side" type="button" onclick="clearFilters()" title="Clear filters and search" aria-label="Clear filters and search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h6"/><circle cx="15" cy="7" r="2"/><path d="m14.5 14 6 6M20.5 14l-6 6"/></svg></button>
     </div>
     <div class="page-body" id="tx-body"></div>
     </div>
@@ -3770,8 +3774,21 @@ let filterActive=false;
 // Taps play the spring as ready-made keyframes, which the phone's graphics layer runs by itself: drawing the new page can't stall it.
 function liquidPill(bar,itemSel){
   const pill=bar.querySelector(':scope>.tab-pill,:scope>.seg-thumb'), FRAME=1000/60;
+  const deck=document.createElement('span'), blur=deck.appendChild(document.createElement('i'));
+  deck.className='deck'; bar.prepend(deck); bar.classList.add('has-deck');
+  // The blurred sheet has a capsule-shaped hole in its middle and is just big enough to cover the bar wherever the
+  // capsule goes. Keep it small: past about 2000 real pixels wide (3 per CSS px on iPhone) the blur can switch off.
+  const sheetW=()=>bar.offsetWidth*2-w+24, sheetH=()=>Math.round(h*1.8);
+  const cutHole=()=>{
+    const W=sheetW(), H=sheetH(), l=(W-w)/2, t=(H-h)/2, R=h/2;
+    blur.style.cssText=`left:${-l}px;top:${pill.offsetTop-t}px;width:${W}px;height:${H}px`;
+    const url=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0ZM${l+R} ${t}h${w-h}a${R} ${R} 0 0 1 0 ${h}h${h-w}a${R} ${R} 0 0 1 0 ${-h}Z"/></svg>`)}")`;
+    blur.style.webkitMask=url+' 0 0/100% 100% no-repeat'; blur.style.mask=url+' 0 0/100% 100% no-repeat';
+    blur._for=[W,H,w].join();
+  };
+  const put=q=>{ pill.style.transform=blur.style.transform=css(q); };
   const items=()=>[...bar.querySelectorAll(itemSel)];
-  let s=null, goal=0, w=0, h=1, held=false, moved=false, startX=0, downAt=0, raf=0, last=0, offT=0, anim=null, frames=[];
+  let s=null, goal=0, w=0, h=1, held=false, moved=false, startX=0, downAt=0, raf=0, last=0, offT=0, anim=null, blurAnim=null, frames=[];
   const mark=el=>items().forEach(e=>e.classList.toggle('hot',e===el));
   const nearest=x=>items().reduce((a,b)=>Math.abs(b.offsetLeft-x)<Math.abs(a.offsetLeft-x)?b:a);
   const css=q=>{
@@ -3789,7 +3806,7 @@ function liquidPill(bar,itemSel){
     return q;
   };
   const now=()=>anim&&anim.playState==='running'?frames[Math.min(frames.length-1,Math.round((anim.currentTime||0)/FRAME))]:s;
-  const stop=()=>{ s=now(); anim?.cancel(); anim=null; cancelAnimationFrame(raf); raf=0; };
+  const stop=()=>{ s=now(); anim?.cancel(); blurAnim?.cancel(); anim=blurAnim=null; cancelAnimationFrame(raf); raf=0; };
   // play from here to the goal, staying swollen for the next `keep` ms
   const play=keep=>{
     stop(); let q=s; frames=[q];
@@ -3798,18 +3815,19 @@ function liquidPill(bar,itemSel){
       if(i*FRAME>Math.min(keep,400)&&Math.abs(goal-q.x)<.1&&Math.abs(q.v)<4&&Math.abs(q.g-swell)<.004) break;
     }
     const end=frames[frames.length-1]; s={x:goal,v:0,g:Math.round(end.g),gv:0}; frames.push(s);
-    pill.style.transform=css(s);
-    if(pill.animate) anim=pill.animate(frames.map(f=>({transform:css(f)})),{duration:(frames.length-1)*FRAME,easing:'linear'});
+    put(s);
+    if(pill.animate) [anim,blurAnim]=[pill,blur].map(el=>el.animate(frames.map(f=>({transform:css(f)})),{duration:(frames.length-1)*FRAME,easing:'linear'}));
    
   };
-  const follow=t=>{ s=tick(s,Math.min(50,t-last),1,900,52); last=t; pill.style.transform=css(s); mark(nearest(s.x)); raf=requestAnimationFrame(follow); };
+  const follow=t=>{ s=tick(s,Math.min(50,t-last),1,900,52); last=t; put(s); mark(nearest(s.x)); raf=requestAnimationFrame(follow); };
   const sync=(animate=true)=>{
     const act=items().find(e=>e.classList.contains('active'));
     if(!act||!act.offsetWidth) return; // hidden page
     w=act.offsetWidth; h=pill.offsetHeight||1; pill.style.width=w+'px'; goal=act.offsetLeft;
+    if(blur._for!==[sheetW(),sheetH(),w].join()) cutHole();
     if(held) return;
     if(animate&&s&&!_reduceMotion()) return play(offT?Math.max(0,240-(performance.now()-downAt)):0);
-    stop(); s={x:goal,v:0,g:0,gv:0}; pill.style.transform=css(s);
+    stop(); s={x:goal,v:0,g:0,gv:0}; put(s);
   };
   bar.addEventListener('pointerdown',e=>{
     const it=e.target.closest(itemSel);
@@ -5413,6 +5431,45 @@ function changePeriod(dir){
   if(el&&old&&old!==el.textContent&&!_reduceMotion()) runHeroFlip(el,old,el.textContent);
 }
 
+// ── Month view: swipe left for the next month, right for the previous one ──
+(function monthSwipe(){
+  const page=document.getElementById('page-summary');
+  const parts=()=>[document.getElementById('summary-body'),document.getElementById('period-label')];
+  const place=(x0,from0)=>parts().forEach((el,i)=>{
+    const slow=i?.22:1, x=x0*slow, from=from0==null?null:from0*slow; // the month's name moves less, so it stays between the arrows
+    el.getAnimations?.().forEach(a=>a.cancel());
+    el.style.transform=x?`translate3d(${x}px,0,0)`:''; el.style.opacity=x?1-Math.min(.6,Math.abs(x)/420):'';
+    if(from!=null&&!_reduceMotion()) el.animate?.([{transform:`translate3d(${from}px,0,0)`,opacity:.3},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});
+  });
+  let start=null, dx=0, dragged=false;
+  page.addEventListener('pointerdown',e=>{
+    dragged=false; dx=0;
+    // the first 24px belong to the iPhone's own back swipe
+    start=statsMode==='month'&&e.isPrimary&&!e.button&&e.clientX>24?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+  });
+  page.addEventListener('pointermove',e=>{
+    if(!start) return;
+    if(!dragged){
+      if(Math.abs(e.clientX-start.x)<10&&Math.abs(e.clientY-start.y)<10) return;
+      if(Math.abs(e.clientX-start.x)<=Math.abs(e.clientY-start.y)){ start=null; return; } // scrolling
+      dragged=true; page.setPointerCapture(e.pointerId);
+    }
+    dx=e.clientX-start.x; place(dx);
+  });
+  const end=e=>{
+    if(!start) return;
+    const quick=Math.abs(dx)>30&&Math.abs(dx)/(performance.now()-start.t)>.3;
+    start=null;
+    if(!dragged) return;
+    if(e.type==='pointerup'&&(Math.abs(dx)>80||quick)){ changePeriod(dx<0?1:-1); place(0,dx<0?90:-90); }
+    else place(0,dx); // not far enough: slide back
+  };
+  page.addEventListener('pointerup',end);
+  page.addEventListener('pointercancel',end);
+  // the end of a drag is not a tap on what's under the finger
+  page.addEventListener('click',e=>{ if(dragged){ dragged=false; e.stopPropagation(); e.preventDefault(); } },true);
+})();
+
 function completedLedgerTxs(){
   return txs.filter(t=>((t.ledgerId===currentLedgerId())||(!t.ledgerId&&currentLedgerId()===SHARED_LEDGER_ID))&&t.status==='completed'&&t.type==='expense');
 }
@@ -6893,7 +6950,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.21</div>
+      <div>v1.9.22</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
