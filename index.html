@@ -980,13 +980,13 @@ input,textarea,select{caret-color:var(--accent)}
    One recipe for every floating glass part: bottom bar, + button, Month/Trend, Past/Upcoming and the + menu.
    Speed first: only backdrop-filter (drawn by the phone's graphics chip, no script) with a plain blur, on the few
    parts that float, which never move or resize. The glass look is painted once: tint, edge light, inner shine. */
-:root{--gl-tint:rgba(18,18,22,.48);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
-  --gl-blur:blur(8px) saturate(180%);--gl-menu:rgba(30,30,34,.62);
+:root{--gl-tint:rgba(18,18,22,.40);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
+  --gl-blur:blur(4px) saturate(180%);--gl-menu:rgba(30,30,34,.62);
   --gl-pill:rgba(56,56,62,.50);--gl-lens:rgba(255,255,255,.05);--gl-lens-in:inset 0 5px 10px -5px rgba(255,255,255,.34),inset 0 -6px 12px -6px rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.45);
   --gl-rim:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.16) 30%,rgba(255,255,255,.06) 65%,rgba(255,255,255,.50));
   --gl-shadow:inset 0 9px 12px -9px rgba(255,255,255,.26),inset 0 -9px 12px -10px rgba(255,255,255,.18),0 6px 20px rgba(0,0,0,.30)}
-:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.50);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
-  --gl-blur:blur(8px) saturate(180%);--gl-menu:rgba(255,253,247,.70);
+:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.42);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
+  --gl-blur:blur(4px) saturate(180%);--gl-menu:rgba(255,253,247,.70);
   --gl-pill:rgba(255,253,246,.30);--gl-lens:rgba(255,255,255,.22);--gl-lens-in:inset 0 5px 9px -4px #fff,inset 0 -6px 10px -6px rgba(60,45,10,.28),0 0 0 .5px rgba(60,45,10,.20),0 8px 22px rgba(60,45,10,.22);
   --gl-rim:linear-gradient(135deg,#fff,rgba(255,255,255,.45) 32%,rgba(255,255,255,.30) 62%,rgba(255,255,255,.95));
   --gl-shadow:inset 0 9px 12px -9px #fff,inset 0 -9px 12px -9px rgba(60,45,10,.16),0 0 0 .5px rgba(60,45,10,.13),0 6px 20px rgba(60,45,10,.14)}
@@ -6973,7 +6973,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.24</div>
+      <div>v1.9.25</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
