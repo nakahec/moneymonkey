@@ -281,15 +281,13 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    SHEETS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center}
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center}
 #sheet-filter{z-index:220}
 #sheet-picker{z-index:260}
 #sheet-picker .sheet{max-height:min(70dvh,620px)}
 .overlay.open{display:flex}
 .sheet{
   background:rgba(var(--glass-rgb),.78);
-  backdrop-filter:saturate(200%) blur(30px);
-  -webkit-backdrop-filter:saturate(200%) blur(30px);
   border-radius:26px 26px 0 0;
   border:1px solid rgba(var(--ov),.08);
   border-bottom:none;
@@ -658,7 +656,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .toggle::after,.toggle-track::after{background:#f4f4f5}
 .toggle.on::after{background:var(--on-accent)}
 .toggle-switch input:checked+.toggle-track::after{background:var(--on-accent)}
-.sheet{background:rgba(var(--glass-rgb),.92)}
+.sheet{background:rgb(var(--glass-rgb))} /* solid: blurring the page behind a moving sheet makes iOS stutter */
 .sheet-inner{box-shadow:0 0 0 1px rgba(var(--ov),.05)}
 .sheet-handle{background:rgba(var(--ov),.2)}
 .loader{border-color:rgba(var(--ov),.1);border-top-color:var(--accent)}
@@ -1014,14 +1012,14 @@ html.lg-stale canvas[data-liquid-ignore]{visibility:hidden}
 #app>.tab-bar .tab,.tab-lbl{font:600 10px/1 -apple-system,BlinkMacSystemFont,'PingFang HK',sans-serif;letter-spacing:.1px;gap:4px;white-space:nowrap}
 .tab-scan-btn{flex-direction:column;gap:4px;width:100%!important;height:100%!important;border-radius:999px!important}
 #app>.tab-bar .tab-scan-btn .ic{width:22px;height:22px}
-/* the capsule: quiet at rest; while touched it swells past the bar into a clear lens (the motion is liquidPill, in the script) */
-#app :is(.tab-pill,.pin>.seg-thumb){position:absolute;top:4px;bottom:4px;left:0;border-radius:999px!important;background:var(--gl-pill)!important;box-shadow:none!important;z-index:1;pointer-events:none;will-change:transform;transition:background-color .16s,box-shadow .16s!important}
+/* the capsule: quiet at rest; while touched it swells past the bar into a clear lens (liquidPill, in the script) */
+#app :is(.tab-pill,.pin>.seg-thumb){position:absolute;top:4px;bottom:4px;left:0;border-radius:999px!important;background:var(--gl-pill)!important;box-shadow:none!important;z-index:1;pointer-events:none;will-change:transform;transition:none!important}
 #app :is(.tab-pill,.pin>.seg-thumb)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;opacity:.35;transition:opacity .16s;background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#app .glassy>:is(.tab-pill,.seg-thumb){background:var(--gl-lens)!important;box-shadow:var(--gl-lens-in)!important;z-index:3}
-#app .glassy>:is(.tab-pill,.seg-thumb)::after{opacity:1}
-#app>:is(.tab-bar,.pin){transition:transform .22s cubic-bezier(.3,1.5,.5,1)!important}
-#app>.glassy{transform:scale(1.03)}
+/* glass look = a second layer that only fades, so nothing is repainted while the capsule moves */
+#app :is(.tab-pill,.pin>.seg-thumb)::before{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .16s;background:var(--gl-lens);box-shadow:var(--gl-lens-in)}
+#app .glassy>:is(.tab-pill,.seg-thumb){z-index:3;background:transparent!important}
+#app .glassy>:is(.tab-pill,.seg-thumb)::before,#app .glassy>:is(.tab-pill,.seg-thumb)::after{opacity:1}
 #app>.pin{touch-action:none;user-select:none;-webkit-user-select:none}
 #app>.pin>:is(.seg-btn,.future-tab){z-index:4}
 /* the item under the lens is magnified and coloured */
@@ -1440,6 +1438,40 @@ body::after{content:'';display:block;height:1px}
 .rcx-btns .tx-btn-del{background:rgba(214,48,40,.1);color:#d63028}
 .rcx-btns .ic{width:15px;height:15px}
 
+/* ── number pad: big plain figures, round glass keys ── */
+.numpad-sheet .sheet-title{text-align:center;padding-bottom:0!important}
+#sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 16px 14px;padding:6px 4px 0;text-align:center}
+.np-cur{margin-top:8px;font:600 13px/1 var(--num);letter-spacing:.08em;color:var(--gl-on);height:14px}
+#sheet-numpad .np-expr{font-family:var(--num);font-size:15px;line-height:20px;height:20px;color:var(--text-2);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;min-height:70px;color:var(--text);white-space:nowrap}
+#sheet-numpad .amount-number.small{font-size:46px}
+#sheet-numpad .amount-cur-pick{margin:0 20px 16px;padding:4px}
+#sheet-numpad .cur-pill{padding:9px 4px}
+#sheet-numpad .cur-pill.active{color:var(--gl-on)!important}
+#sheet-numpad .cur-thumb{top:4px;bottom:4px;background:var(--gl-pill)!important;box-shadow:inset 0 0 0 .5px rgba(var(--ov),.22)!important}
+:root[data-theme="light"] #sheet-numpad .cur-thumb{background:#fff!important;box-shadow:0 1px 4px rgba(60,45,10,.18)!important}
+#sheet-numpad .numpad{gap:10px 12px;padding:0 20px 14px}
+#sheet-numpad .npk{--k:rgba(var(--ov),.085);position:relative;height:60px;border-radius:999px;border:none!important;background:var(--k)!important;color:var(--text);
+  font:400 29px/1 -apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 .5px rgba(255,255,255,.07)!important;transition:transform .32s cubic-bezier(.3,1.6,.5,1);-webkit-user-select:none;user-select:none}
+#sheet-numpad .npk::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 4px 8px -4px rgba(255,255,255,.6);opacity:0;transition:opacity .32s;pointer-events:none}
+/* pressed: light up and swell at once, then ease back */
+#sheet-numpad .npk:is(:active,.pressed){transform:scale(1.08);transition-duration:.06s;color:var(--text)}
+#sheet-numpad .npk:is(:active,.pressed)::before{opacity:1;transition-duration:0s}
+#sheet-numpad .npk.op{--k:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--gl-on);font-size:31px}
+#sheet-numpad .npk.op.on{--k:var(--accent);color:var(--on-accent)}
+#sheet-numpad .npk.del{color:var(--text-2)}
+:root[data-theme="light"] #sheet-numpad .npk{--k:#fffefa;box-shadow:0 0 0 .5px rgba(60,45,10,.14),0 1px 3px rgba(60,45,10,.08)!important}
+:root[data-theme="light"] #sheet-numpad .npk::before{background:rgba(154,116,23,.16);box-shadow:inset 0 0 0 1px rgba(154,116,23,.30)}
+:root[data-theme="light"] #sheet-numpad .npk.op{--k:color-mix(in srgb,var(--accent) 26%,#fffdf6)}
+:root[data-theme="light"] #sheet-numpad .npk.op.on{--k:var(--accent)}
+#sheet-numpad .numpad-actions{padding:0 20px 16px;gap:12px}
+#sheet-numpad .numpad-action{height:54px;border-radius:999px;font-size:16px;transition:transform .28s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#sheet-numpad .numpad-action:active{transform:scale(1.03);opacity:1;transition-duration:.06s}
+#sheet-numpad .numpad-action.cancel{background:rgba(var(--ov),.085)!important;border:none!important;box-shadow:none!important;color:var(--text)}
+#sheet-numpad .numpad-action.ok.no-amt{opacity:.45}
+@media (max-height:700px){#sheet-numpad .npk{height:52px}#sheet-numpad .amount-number{min-height:58px;font-size:50px}}
+
 /* + menu: glass, rising from the bottom-bar button */
 .am-ov{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,0);transition:background .2s}
 .am-ov.open{background:rgba(0,0,0,.22)}
@@ -1803,13 +1835,13 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
   <div class="sheet numpad-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-title" id="numpad-title" style="padding-bottom:8px">New expense</div>
-    <div class="cur-pill-wrap amount-cur-pick" id="cur-pills"></div>
-    <div class="amount-display pass">
-      <div class="np-top"><span class="eyebrow">Amount</span><span class="eyebrow" id="np-cur-lbl"></span></div>
+    <div class="amount-display">
+      <div class="np-cur" id="np-cur-lbl"></div>
       <div class="np-expr" id="np-expr"></div>
       <div class="amount-number" id="np-display">0</div>
       <div class="amount-fx" id="np-fx"></div>
     </div>
+    <div class="cur-pill-wrap amount-cur-pick" id="cur-pills"></div>
     <div class="numpad">
       <div class="npk" ontouchstart="npTouch(this,'7')" onclick="npKey('7')">7</div>
       <div class="npk" ontouchstart="npTouch(this,'8')" onclick="npKey('8')">8</div>
@@ -3698,64 +3730,70 @@ let filterActive=false;
 // NAV
 // ════════════════════════════════════════════════
 // Glass capsule shared by the bottom bar and the pinned switches: a spring moves it, speed stretches it like jelly,
-// holding it swells it past the bar into a lens, and dragging it picks the item it's dropped on.
+// holding it swells it past the bar, and dragging it picks the item it's dropped on.
+// Taps play the spring as ready-made keyframes, which the phone's graphics layer runs by itself: drawing the new page can't stall it.
 function liquidPill(bar,itemSel){
-  const pill=bar.querySelector(':scope>.tab-pill,:scope>.seg-thumb');
+  const pill=bar.querySelector(':scope>.tab-pill,:scope>.seg-thumb'), FRAME=1000/60;
   const items=()=>[...bar.querySelectorAll(itemSel)];
-  let x=null, v=0, grow=0, gv=0, goal=0, w=0, held=false, moved=false, startX=0, raf=0, last=0, offT=0;
-  const clear=()=>items().forEach(e=>e.classList.remove('hot'));
-  const nearest=()=>items().reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-x-w/2)<Math.abs(a.offsetLeft+a.offsetWidth/2-x-w/2)?b:a);
-  const bend=pill._bend=()=>{ const l=pill._lens; if(l){ l.options.refraction=l.refraction*Math.max(0,grow); l.options.bevelDepth=l.bevelDepth*Math.max(0,grow); } };
-  const draw=()=>{
-    bend();
-    const jelly=Math.min(.24,Math.abs(v)/5200), h=pill.offsetHeight||1;
-    pill.style.transform=`translate3d(${x.toFixed(2)}px,0,0) scale(${((1+grow*14/w)*(1+jelly)).toFixed(4)},${((1+grow*15/h)*(1-jelly*.6)).toFixed(4)})`;
-    if(bar.classList.contains('glassy')){ const n=nearest(); items().forEach(e=>e.classList.toggle('hot',e===n)); }
+  let s=null, goal=0, w=0, h=1, held=false, moved=false, startX=0, downAt=0, raf=0, last=0, offT=0, anim=null, frames=[];
+  const mark=el=>items().forEach(e=>e.classList.toggle('hot',e===el));
+  const nearest=x=>items().reduce((a,b)=>Math.abs(b.offsetLeft-x)<Math.abs(a.offsetLeft-x)?b:a);
+  const css=q=>{
+    const jelly=Math.min(.24,Math.abs(q.v)/5200);
+    return `translate3d(${q.x.toFixed(2)}px,0,0) scale(${((1+q.g*14/w)*(1+jelly)).toFixed(4)},${((1+q.g*15/h)*(1-jelly*.6)).toFixed(4)})`;
   };
-  const step=now=>{
-    let t=Math.min(.05,(now-last)/1000); last=now;
-    for(;t>0;t-=.004){ // small fixed steps keep the spring stable on slow frames
-      const d=Math.min(t,.004), k=held&&moved?900:420, c=held&&moved?52:30;
-      v+=((goal-x)*k-v*c)*d; x+=v*d;
-      gv+=(((bar.classList.contains('glassy')?1:0)-grow)*520-gv*32)*d; grow+=gv*d;
+  // move the spring on by ms; swell = 1 while held, 0 at rest
+  const tick=(q,ms,swell,k,c)=>{
+    q={...q};
+    for(let t=ms/1000;t>0;t-=.004){ // small fixed steps keep it stable on slow frames
+      const d=Math.min(t,.004);
+      q.v+=((goal-q.x)*k-q.v*c)*d; q.x+=q.v*d;
+      q.gv+=((swell-q.g)*520-q.gv*32)*d; q.g+=q.gv*d;
     }
-    const still=!held&&!bar.classList.contains('glassy')&&Math.abs(goal-x)<.1&&Math.abs(v)<4&&Math.abs(grow)<.004;
-    if(still){ x=goal; v=grow=gv=0; }
-    draw();
-    raf=still?0:requestAnimationFrame(step);
+    return q;
   };
-  const run=()=>{ if(!raf){ last=performance.now(); raf=requestAnimationFrame(step); } };
-  const glass=on=>{
-    clearTimeout(offT);
-    if(on) bar.classList.add('glassy');
-    else offT=setTimeout(()=>{ bar.classList.remove('glassy'); clear(); run(); },240); // long enough to see on a quick tap
-    run();
+  const now=()=>anim&&anim.playState==='running'?frames[Math.min(frames.length-1,Math.round((anim.currentTime||0)/FRAME))]:s;
+  const stop=()=>{ s=now(); anim?.cancel(); anim=null; cancelAnimationFrame(raf); raf=0; };
+  // play from here to the goal, staying swollen for the next `keep` ms
+  const play=keep=>{
+    stop(); let q=s; frames=[q];
+    for(let i=1;i<100;i++){
+      const swell=i*FRAME<keep?1:0; q=tick(q,FRAME,swell,420,30); frames.push(q);
+      if(i*FRAME>Math.min(keep,400)&&Math.abs(goal-q.x)<.1&&Math.abs(q.v)<4&&Math.abs(q.g-swell)<.004) break;
+    }
+    const end=frames[frames.length-1]; s={x:goal,v:0,g:Math.round(end.g),gv:0}; frames.push(s);
+    pill.style.transform=css(s);
+    if(pill.animate) anim=pill.animate(frames.map(f=>({transform:css(f)})),{duration:(frames.length-1)*FRAME,easing:'linear'});
+    lgQuiet((frames.length-1)*FRAME);
   };
+  const follow=t=>{ s=tick(s,Math.min(50,t-last),1,900,52); last=t; pill.style.transform=css(s); mark(nearest(s.x)); raf=requestAnimationFrame(follow); };
   const sync=(animate=true)=>{
     const act=items().find(e=>e.classList.contains('active'));
     if(!act||!act.offsetWidth) return; // hidden page
-    w=act.offsetWidth; pill.style.width=w+'px';
-    goal=act.offsetLeft;
-    if(animate&&x!=null&&!_reduceMotion()) return run();
-    cancelAnimationFrame(raf); raf=0; x=goal; v=grow=gv=0; draw();
+    w=act.offsetWidth; h=pill.offsetHeight||1; pill.style.width=w+'px'; goal=act.offsetLeft;
+    if(held) return;
+    if(animate&&s&&!_reduceMotion()) return play(offT?Math.max(0,240-(performance.now()-downAt)):0);
+    stop(); s={x:goal,v:0,g:0,gv:0}; pill.style.transform=css(s);
   };
   bar.addEventListener('pointerdown',e=>{
     const it=e.target.closest(itemSel);
-    if(!it||e.button||x==null||_reduceMotion()) return;
-    held=true; moved=false; startX=e.clientX; goal=it.offsetLeft; glass(true);
+    if(!it||e.button||!s||_reduceMotion()) return;
+    held=true; moved=false; startX=e.clientX; downAt=performance.now(); goal=it.offsetLeft;
+    clearTimeout(offT); offT=0; bar.classList.add('glassy'); mark(it); play(1e9);
   });
   bar.addEventListener('pointermove',e=>{
     if(!held) return;
-    if(!moved){ if(Math.abs(e.clientX-startX)<8) return; moved=true; bar.setPointerCapture(e.pointerId); }
+    if(!moved){ if(Math.abs(e.clientX-startX)<8) return; moved=true; bar.setPointerCapture(e.pointerId); stop(); last=performance.now(); raf=requestAnimationFrame(follow); }
     const all=items(), min=all[0].offsetLeft, max=all[all.length-1].offsetLeft, p=e.clientX-bar.getBoundingClientRect().left-w/2;
-    goal=p<min?min-(min-p)/4:p>max?max+(p-max)/4:p; run(); // resists at both ends
+    goal=p<min?min-(min-p)/4:p>max?max+(p-max)/4:p; // resists at both ends
   });
   const up=ok=>{
     if(!held) return; held=false;
-    if(moved&&ok){ const n=nearest(); if(!n.classList.contains('active')) n.click(); }
-    // a plain tap is finished by the item's own click, which calls sync()
-    if(moved||!ok) sync(); 
-    glass(false);
+    const left=Math.max(0,240-(performance.now()-downAt)); // a quick tap still shows the glass
+    offT=setTimeout(()=>{ offT=0; bar.classList.remove('glassy'); mark(null); },left+60);
+    if(moved){ stop(); const n=nearest(s.x); if(ok&&!n.classList.contains('active')) n.click(); else sync(); }
+    else if(!ok) sync();
+    else play(left); // the item's own click follows and calls sync()
   };
   bar.addEventListener('pointerup',()=>up(true));
   bar.addEventListener('pointercancel',()=>up(false));
@@ -3771,10 +3809,14 @@ function switchTab(name,el){
   el.classList.add('active');
   moveTabIndicator(true);
   requestAnimationFrame(()=>{ document.querySelectorAll('.pin').forEach(c=>segThumb(c,false)); });
-  if(name==='summary'){ if(statsMode==='year') window._trendAnim=true; window._heroIntro=true; window._barsAnim=true; renderSummary(); flipHeroIntro(); }
-  if(name==='history') renderHistory();
-  if(name==='settle') renderSettle();
-  if(name==='settings') renderSettings();
+  // draw the page just after the capsule has set off, so tapping never feels stuck
+  requestAnimationFrame(()=>setTimeout(()=>{
+    if(!document.getElementById('page-'+name).classList.contains('active')) return;
+    if(name==='summary'){ if(statsMode==='year') window._trendAnim=true; window._heroIntro=true; window._barsAnim=true; renderSummary(); flipHeroIntro(); lgQuiet(1700); /* until the total stops rolling */ }
+    if(name==='history') renderHistory();
+    if(name==='settle') renderSettle();
+    if(name==='settings') renderSettings();
+  }));
 }
 
 function setTxTab(tab,el){
@@ -4085,7 +4127,8 @@ function updateNpDisplay(){
   const shown=hasOp?(isNaN(npEval(npVal))?'—':fmt(val,npCur)):npVal.replace(/^(-?)(\d+)/,(m,sg,d)=>sg+d.replace(/\B(?=(\d{3})+(?!\d))/g,',')).replace(/^-/, '−');
   span.textContent=shown;
   span.classList.toggle('small', shown.length>9);
-  span.style.color=(val||hasOp)?'':'#8e8e94';
+  span.style.color=(val||hasOp)?'':'var(--text-3)';
+  document.querySelector('#sheet-numpad .numpad-action.ok').classList.toggle('no-amt',!val);
   const last=npVal.slice(-1);
   document.querySelectorAll('.npk.op').forEach(el=>{
     const map={'÷':'/','×':'*','−':'-','+':'+'};
@@ -4734,53 +4777,70 @@ document.addEventListener('click',e=>{
 // ── liquid glass (liquidGL, MIT) on the bottom bar, the + button and the pinned switches ──
 // It takes a picture of the open page and bends that picture under each bar. The picture
 // moves with the page while scrolling, and is retaken when the page or the list changes.
-let lgTimer=0, lgBusy=false, lgAgain=false, lgShown=null;
+let lgTimer=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
 const lgPage=()=>document.querySelector('.page.active .page-scroll');
+const lgDark=()=>document.documentElement.getAttribute('data-theme')!=='light';
 // liquidGL's own settings. It bends by a share of the page's size, so the px figures below are divided by
 // the page height after each picture: every page then bends the same.
-const LG={resolution:2,bend:10,rim:22,lens:26,bevelWidth:.35,frost:0,specular:false,aberration:0,magnify:1,
+const LG={bend:10,rim:22,bevelWidth:.35,frost:0,specular:false,aberration:0,magnify:1,
   // dark mode: dim what's behind (multiplied), so white labels stay readable over a white card
   dim:[.50,.50,.53,1]};
-function lgCapture(delay=300){
+// Taking the picture is the slow part, so it only happens once everything is still, and a page that
+// hasn't changed since its last picture just gets that one back.
+const lgPics=new WeakMap();
+function lgQuiet(ms){ lgWait=Math.max(lgWait,performance.now()+ms); }
+function lgCapture(delay=400){
   clearTimeout(lgTimer);
   lgTimer=setTimeout(async()=>{
-    if(swipe?._dragging) return lgCapture();
-    // liquidGL ignores a capture asked for during another one: remember it and go again afterwards
-    if(lgBusy){ lgAgain=true; return; }
+    const rest=lgWait-performance.now();
+    if(lgHeld||rest>0||swipe?._dragging||document.querySelector('.overlay.open,.pk-ov,.am-ov')) return lgCapture(Math.max(150,rest+30));
+    if(lgBusy){ lgAgain=true; return; } // liquidGL ignores a request made during another one
     lgBusy=true;
-    const r=window.__liquidGLRenderer__, page=lgPage();
+    const r=window.__liquidGLRenderer__, page=lgPage(), sig=[lgDark(),page.clientWidth,page.scrollHeight,page.innerHTML].join('|');
+    let pic=lgPics.get(page), ok=false;
     r.snapshotTarget=page;
-    let ok=false;
-    try{ ok=await r.captureSnapshot(); }catch(e){ console.warn('glass',e); }
+    try{
+      if(pic?.sig===sig){ if(lgShown!==page){ r.scaleFactor=pic.scale; ok=r._uploadTexture(pic.canvas); } else ok=true; }
+      else {
+        r._snapshotResolution=page.scrollHeight>2200?1.25:2; // long pages: smaller picture
+        ok=await r.captureSnapshot();
+        if(ok) lgPics.set(page,{sig,canvas:r.staticSnapshotCanvas,scale:r.scaleFactor});
+      }
+    }catch(e){ console.warn('glass',e); }
     lgBusy=false;
-    if(ok) r.lenses.forEach(l=>{
-      const capsule=l.el.matches('.tab-pill,.seg-thumb'), dark=document.documentElement.getAttribute('data-theme')!=='light';
-      if(!l._own){ l.options={...l.options}; l._own=true; } // liquidGL gives every lens the same settings object
-      Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:(capsule?LG.lens:LG.rim)/page.scrollHeight,
-        bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,tint:dark&&!capsule?LG.dim:null});
-      // a capsule only bends while it's held: liquidPill fades its lens in and out
-      if(capsule){ l.el._lens={options:l.options,refraction:l.options.refraction,bevelDepth:l.options.bevelDepth}; l.el._bend?.(); }
-    });
-    if(ok) lgShown=page;
+    if(ok){
+      lgShown=page;
+      r.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
+        bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,tint:lgDark()?LG.dim:null}));
+    }
+    lgLive=performance.now()+300;
     document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
-    if(lgAgain||page!==lgPage()){ lgAgain=false; lgCapture(0); }
+    if(lgAgain||page!==lgPage()){ lgAgain=false; lgCapture(200); }
   },delay);
 }
 addEventListener('load',()=>{
-  document.querySelectorAll('.pin').forEach(b=>segThumb(b,false)); // the capsules are lenses too, so they must exist first
-  if(!window.liquidGL) return; // the CSS glass stays
+  document.querySelectorAll('.pin').forEach(b=>segThumb(b,false));
+  if(!window.liquidGL) return; // the tint and edge stay
   window.liquidGL({
-    target:'.tab-bar,#fab,.pin,.tab-pill,.pin>.seg-thumb', snapshot:'.page.active .page-scroll',
+    target:'.tab-bar,#fab,.pin', snapshot:'.page.active .page-scroll',
     content:false, // icons and labels stay real, sharp elements above the glass
-    engine:'webgl2', resolution:LG.resolution, zIndex:50, reveal:'none', shadow:false, specular:false, refraction:0, bevelDepth:0,
+    engine:'webgl2', resolution:2, zIndex:50, reveal:'none', shadow:false, specular:false, refraction:0, bevelDepth:0,
     on:{init:()=>document.documentElement.classList.add('lg-on')}
   });
-  if(!window.__liquidGLRenderer__) return;
+  const r=window.__liquidGLRenderer__; if(!r) return;
+  // the bars never move, so the glass is only redrawn while the page scrolls or right after a change
+  const draw=r.render.bind(r), live=ms=>{ lgLive=Math.max(lgLive,performance.now()+ms); };
+  r.render=()=>{ if(performance.now()<lgLive) draw(); };
+  live(3000);
+  addEventListener('scroll',()=>{ live(250); lgQuiet(250); },{capture:true,passive:true});
+  addEventListener('resize',()=>{ live(500); lgCapture(); });
+  addEventListener('pointerdown',e=>{ lgHeld=true; if(e.target.closest?.('#fab')) live(600); },{capture:true,passive:true});
+  ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{ lgHeld=false; lgQuiet(150); },{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',()=>{ lgHeld=false; live(500); });
   const changed=()=>{
     // another tab opened: don't show the old page's picture under the bars while the new one is taken
-    const other=lgShown!==lgPage();
-    document.documentElement.classList.toggle('lg-stale',other);
-    lgCapture(other?60:300);
+    document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
+    live(300); lgCapture();
   };
   const changes=new MutationObserver(changed);
   document.querySelectorAll('.page').forEach(page=>{
@@ -5136,7 +5196,7 @@ window.summaryPersonClick=function(pid){ goHistoryWithFilter({personId:pid}); };
 // ════════════════════════════════════════════════
 // RENDER — HISTORY
 // ════════════════════════════════════════════════
-const HISTORY_PAGE = 100;
+const HISTORY_PAGE = 40; // more are added as you scroll
 let historyShown = HISTORY_PAGE;
 let _historyObs = null;
 
@@ -6871,7 +6931,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.14</div>
+      <div>v1.9.15</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
