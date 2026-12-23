@@ -762,15 +762,16 @@ input,textarea,select{caret-color:var(--accent)}
 .due-bar b{font-family:var(--num);font-size:14px;font-weight:600;color:var(--text);margin-left:4px}
 .due-links{display:flex;margin-right:-10px}
 .due-link{height:36px;padding:0 10px;border:none;background:none;color:var(--text-2);font-size:12px;font-weight:500}
-.due-link.hi{color:var(--accent);font-weight:600}
+.due-bar.ask{min-height:0;margin:12px 0 8px}
 .due-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
 .due-p{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:38px;padding:0 8px;border:none;border-radius:10px;background:rgba(var(--ov),.07);color:var(--text);font-size:13px;font-weight:500;transition:transform .15s,background .15s}
 .due-p:active,.due-save:active{transform:scale(.97)}
 .due-p.on{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+.due-p.split{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
 .due-p .ic{width:13px;height:13px;stroke-width:2.6;flex-shrink:0;color:var(--accent)}
 .due-save{height:34px;padding:0 16px;border:none;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:600;transition:transform .15s}
 .due-save:disabled{opacity:.35}
-:root[data-theme="light"] :is(.due-link.hi,.due-p .ic){color:#7a5a08}
+:root[data-theme="light"] :is(.due-p.split,.due-p .ic){color:#7a5a08}
 /* scan sheet payer chips */
 .due-chips{display:flex;flex-wrap:wrap;gap:6px}
 .due-chips .chip{font-size:13px;padding:7px 13px;border:none}
@@ -5759,6 +5760,10 @@ function upcomingRecurring(days=90){
 }
 const dueSplit={};
 window.toggleDueSplit=function(key){ if(dueSplit[key]) delete dueSplit[key]; else dueSplit[key]=[]; renderSummary(); };
+// two household members: Split means both, half each, so there is nothing left to pick
+window.splitDueBoth=async function(ruleId,date){ const key=ruleId+'|'+date; if(dueSplit[key]) return; dueSplit[key]=duePeople().map(p=>p.id); try{ await assignRecurringSplit(ruleId,date); }finally{ delete dueSplit[key]; } };
+// the due card only offers the household members, not guests
+function duePeople(){ const all=visiblePeople(), m=all.filter(p=>isSummaryMemberId(p.id)); return m.length>1?m:all; }
 window.toggleDueSplitPerson=function(key,pid){ const a=dueSplit[key]||(dueSplit[key]=[]); const i=a.indexOf(pid); if(i>=0) a.splice(i,1); else a.push(pid); renderSummary(); };
 function splitAmounts(total,n,cur){
   const dec=DECIMAL[cur]??2, f=Math.pow(10,dec);
@@ -5767,7 +5772,7 @@ function splitAmounts(total,n,cur){
 }
 window.assignRecurringSplit=async function(ruleId,date){
   const key=ruleId+'|'+date; const pids=[...(dueSplit[key]||[])];
-  const dueEl=document.querySelector(`[onclick*="assignRecurringSplit('${ruleId}','${date}'"]`)?.closest('.due-item');
+  const dueEl=document.querySelector(`[onclick*="assignRecurringSplit('${ruleId}','${date}'"],[onclick*="splitDueBoth('${ruleId}','${date}'"]`)?.closest('.due-item');
   if(pids.length<2) return showToast('Pick at least two people');
   try{
     let rule=null;
@@ -5834,7 +5839,7 @@ function renderDuePanel(){
   recurringRules.forEach(r=>{ if(r.ledgerId===lid) (r.pending||[]).forEach(d=>items.push({r:{...r,...((r.pendingSnap||{})[d]||{})},d})); });
   if(!items.length) return '';
   items.sort((a,b)=>a.d.localeCompare(b.d));
-  const people=visiblePeople(), z=_zh();
+  const people=duePeople(), z=_zh();
   const when=d=>{
     const n=Math.round((Date.parse(isoDate())-Date.parse(d))/86400000);
     return n<=0?(z?'今日到期':'Due today'):n===1?(z?'昨日到期':'Due yesterday'):(z?`${n} 日前到期`:`Due ${n} days ago`);
@@ -5850,10 +5855,10 @@ function renderDuePanel(){
           <div class="due-main"><div class="due-name">${escapeHtml(r.itemName||(z?'定期支出':'Recurring'))}</div><div class="due-sub">${when(d)} · ${freqLabel(r.freq)}</div></div>
           <div class="due-amt"><small>${r.currency}</small>${fmt(r.amount,r.currency)}</div>
         </div>
-        <div class="due-bar"><span>${sp?(z?'選擇分帳成員':'Split between'):(z?'選擇付款人':'Paid by')}</span><div class="due-links">${sp
+        <div class="due-bar${sp?'':' ask'}"><span>${sp?(z?'選擇分帳成員':'Split between'):(z?'選擇付款人':'Paid by')}</span><div class="due-links">${sp
           ?`<button class="due-link" onclick="toggleDueSplit('${key}')">${z?'取消':'Cancel'}</button>`
-          :`<button class="due-link" onclick="skipRecurring('${r.id}','${d}')">${z?'略過':'Skip'}</button><button class="due-link hi" onclick="toggleDueSplit('${key}')">${z?'分帳':'Split'}</button>`}</div></div>
-        <div class="due-people">${people.map(p=>person(p,sp&&sp.includes(p.id),sp?`toggleDueSplitPerson('${key}','${p.id}')`:`assignRecurring('${r.id}','${d}','${p.id}')`)).join('')}</div>
+          :''}</div></div>
+        <div class="due-people">${people.map(p=>person(p,sp&&sp.includes(p.id),sp?`toggleDueSplitPerson('${key}','${p.id}')`:`assignRecurring('${r.id}','${d}','${p.id}')`)).join('')}${!sp&&people.length>1?`<button class="due-p split" onclick="${people.length===2?`splitDueBoth('${r.id}','${d}')`:`toggleDueSplit('${key}')`}">${z?'分帳':'Split'}</button>`:''}</div>
         ${sp?`<div class="due-bar"><span>${ok?`${z?'每人':'Each pays'}<b>${fmt(parts[0],r.currency)}</b>`:(z?'請選擇至少兩人':'Pick at least two people')}</span><button class="due-save" ${ok?'':'disabled'} onclick="assignRecurringSplit('${r.id}','${d}')">${z?'儲存':'Save'}</button></div>`:''}
       </div>`;
     }).join('')+`</div>`;
@@ -5877,11 +5882,6 @@ window.assignRecurring=async function(ruleId,date,pid){
     renderSummary();
     if(fly) flyElToRecords(fly); else flyToRecords('',null);
   }catch(e){ console.error('assignRecurring',e); showToast('Could not save'); }
-};
-window.skipRecurring=async function(ruleId,date){
-  if(!await uiConfirm('It won’t be recorded.',{ok:'Skip',title:'Skip this occurrence?'})) return;
-  try{ await mutateRecurring(list=>{ const r=list.find(x=>x.id===ruleId); if(r) r.pending=(r.pending||[]).filter(x=>x!==date); }); renderSummary(); }
-  catch(e){ console.error(e); showToast('Could not skip'); }
 };
 function renderRecurringList(){
   const box=document.getElementById('recurring-list'); if(!box) return;
@@ -6987,7 +6987,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.29</div>
+      <div>v1.9.30</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
