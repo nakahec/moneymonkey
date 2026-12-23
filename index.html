@@ -1036,7 +1036,7 @@ input,textarea,select{caret-color:var(--accent)}
 #app>.pin>:is(.seg-btn,.future-tab){z-index:4}
 /* the item under the lens is magnified and coloured */
 #app>:is(.tab-bar,.pin) .ic{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
-/* Records: the bottom bar shrinks to icons while scrolling down (transforms only, so scrolling stays smooth) */
+/* The bottom bar shrinks to icons while scrolling down (transforms only, so scrolling stays smooth) */
 #app>.tab-bar{transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,.9,.3,1)}
 #app>.tab-bar :is(.tab,.tab-lbl){-webkit-text-fill-color:currentColor;transition:-webkit-text-fill-color .35s,color .25s}
 #app>.tab-bar .ic{translate:0 0;scale:1;transition:transform .2s cubic-bezier(.3,1.5,.5,1),translate .55s cubic-bezier(.3,.9,.3,1),scale .55s cubic-bezier(.3,.9,.3,1)}
@@ -3873,19 +3873,20 @@ function liquidPill(bar,itemSel){
 }
 function moveTabIndicator(animate=true){ const b=document.querySelector('.tab-bar'); (b._liquid||liquidPill(b,'.tab')).sync(animate); }
 window.addEventListener('resize',()=>moveTabIndicator(false));
-// Records: scrolling down shrinks the bottom bar; scrolling up, reaching the top or changing tab brings it back
+// Every page: scrolling down shrinks the bottom bar; scrolling up, reaching the top or changing tab brings it back
 (function shrinkBar(){
-  const page=document.getElementById('page-history'), bar=document.querySelector('.tab-bar');
+  const pages=document.querySelectorAll('.page'), bar=document.querySelector('.tab-bar');
   let from=0, mini=false;
   const set=on=>{ if(on!==mini){ mini=on; bar.classList.toggle('mini',on); } };
-  page.addEventListener('scroll',()=>{
+  pages.forEach(page=>page.addEventListener('scroll',()=>{
+    if(!page.classList.contains('active')) return;
     const y=Math.max(0,Math.min(page.scrollTop,page.scrollHeight-page.clientHeight)); // ignore the bounce at the ends
     if(mini?y>from:y<from) from=y; // furthest point reached in the current direction
-    if(y<24) set(false);
+    if(y<24){ set(false); from=y; }
     else if(!mini&&y-from>24){ set(true); from=y; }
     else if(mini&&from-y>16){ set(false); from=y; }
-  },{passive:true});
-  bar._grow=()=>{ set(false); from=page.scrollTop; };
+  },{passive:true}));
+  bar._grow=()=>{ set(false); from=document.querySelector('.page.active').scrollTop; };
 })();
 function switchTab(name,el){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -6986,7 +6987,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.28</div>
+      <div>v1.9.29</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
