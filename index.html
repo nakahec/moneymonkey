@@ -6427,7 +6427,7 @@ function renderTrend(body){
   const toDate=sel.key===curKey, cmpDay=prev?Math.min(now.getDate(),daysIn(prev.y,prev.m+1)):0;
   const prevTotal=!prev?0:!toDate?prev.total:curData?curData.prev.filter(t=>Number(t.date.slice(8,10))<=cmpDay).reduce((a,t)=>a+trendShare(t),0):0;
   const diff=prevTotal>0.005?((sel.total-prevTotal)/prevTotal*100):null;
-  const cmpLabel=!prev?'':!toDate?MON[prev.m]:_zh()?`${MON[prev.m]}1${cmpDay>1?`–${cmpDay}`:''}日`:`1${cmpDay>1?`–${cmpDay}`:''} ${MON[prev.m]}`;
+  const cmpLabel=!prev?'':toDate?(_zh()?'同期':'MTD'):`${_zh()?'較':'vs'} ${MON[prev.m]}`; // same period last month
 
   // ── overall ──
   const totals=months.map(x=>x.total);
@@ -6493,7 +6493,7 @@ function renderTrend(body){
   <div class="card">
     <div class="trend-sel">
       <div><div class="m">${monYr(sel.m,sel.y)}${isCur?' · so far':''}</div><div class="v">${fmtBase(sel.total)}</div>
-      <div class="ts-meta">${diff==null?'':`<span class="ts-chg ${diff>0?'up':'down'}"><em>${_zh()?'較':'vs'} ${cmpLabel}</em>${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}%</span>`}<span class="ts-cnt">${sel.count} ${_zh()?'筆記錄':'records'}</span></div>
+      <div class="ts-meta">${diff==null?'':`<span class="ts-chg ${diff>0?'up':'down'}"><em>${cmpLabel}</em>${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}%</span>`}<span class="ts-cnt">${sel.count} ${_zh()?'筆記錄':'records'}</span></div>
 </div>
       <button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button>
     </div>
@@ -7070,7 +7070,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.39</div>
+      <div>v1.9.40</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
