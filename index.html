@@ -560,8 +560,8 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 #loading-screen.gone{display:none}
 #loading-screen p{font-size:var(--fs-body);color:var(--text-2)}
 
-.toast{position:fixed;top:calc(var(--safe-t) + 60px);left:50%;transform:translateX(-50%) translateY(-8px);background:#ebebec;color:#111;font-weight:600;padding:10px 18px;border-radius:20px;font-size:var(--fs-body);z-index:998;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 40px)}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;top:calc(var(--safe-t) + 9px);left:50%;transform:translateX(-50%) translateY(-10px) scale(.94);z-index:998;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.3,1.4,.5,1);pointer-events:none;width:max-content;max-width:calc(100vw - 40px)}
+.toast.show{opacity:1;transform:translateX(-50%)}
 
 
 #pull-refresh{display:none!important;}
@@ -915,7 +915,6 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
   --ov:40,30,8;--glass-rgb:252,249,241;color-scheme:light;
 }
 :root[data-theme="light"] body{background:radial-gradient(circle at 10% -12%, rgba(212,165,55,.12), transparent 38%),var(--bg)}
-:root[data-theme="light"] .toast{background:#111113;color:#f4f4f5}
 :root[data-theme="light"] .tab-bar{box-shadow:0 10px 30px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05)}
 :root[data-theme="light"] .fab{box-shadow:0 8px 20px rgba(212,165,55,.35)}
 :root[data-theme="light"] .nav-title .ic,:root[data-theme="light"] .settings-lbl[style*="accent"]{color:#9a7417!important}
@@ -986,7 +985,6 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 :root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-info,.scan-tx-row,.scan-payer:not(.need),.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,.amount-cur-pick,.numpad-action.cancel,.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 
-.fly-chip.as-toast{background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:var(--fs-body);font-weight:700;padding:10px 18px;border-radius:20px}
 
 /* Month / Trend sliding pill */
 .seg-ctrl{position:relative}
@@ -1018,8 +1016,13 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
   backdrop-filter:var(--gl-blur)!important;-webkit-backdrop-filter:var(--gl-blur)!important}
 /* the menu opens over text, so it needs more frost than the bars */
 .am-ov .am{background:var(--gl-menu)!important;backdrop-filter:blur(10px) saturate(160%)!important;-webkit-backdrop-filter:blur(10px) saturate(160%)!important}
+/* status messages ("Saved"): same frosted glass, also while flying to the Records tab */
+.toast,.fly-chip.as-toast{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:20px;font-family:inherit;font-size:var(--fs-body);font-weight:600;line-height:1.35;color:var(--text);
+  background:var(--gl-menu);box-shadow:var(--gl-shadow);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%)}
+.fly-chip.as-toast{position:relative}
+:is(.toast,.as-toast) .ic{width:14px;height:14px;flex-shrink:0;stroke-width:2.6;color:var(--gl-on)}
 /* light catching the edge: brightest top-left, a softer echo bottom-right */
-:is(.tab-bar,.pin,#fab,.am-ov .am)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1px;
+:is(.tab-bar,.pin,#fab,.am-ov .am,.toast,.as-toast)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;padding:1px;
   background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -3976,9 +3979,10 @@ document.querySelectorAll('.overlay').forEach(ov=>{
   ov.addEventListener('click',e=>{ if(e.target===ov) closeSheet(ov.id); });
 });
 
-function showToast(msg,dur=2400){
+function showToast(msg,dur=3800){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
+  if(/^(Saved|Added|Updated|Deleted|Renamed|Removed|Imported|Applied)\b/.test(msg)) t.insertAdjacentHTML('afterbegin',ic('check'));
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),dur);
 }
 function setMsg(m){ document.getElementById('loading-msg').textContent=m||'Loading…'; }
@@ -7012,7 +7016,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.35</div>
+      <div>v1.9.36</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
@@ -7628,20 +7632,20 @@ function fmtDate(s){
 // ADD ANIMATION — new expense shrinks into the Records tab
 // ════════════════════════════════════════════════
 function flyToRecords(label, fromRect){
-  // let the "Saved" toast show for a moment, then zoom that toast itself into the Records tab
+  // let the "Saved" toast stay long enough to read, then zoom that toast itself into the Records tab
   setTimeout(()=>{
   try{
     const tab=document.querySelector('.tab-bar .tab[aria-label="Records"],.tab-bar .tab[aria-label="記錄"]');
     if(!tab||!document.body.animate) return;
     const toast=document.getElementById('toast');
     const useToast=toast&&toast.classList.contains('show')&&toast.textContent.trim();
+    if(!useToast&&!label) return;
     const tr=tab.getBoundingClientRect();
     const chip=document.createElement('div'); chip.className='fly-chip'+(useToast?' as-toast':'');
-    chip.innerHTML=useToast?`${ic('check')} ${escapeHtml(toast.textContent.trim())}`:label;
+    chip.innerHTML=useToast?`${toast.querySelector('.ic')?ic('check'):''}<span>${escapeHtml(toast.textContent.trim())}</span>`:label;
     const outer=document.createElement('div'); outer.className='fly-x'; outer.appendChild(chip); document.body.appendChild(outer);
     const w=chip.offsetWidth, h=chip.offsetHeight;
     let sx,sy;
-    if(useToast){ const cs=getComputedStyle(toast); chip.style.background=cs.backgroundColor; chip.style.color=cs.color; chip.style.borderRadius=cs.borderRadius; chip.style.padding=cs.padding; chip.style.fontSize=cs.fontSize; }
     if(useToast){ const r=toast.getBoundingClientRect(); sx=r.left+r.width/2; sy=r.top+r.height/2; toast.style.transition='none'; toast.classList.remove('show'); clearTimeout(toast._t); requestAnimationFrame(()=>{ toast.style.transition=''; }); }
     else { sx=fromRect?fromRect.left+fromRect.width/2:innerWidth/2; sy=fromRect?fromRect.top+fromRect.height/2:innerHeight*0.42; }
     outer.style.left=(sx-w/2)+'px'; outer.style.top=(sy-h/2)+'px';
@@ -7649,7 +7653,7 @@ function flyToRecords(label, fromRect){
     outer.animate([{transform:'translateX(0)'},{transform:`translateX(${dx}px)`}],{duration:dur,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
     chip.animate([
       {transform:'translateY(0) scale(1)',offset:0},
-      {transform:`translateY(${-Math.min(26,Math.abs(dy)*.05)}px) scale(1.08)`,offset:.16},
+      {transform:`translateY(${-Math.min(6,Math.abs(dy)*.05)}px) scale(1.08)`,offset:.16},
       {transform:`translateY(${dy*.45}px) scale(.7)`,borderRadius:'999px',offset:.55},
       {transform:`translateY(${dy}px) scale(${Math.max(.06,20/w)},${Math.max(.2,20/h)})`,borderRadius:'999px',opacity:.85,offset:1}
     ],{duration:dur,easing:'cubic-bezier(.5,0,.75,.35)',fill:'forwards'}).onfinish=()=>{
@@ -7662,7 +7666,7 @@ function flyToRecords(label, fromRect){
       if(navigator.vibrate) navigator.vibrate(8);
     };
   }catch(e){ console.warn('flyToRecords',e); }
-  },650);
+  },2200);
 }
 window.flyToRecords=flyToRecords;
 
