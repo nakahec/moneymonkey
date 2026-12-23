@@ -1041,6 +1041,28 @@ html.lg-stale canvas[data-liquid-ignore],html.lg-lost canvas[data-liquid-ignore]
 #app .nav-btn:active{opacity:1;transform:scale(1.12)}
 .search-inner{border-radius:999px!important;padding:11px 16px!important;box-shadow:inset 0 0 0 1px rgba(var(--ov),.10)}
 .search-inner:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* search bar: a tall glossy pill with a round orb, round buttons, and a round filter button beside it */
+.search-wrap{display:flex;align-items:center;gap:10px;padding:10px 16px}
+.search-inner,.search-side{background:rgba(var(--ov),.07)!important;
+  box-shadow:inset 0 1px 0 rgba(var(--ov),.20),inset 0 -1px 0 rgba(var(--ov),.05),inset 0 0 0 .5px rgba(var(--ov),.12),0 10px 30px rgba(0,0,0,.22)!important}
+.search-inner{flex:1;min-width:0;height:52px;padding:0 7px!important;gap:12px;border-radius:999px!important;transition:box-shadow .2s}
+.search-inner:focus-within{box-shadow:inset 0 1px 0 rgba(var(--ov),.20),inset 0 0 0 1.5px var(--accent),0 10px 30px rgba(0,0,0,.22)!important}
+.search-orb{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;
+  background:var(--accent)}
+.search-inner .search-orb svg{width:17px;height:17px;color:var(--on-accent,#0b0b0c)}
+.search-input{font-size:16px!important;font-weight:500;letter-spacing:.1px;min-width:0}
+.search-input::placeholder{color:rgba(var(--ov),.45)}
+.search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.search-btn{border:0;padding:0;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:rgba(var(--ov),.78);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.4,.5,1)}
+.search-btn:active{transform:scale(.9)}
+.search-btn svg{width:19px;height:19px}
+.search-inner .search-btn svg{width:17px;height:17px;color:inherit}
+.search-clear{width:36px;height:36px;background:rgba(var(--ov),.09)}
+.search-input:placeholder-shown~.search-clear{display:none}
+.search-side{width:52px;height:52px}
+.search-erase{color:var(--accent)}
+:root[data-theme="light"] .search-erase{color:#9a7417}
+.search-erase .ic{width:20px;height:20px}
 .toggle-switch{width:56px;height:30px}
 #app .toggle-track,.toggle-track{background:rgba(var(--ov),.18)}
 .toggle-switch .toggle-track::after,.toggle-switch input:checked+.toggle-track::after{width:34px;height:24px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.3,1.4,.5,1),background-color .14s}
@@ -1177,6 +1199,8 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .dual-scale{display:flex;justify-content:space-between;font-family:var(--num);font-size:10px;color:var(--text-3);margin:2px 4px 0}
 .nav-btn.has-filter{position:relative}
 .nav-btn.has-filter::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.search-side.has-filter{position:relative}
+.search-side.has-filter::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
 
 /* duplicate warning */
 .dup-list{margin:10px 0;display:flex;flex-direction:column;gap:6px}
@@ -1753,19 +1777,16 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
   <div id="page-history" class="page">
     <div class="nav">
       <span class="nav-title"><svg class="ic lead nav-fill" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.5h14a.5.5 0 0 1 .5.5v18.2l-2.8-1.8-2.4 1.6L12 19.4l-2.3 1.6-2.4-1.6-2.8 1.8V3a.5.5 0 0 1 .5-.5zM8.5 7.2v1.6h7V7.2zm0 4v1.6h7v-1.6zm0 4v1.6h4v-1.6z"/></svg>Records</span>
-      <div class="nav-actions">
-        <button class="nav-btn nav-erase" onclick="clearFilters()" title="Clear filters and search" aria-label="Clear filters and search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13l-5 6.5V18l-3 2v-9.5z"/><path d="m16 13 5 5M21 13l-5 5"/></svg></button>
-        <div class="nav-btn" onclick="openFilterSheet()">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-        </div>
-      </div>
     </div>
     <div class="page-scroll">
     <div class="search-wrap">
       <div class="search-inner">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="search-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
         <input class="search-input" id="tx-search" placeholder="Search…" oninput="renderHistory()" autocomplete="off" type="search">
+        <button class="search-btn search-clear" type="button" aria-label="Clear search" onclick="const i=document.getElementById('tx-search');i.value='';renderHistory();i.focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
       </div>
+      <button class="search-btn search-side" type="button" aria-label="Filter" onclick="openFilterSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button class="search-btn search-side search-erase" type="button" onclick="clearFilters()" title="Clear filters and search" aria-label="Clear filters and search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13l-5 6.5V18l-3 2v-9.5z"/><path d="m16 13 5 5M21 13l-5 5"/></svg></button>
     </div>
     <div class="page-body" id="tx-body"></div>
     </div>
@@ -4801,7 +4822,7 @@ document.addEventListener('click',e=>{
 // ── liquid glass (liquidGL, MIT) on the bottom bar, the + button and the pinned switches ──
 // It takes a picture of the open page and bends that picture under each bar. The picture
 // moves with the page while scrolling, and is retaken when the page or the list changes.
-let lgTimer=0, lgFails=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
+let lgDraw=null, lgTimer=0, lgFails=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
 const lgPage=()=>document.querySelector('.page.active .page-scroll');
 const lgDark=()=>document.documentElement.getAttribute('data-theme')!=='light';
 // liquidGL's own settings. It bends by a share of the page's size, so the px figures below are divided by
@@ -4812,6 +4833,11 @@ const LG={bend:10,rim:22,bevelWidth:.35,frost:0,specular:false,aberration:0,magn
 // Taking the picture is the slow part, so it only happens once everything is still, and a page that
 // hasn't changed since its last picture just gets that one back.
 const lgPics=new WeakMap();
+function lgLens(page){
+  window.__liquidGLRenderer__.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
+    bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,tint:lgDark()?LG.dim:null}));
+  lgDraw?.(); // draw with these settings now: the bars are otherwise only redrawn while the page scrolls
+}
 function lgQuiet(ms){ lgWait=Math.max(lgWait,performance.now()+ms); }
 function lgCapture(delay=400){
   clearTimeout(lgTimer);
@@ -4819,9 +4845,13 @@ function lgCapture(delay=400){
     const rest=lgWait-performance.now();
     if(lgHeld||rest>0||swipe?._dragging||document.querySelector('.overlay.open,.pk-ov,.am-ov')) return lgCapture(Math.max(150,rest+30));
     if(lgBusy){ lgAgain=true; return; } // liquidGL ignores a request made during another one
+    const r=window.__liquidGLRenderer__;
+    if(r._capturing) return lgCapture(20); // liquidGL is taking its own first picture as the app opens: wait for that one
     lgBusy=true;
-    const r=window.__liquidGLRenderer__, page=lgPage(), sig=[lgDark(),page.clientWidth,page.scrollHeight,page.innerHTML].join('|');
+    const page=lgPage(), sig=[lgDark(),page.clientWidth,page.scrollHeight,page.innerHTML].join('|');
     let pic=lgPics.get(page), ok=false;
+    // the first time, use the picture liquidGL just took of this page, rather than taking a second one
+    if(!lgShown&&!pic&&r.snapshotTarget===page&&r.staticSnapshotCanvas){ pic={sig,canvas:r.staticSnapshotCanvas,scale:r.scaleFactor}; lgPics.set(page,pic); lgShown=page; }
     r.snapshotTarget=page;
     try{
       if(pic?.sig===sig){ if(lgShown!==page){ r.scaleFactor=pic.scale; ok=r._uploadTexture(pic.canvas); } else ok=true; }
@@ -4832,11 +4862,7 @@ function lgCapture(delay=400){
       }
     }catch(e){ console.warn('glass',e); }
     lgBusy=false;
-    if(ok){
-      lgShown=page;
-      r.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
-        bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,tint:lgDark()?LG.dim:null}));
-    }
+    if(ok){ lgShown=page; lgLens(page); }
     lgLive=performance.now()+300;
     document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
     // a picture can be refused (e.g. liquidGL is still taking its own first one when the app opens): try again
@@ -4862,6 +4888,7 @@ addEventListener('load',()=>{
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&(r.backend?.gl||r.gl)?.isContextLost?.()) lgLost(); });
   // the bars never move, so the glass is only redrawn while the page scrolls or right after a change
   const draw=r.render.bind(r), live=ms=>{ lgLive=Math.max(lgLive,performance.now()+ms); };
+  lgDraw=()=>{ try{ draw(); }catch(e){ console.warn('glass',e); } };
   r.render=()=>{ if(performance.now()<lgLive) draw(); };
   live(3000);
   addEventListener('scroll',()=>{ live(250); lgQuiet(250); },{capture:true,passive:true});
@@ -4870,9 +4897,14 @@ addEventListener('load',()=>{
   ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{ lgHeld=false; lgQuiet(150); },{capture:true,passive:true}));
   document.addEventListener('visibilitychange',()=>{ lgHeld=false; live(500); });
   const changed=()=>{
-    // another tab opened: don't show the old page's picture under the bars while the new one is taken
-    document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
-    live(300); lgCapture();
+    // another tab opened: show the picture kept from the last visit straight away (a fresh one follows once
+    // the page is still); with none, don't show the old page's picture under the bars while one is taken
+    const page=lgPage(), pic=page&&lgPics.get(page), moved=page!==lgShown;
+    if(moved&&pic&&!lgBusy&&!r._capturing){
+      try{ r.snapshotTarget=page; r.scaleFactor=pic.scale; if(r._uploadTexture(pic.canvas)){ lgShown=page; lgLens(page); } }catch(e){ console.warn('glass',e); }
+    }
+    document.documentElement.classList.toggle('lg-stale',lgShown!==page);
+    live(300); lgCapture(moved?60:400);
   };
   const changes=new MutationObserver(changed);
   document.querySelectorAll('.page').forEach(page=>{
@@ -4980,7 +5012,7 @@ window.openFilterSheet=function(){
 window.applyFilters=function(){
   if(fd){ const {datePreset,...rest}=fd; filters={...FD_EMPTY(),...rest}; delete filters.datePreset; }
   filterActive=!!(filters.catId||filters.personId||filters.type||filters.currency||filters.dateFrom||filters.dateTo||filters.amtMin!==''||filters.amtMax!=='');
-  document.querySelector('.nav-btn[onclick="openFilterSheet()"]')?.classList.toggle('has-filter',filterActive);
+  document.querySelector('.search-side[onclick="openFilterSheet()"]')?.classList.toggle('has-filter',filterActive);
   closeSheet('sheet-filter'); renderHistory(); ensureFilteredHistoryLoaded();
 };
 window.clearFilters=function(){
@@ -4988,7 +5020,7 @@ window.clearFilters=function(){
   filterActive=false;
   filterRecent=false;
   lastFilterLoadKey='';
-  document.querySelector('.nav-btn[onclick="openFilterSheet()"]')?.classList.remove('has-filter');
+  document.querySelector('.search-side[onclick="openFilterSheet()"]')?.classList.remove('has-filter');
   const chip=document.getElementById('chip-recent'); if(chip) chip.classList.remove('active');
   const q=document.getElementById('tx-search'); if(q) q.value='';
   closeSheet('sheet-filter'); renderHistory();
@@ -5044,7 +5076,7 @@ function goHistoryWithFilter(extra={}){
   const r=periodDateRange();
   filters={catId:'',personId:'',type:'expense',currency:'',dateFrom:r.from,dateTo:r.to,amtMin:'',amtMax:'',...extra};
   filterActive=true;
-  document.querySelector('.nav-btn[onclick="openFilterSheet()"]')?.classList.add('has-filter');
+  document.querySelector('.search-side[onclick="openFilterSheet()"]')?.classList.add('has-filter');
   // start from a clean Past list: an old search, "Recent" or the Upcoming tab would hide the records
   const q=document.getElementById('tx-search'); if(q) q.value='';
   filterRecent=false; document.getElementById('chip-recent')?.classList.remove('active');
@@ -6963,7 +6995,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.18</div>
+      <div>v1.9.19</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
