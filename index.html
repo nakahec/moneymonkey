@@ -2464,8 +2464,8 @@ async function fetchFxYahoo(currency,date){
 
 // ── Exchange rates ──────────────────────────────────────────────
 // Rates are stored as "1 unit of X = n AUD" per date (cfg.fxRates[date][X]) and cross-computed for other bases.
-// They're shared through Firestore (ledgers/shared-ledger/meta/fx), filled daily by the GitHub job and
-// topped up by any device, so phones rarely need to call a rate service — and never wait long when they do.
+// They're shared through Firestore (ledgers/shared-ledger/meta/fx), topped up by any device,
+// so phones rarely need to call a rate service — and never wait long when they do.
 const FX_ANCHOR=SHARED_LEDGER_BASE_CURRENCY; // AUD
 const fxDoc=()=>doc(db,'ledgers',SHARED_LEDGER_ID,'meta','fx');
 let _fxPending={}, _fxPushT=null;
@@ -6325,7 +6325,7 @@ function renderAssetsSection(){
   if(!people.length) return '';
   const syms=allAssetSymbols();
   let h=`<div class="sec-label sec-split"><span>Assets</span></div>`;
-  // when prices were last fetched (GitHub job or this device)
+  // when prices were last fetched (by any device)
   const lastAt=Math.max(Number(assetData.pricesAt)||0,...syms.map(x=>Number(assetData.prices?.[x]?.at)||0));
   if(syms.length&&lastAt) h+=`<div class="asset-prices"><span>${_zh()?'最後更新':'Last updated'} ${new Date(lastAt).toLocaleString(window.UI_LANG==='zh'?'zh-HK':'en-AU',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`;
   h+=`<div class="asset-cur-seg" role="tablist"><span class="acs-thumb"></span>${ASSET_VIEW_CURS.map(c=>`<button class="${aCur()===c?'on':''}" data-c="${c}" onclick="setAssetCur('${c}')">${c}</button>`).join('')}</div>`;
