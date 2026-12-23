@@ -34,7 +34,7 @@
 <script>
 (function(){
   if(window.UI_LANG!=='zh') return;
-  var D={"Twelve Data API key":"Twelve Data API Key","Gemini API key":"Gemini API Key","Optional":"選填","Firebase config JSON":"Firebase 設定 JSON","Connect Firebase":"連接 Firebase","Creating PDF…":"製作 PDF 中…","PDF saved":"已儲存 PDF","Rename / base currency":"改名 / 基本貨幣","Archive":"封存","Unarchive":"取消封存","Drag to reorder":"拖動排序"," · Archived":" · 已封存","Icon & colour":"圖示及顏色","Move up":"上移","Move down":"下移","More":"更多","Show assets in":"資產顯示貨幣","Ticker":"代號","Add at least one holding":"請加入最少一項持倉","Enter the number of units for each holding":"請輸入每項持倉嘅數量","Price not loaded yet — it will update automatically":"未有價格，會自動更新","Stock prices":"股票價格","Yahoo only":"只用 Yahoo","Closing prices · ":"收市價 · ","No price found — check the ticker or enter the value":"搵唔到價格，請檢查代號或輸入市值","Currency":"貨幣","Refresh":"更新","Updating prices…":"更新價格中…","Prices not loaded yet":"未載入價格","Ticker or name":"股票代號或名稱","Looking up…":"搜尋中…","No live price — enter the value":"搵唔到即時價格，請輸入市值","Assets":"資產","Net worth":"淨資產","Bank":"銀行","Credit card":"信用卡","Investment":"投資","Add asset":"新增資產","Edit asset":"編輯資產","Holdings":"持倉","Add holding":"新增持倉","Or total value":"或輸入總值","Amount owing":"欠款","Balance":"結餘","Units":"數量","Value":"市值","Enter a name":"請輸入名稱","This asset will be removed.":"呢項資產會被刪除。","Remove holding":"移除持倉","Electricity":"電費","Gas":"煤氣","Broadband":"上網","Other bills":"其他帳單","Bill type":"帳單類型","Choose the bill type":"請揀帳單類型","Projected":"預計","Possible duplicate":"可能重複","Save anyway":"仍然儲存","Save this one anyway?":"仍要儲存呢筆？","You already have this record:":"已經有呢筆記錄：","You already have these records:":"已經有以下記錄：","Recurring changes need an internet connection":"定期支出改動需要網絡","Back online — syncing":"已重新連線 — 同步中","Offline · changes will sync when you’re back online":"離線 · 恢復網絡後會自動同步","All time":"全部時間","This month":"本月","Last month":"上月","Last 3 months":"近 3 個月","This year":"今年","Custom":"自訂","Everyone":"所有人","Reset":"重設","Show results":"顯示結果","Minimum amount":"最低金額","Maximum amount":"最高金額","Every 28 days":"每 28 日","Edit recurring":"編輯定期支出","Next date":"下次日期","Changes apply to future occurrences only. Past records stay as they are.":"只會影響之後嘅項目，已有記錄唔會改。","Recurring expense updated":"已更新定期支出","Choose a next date from today on":"下次日期要係今日或之後","Clear filters and search":"清除篩選及搜尋","Switch ledger":"切換帳薄","Items":"項目","Receipt":"收據","Set time":"選擇時間","Set date":"選擇日期","Time":"時間","Shop":"商店","Shop name":"商店名稱","Add a Gemini API key in Settings first (aistudio.google.com/apikey)": "請先在設定輸入 Gemini API Key (aistudio.google.com/apikey)", "Add a Gemini API key in Settings first": "請先在設定輸入 Gemini API Key", "Load all records? This reads every record in this ledger, caches it on this device and rebuilds the summary.": "載入全部記錄會讀取目前帳薄全部舊記錄，存到本機，並重建 Summary。繼續？", "Archive this ledger? You can still view records but can't add new ones.": "封存後仍可查看記錄，但不能新增交易。確定封存？", "Export reads every transaction in this ledger once. Continue?": "匯出目前帳薄會讀取此帳薄所有交易一次。繼續？", "Add failed — check your Firestore rules": "新增失敗：請檢查 Firestore Rules", "Reloaded people and categories": "已重新載入 Firebase 人名 / 種類", "Rate update failed — using saved rates": "匯率更新失敗，暫用已儲存匯率", "Too many records to cache fully on this device": "本機記錄太多，未能完整儲存", "✗ Connection failed — check the config": "✗ 連接失敗，請檢查 Config", "Import failed — check the spreadsheet columns": "匯入失敗，請檢查 Excel 欄位", "This ledger is archived — you can't add transactions": "帳薄已封存，不能新增交易", "This ledger is archived — you can't import": "帳薄已封存，不能匯入", "2. Add a Web App → copy the config JSON": "2. 新增 Web App → 複製 Config JSON", "3. Firestore → Create → Test mode": "3. Firestore → 建立 → Test mode", "4. Paste it below → Connect": "4. 貼入下方 → 連接", "→ Create a project": "→ 建立專案", "Last 12 months": "近 12 個月", "Spending": "本期支出", "Monthly spending": "每月支出", "Amount": "金額", "not recorded (older entry)": "時間未有記錄（舊資料）", "Categories look right — nothing to change": "種類分類正確，無需更改", "Rename / change base currency": "改名 / 改基礎貨幣", "Sender and receiver can't be the same": "付款人與收款人不能相同", "Choose who sent and who received": "請選擇付款人和收款人", "Export this ledger as PDF": "匯出目前帳薄 PDF 報告", "Import transactions (Excel / CSV)": "匯入交易 Excel / CSV", "Export this ledger as CSV": "匯出目前帳薄 CSV", "Export all ledgers as CSV": "匯出全部帳薄 CSV", "Downloading all ledger CSVs": "已開始下載所有帳薄 CSV", "Firebase config JSON": "Firebase 設定 JSON", "No upcoming transactions": "沒有計劃中的交易", "No expenses in this period": "該時段沒有支出記錄", "Nothing to add": "沒有需要新增的項目", "No spending this month": "呢個月未有支出", "No importable rows found": "搵唔到可匯入資料", "Could not load people or categories": "載入人名/種類失敗", "Could not load filtered records": "載入篩選記錄失敗", "(leave blank to keep)": "（留空則不更改）", "No changes selected": "沒有選擇任何更改", "Firebase connected": "Firebase 已連接", "Loaded latest 100": "已載入最近 100 筆", "Fill in both bill period dates": "請填完整帳單期", "Bill period ends before it starts": "帳單期日期錯誤", "Enter an item name": "請輸入項目名稱", "AI category review": "AI 審查種類分類", "Reconcile bank statement": "對帳銀行結單", "Check bank statement": "核對銀行結單", "Category style updated": "已更新種類樣式", "Apply to selected": "套用到已選項目", "Apply selected changes": "套用已選更改", "Save selected": "儲存已選交易", "Save ledger": "儲存帳薄設定", "Edit current ledger": "編輯目前帳薄", "＋ New ledger": "＋ 新增帳薄", "Update rates now": "立即更新匯率", "Choose a date range": "請選擇日期範圍", "No ledgers to export": "沒有帳薄可匯出", "Nothing selected": "未選擇任何交易", "Pick an icon and colour": "揀圖示同顏色", "Enter new items": "輸入新增項目", "All settled up": "已全部結清", "Untitled ledger": "未命名帳薄", "Delete this record?": "刪除此記錄？", "Connect Firebase first": "請先連接 Firebase", "Firebase not connected": "未連接 Firebase", "Connect Firebase": "連接 Firebase", "Loading records": "正在載入記錄", "Load all records": "載入全部記錄", "Loading data…": "載入資料中…", "View month →": "查看該月 →", "‹ swipe ›": "‹ 左右滑動 ›", "Avg / month": "每月平均", "Hide matched": "隱藏已匹配", "Names completed": "名稱已補全", "That name already exists": "名稱已存在", "Exchange rates": "匯率", "Rate source": "匯率來源", "Last updated": "最後更新", "Download sample CSV": "下載範例 CSV", "Export PDF report": "匯出 PDF 報告", "Refresh failed": "重新整理失敗", "Invalid JSON": "JSON 格式錯誤", "AI analysing…": "AI 分析中…", "AI settings": "AI 設定", "AI tools": "AI 工具", "Setup steps": "設定步驟", "Manage people": "管理人員", "Manage categories": "管理種類", "Rebuild stats": "重建統計", "Suggested payments": "建議付款", "Excl. rent": "不計租金", "Year total": "全年總額", "Monthly avg": "每月平均", "Utilities": "水電雜費", "No records found": "找不到記錄", "Category summary": "種類摘要", "Category style": "種類樣式", "Ledger settings": "帳薄設定", "New ledger": "新增帳薄", "Ledger updated": "帳薄已更新", "Ledger created": "帳薄已建立", "Item name": "項目名稱", "Category name": "種類名稱", "Records": "記錄", "Recently added": "最近新增", "Scan receipt": "掃描收據", "Scan failed": "掃描失敗", "Analysis failed": "分析失敗", "Could not read the statement": "解析失敗", "Completing…": "補全中…", "Could not complete names": "補全失敗", "Complete names": "補全名稱", "Start analysis": "開始分析", "Start date": "開始日期", "End date": "結束日期", "Create PDF": "產生 PDF", "View records": "查看記錄", "New expense": "新增支出", "New transaction": "新增交易", "Edit transaction": "編輯交易", "Edit amount": "修改金額", "Edit ›": "修改 ›", "Continue →": "繼續 →", "Next →": "下一步 →", "← Back": "← 返回", "Invalid calculation": "算式無效", "Enter an amount": "請輸入金額", "Enter a name": "請輸入名稱", "Invalid amount": "金額無效", "Choose a date": "請選擇日期", "Choose a category": "請選擇種類", "Choose who paid": "請選擇付款人", "Choose who it was for": "請選擇使用者", "Select items first": "請先選擇項目", "Save failed:": "儲存失敗：", "Saving…": "儲存中…", "Updating…": "更新中…", "Applying…": "套用中…", "Connecting…": "連接中…", "Loading…": "載入中…", "Reconciliation done": "已完成核對", "Loading failed": "載入失敗", "Export failed": "匯出失敗", "Reorder failed": "排序失敗", "Rename failed": "改名失敗", "Remove failed": "移除失敗", "Update failed": "更新失敗", "Renamed to": "已改名為 ", "Added": "新增", "Removed": "已移除 ", "Unarchive": "取消封存", "Archived": "已封存", "Archive": "封存", "e.g. Daily, Travel": "例：日常、旅行", "Base currency": "基礎貨幣", "Search names…": "搜尋名稱…", "Search…": "搜尋…", "Uncategorised": "未分類", "(untitled)": "(未命名)", "Untitled": "未命名", "No ledgers yet": "未有帳薄", "No categories yet": "未有種類", "No people yet": "未有人員", "No records": "未有記錄", "Connected": "已連接", "Not connected": "未連接", "Set": "已設定", "Not set": "未設定", "In use": "使用中", "Previous year": "上一年", "Next year": "下一年", "Never": "永不", "just now": "啱啱", "Today": "今天", "Yesterday": "昨天", "Scheduled": "計劃中", "Recurring": "定期", "Select all": "全選", "Exists": "已有", "＋Add": "＋新增", "−Skip": "−略過", "Bank": "銀行", "Ledger": "帳薄", "Applied": "已套用", "Updated": "已更新", "Saved": "已儲存", "Deleted": "已刪除", "Bill period": "帳單期", "From": "由", "To": "至", "Used by": "使用者", "By person": "按人", "Month": "月份", "Trend": "走勢", "Past": "過去", "Upcoming": "未來", "Clear": "清除", "Summary": "總覽", "Balance": "結餘", "Data": "資料", "Settings": "設定", "Sync": "同步", "Add": "新增", "Delete": "刪除", "Cancel": "取消", "Details": "詳情", "Expense": "支出", "Transfer": "轉帳", "Item": "項目", "Date": "日期", "Note": "備註", "Optional": "選填", "Save": "儲存", "Select": "選擇", "Name": "名稱", "Connect": "連接", "Done": "完成", "Manage": "管理", "Category": "種類", "Filter": "篩選", "All": "全部", "Person": "人員", "Type": "類型", "Currency": "貨幣", "Apply": "套用", "Close": "關閉", "Retry": "重試", "Rename": "改名", "Style": "樣式", "Remove": "移除", "Show": "顯示", "Hide": "隱藏", "Edit": "編輯", "Duplicate": "複製", "Update": "更新", "Current": "目前", "Import": "匯入", "Export": "匯出", "Paid by": "付款人", "Share as image": "分享為圖片", "Share": "分享", "Paid": "已付", "Used": "已用", "Transfers": "轉帳", "Use": "已用", "Ledgers": "帳薄", "People": "人員", "Categories": "種類", "avg in view": "可見平均", "projected": "預計", "By category": "按種類", "Bills": "帳單", "12-mo total": "12 個月總額", "Due · who paid?": "到期 · 邊個付？", "Who paid this one?": "今次邊個付？", "Who paid? Pick everyone who chipped in": "邊個付？揀晒有夾錢嘅人", "Split": "夾錢", "Cancel split": "取消夾錢", "Save split": "儲存夾錢", "Skip": "略過", "Pick at least two people": "最少揀兩個人", "Each pays": "每人付", "Repeat": "重複", "Off": "關", "Weekly": "每週", "Fortnightly": "每兩週", "Monthly": "每月", "Yearly": "每年", "Ends": "結束", "On date": "指定日期", "After": "次數後", "Last date": "最後日期", "Number of times": "次數", "Ask when due": "到期時再問", "Ask payer when due": "到期時再問付款人", "Recurring expenses": "定期支出", "Repeats": "重複", "Manage recurring": "管理定期支出", "Pause": "暫停", "Resume": "恢復", "Ended": "已結束", "Paused": "已暫停", "Total": "總計", "Edited": "修改", "estimated": "估算", "Not recorded (older entry)": "未有記錄（舊資料）", "Imported": "匯入", "Upcoming ": "未來", "Appearance": "外觀", "Language": "語言", "Theme": "主題", "Dark": "深色", "Light": "淺色", "Auto": "自動", "Tools": "工具", "Connections": "連接", "Rebuild stats?": "重建統計？", "Rebuild": "重建", "Load all": "全部載入", "Load all records?": "載入全部記錄？", "This reads every record in this ledger once and recalculates the totals.": "會讀取此帳薄所有記錄一次並重新計算總數。", "This reads every record in this ledger, caches it on this device and rebuilds the summary.": "會讀取此帳薄所有記錄，存到本機並重建總覽。", "This can’t be undone.": "此操作無法復原。", "Skip this occurrence?": "略過今次？", "It won’t be recorded.": "今次唔會記錄。", "Past records stay.": "舊記錄會保留。", "Archive ledger": "封存帳薄", "Archive this ledger? You can still view records but can’t add new ones.": "封存後仍可查看記錄，但不能新增交易。", "New people and categories will be added and synced to all devices.": "新出現的人名/種類會自動加入並同步到所有裝置。", "Old transactions keep its ID but may show “?”.": "舊交易仍會保留 ID，但可能顯示問號。", "OK": "確定", "Rebuilding stats…": "重建統計中…", "Loading all records…": "載入全部記錄中…", "Recurring expense saved": "已儲存定期支出", "Recurring expense saved — assign the payer on Summary": "已儲存定期支出 — 請在總覽指定付款人", "Recurring expense deleted": "已刪除定期支出", "Already handled on another device": "已在其他裝置處理", "Could not save": "儲存失敗", "Could not skip": "略過失敗", "Delete failed": "刪除失敗", "Choose the last date": "請選擇最後日期", "The last date is before the first one": "最後日期早於開始日期", "No category data yet.": "未有種類資料。", "No recurring expenses yet. Turn on “Repeat” when adding an expense.": "未有定期支出。新增支出時開啟「重複」即可。", "AI": "AI", "Firebase": "Firebase", "so far": "至今"};
+  var D={"Scan":"掃描","Twelve Data API key":"Twelve Data API Key","Gemini API key":"Gemini API Key","Optional":"選填","Firebase config JSON":"Firebase 設定 JSON","Connect Firebase":"連接 Firebase","Creating PDF…":"製作 PDF 中…","PDF saved":"已儲存 PDF","Rename / base currency":"改名 / 基本貨幣","Archive":"封存","Unarchive":"取消封存","Drag to reorder":"拖動排序"," · Archived":" · 已封存","Icon & colour":"圖示及顏色","Move up":"上移","Move down":"下移","More":"更多","Show assets in":"資產顯示貨幣","Ticker":"代號","Add at least one holding":"請加入最少一項持倉","Enter the number of units for each holding":"請輸入每項持倉嘅數量","Price not loaded yet — it will update automatically":"未有價格，會自動更新","Stock prices":"股票價格","Yahoo only":"只用 Yahoo","Closing prices · ":"收市價 · ","No price found — check the ticker or enter the value":"搵唔到價格，請檢查代號或輸入市值","Currency":"貨幣","Refresh":"更新","Updating prices…":"更新價格中…","Prices not loaded yet":"未載入價格","Ticker or name":"股票代號或名稱","Looking up…":"搜尋中…","No live price — enter the value":"搵唔到即時價格，請輸入市值","Assets":"資產","Net worth":"淨資產","Bank":"銀行","Credit card":"信用卡","Investment":"投資","Add asset":"新增資產","Edit asset":"編輯資產","Holdings":"持倉","Add holding":"新增持倉","Or total value":"或輸入總值","Amount owing":"欠款","Balance":"結餘","Units":"數量","Value":"市值","Enter a name":"請輸入名稱","This asset will be removed.":"呢項資產會被刪除。","Remove holding":"移除持倉","Electricity":"電費","Gas":"煤氣","Broadband":"上網","Other bills":"其他帳單","Bill type":"帳單類型","Choose the bill type":"請揀帳單類型","Projected":"預計","Possible duplicate":"可能重複","Save anyway":"仍然儲存","Save this one anyway?":"仍要儲存呢筆？","You already have this record:":"已經有呢筆記錄：","You already have these records:":"已經有以下記錄：","Recurring changes need an internet connection":"定期支出改動需要網絡","Back online — syncing":"已重新連線 — 同步中","Offline · changes will sync when you’re back online":"離線 · 恢復網絡後會自動同步","All time":"全部時間","This month":"本月","Last month":"上月","Last 3 months":"近 3 個月","This year":"今年","Custom":"自訂","Everyone":"所有人","Reset":"重設","Show results":"顯示結果","Minimum amount":"最低金額","Maximum amount":"最高金額","Every 28 days":"每 28 日","Edit recurring":"編輯定期支出","Next date":"下次日期","Changes apply to future occurrences only. Past records stay as they are.":"只會影響之後嘅項目，已有記錄唔會改。","Recurring expense updated":"已更新定期支出","Choose a next date from today on":"下次日期要係今日或之後","Clear filters and search":"清除篩選及搜尋","Switch ledger":"切換帳薄","Items":"項目","Receipt":"收據","Set time":"選擇時間","Set date":"選擇日期","Time":"時間","Shop":"商店","Shop name":"商店名稱","Add a Gemini API key in Settings first (aistudio.google.com/apikey)": "請先在設定輸入 Gemini API Key (aistudio.google.com/apikey)", "Add a Gemini API key in Settings first": "請先在設定輸入 Gemini API Key", "Load all records? This reads every record in this ledger, caches it on this device and rebuilds the summary.": "載入全部記錄會讀取目前帳薄全部舊記錄，存到本機，並重建 Summary。繼續？", "Archive this ledger? You can still view records but can't add new ones.": "封存後仍可查看記錄，但不能新增交易。確定封存？", "Export reads every transaction in this ledger once. Continue?": "匯出目前帳薄會讀取此帳薄所有交易一次。繼續？", "Add failed — check your Firestore rules": "新增失敗：請檢查 Firestore Rules", "Reloaded people and categories": "已重新載入 Firebase 人名 / 種類", "Rate update failed — using saved rates": "匯率更新失敗，暫用已儲存匯率", "Too many records to cache fully on this device": "本機記錄太多，未能完整儲存", "✗ Connection failed — check the config": "✗ 連接失敗，請檢查 Config", "Import failed — check the spreadsheet columns": "匯入失敗，請檢查 Excel 欄位", "This ledger is archived — you can't add transactions": "帳薄已封存，不能新增交易", "This ledger is archived — you can't import": "帳薄已封存，不能匯入", "2. Add a Web App → copy the config JSON": "2. 新增 Web App → 複製 Config JSON", "3. Firestore → Create → Test mode": "3. Firestore → 建立 → Test mode", "4. Paste it below → Connect": "4. 貼入下方 → 連接", "→ Create a project": "→ 建立專案", "Last 12 months": "近 12 個月", "Spending": "本期支出", "Monthly spending": "每月支出", "Amount": "金額", "not recorded (older entry)": "時間未有記錄（舊資料）", "Categories look right — nothing to change": "種類分類正確，無需更改", "Rename / change base currency": "改名 / 改基礎貨幣", "Sender and receiver can't be the same": "付款人與收款人不能相同", "Choose who sent and who received": "請選擇付款人和收款人", "Export this ledger as PDF": "匯出目前帳薄 PDF 報告", "Import transactions (Excel / CSV)": "匯入交易 Excel / CSV", "Export this ledger as CSV": "匯出目前帳薄 CSV", "Export all ledgers as CSV": "匯出全部帳薄 CSV", "Downloading all ledger CSVs": "已開始下載所有帳薄 CSV", "Firebase config JSON": "Firebase 設定 JSON", "No upcoming transactions": "沒有計劃中的交易", "No expenses in this period": "該時段沒有支出記錄", "Nothing to add": "沒有需要新增的項目", "No spending this month": "呢個月未有支出", "No importable rows found": "搵唔到可匯入資料", "Could not load people or categories": "載入人名/種類失敗", "Could not load filtered records": "載入篩選記錄失敗", "(leave blank to keep)": "（留空則不更改）", "No changes selected": "沒有選擇任何更改", "Firebase connected": "Firebase 已連接", "Loaded latest 100": "已載入最近 100 筆", "Fill in both bill period dates": "請填完整帳單期", "Bill period ends before it starts": "帳單期日期錯誤", "Enter an item name": "請輸入項目名稱", "AI category review": "AI 審查種類分類", "Reconcile bank statement": "對帳銀行結單", "Check bank statement": "核對銀行結單", "Category style updated": "已更新種類樣式", "Apply to selected": "套用到已選項目", "Apply selected changes": "套用已選更改", "Save selected": "儲存已選交易", "Save ledger": "儲存帳薄設定", "Edit current ledger": "編輯目前帳薄", "＋ New ledger": "＋ 新增帳薄", "Update rates now": "立即更新匯率", "Choose a date range": "請選擇日期範圍", "No ledgers to export": "沒有帳薄可匯出", "Nothing selected": "未選擇任何交易", "Pick an icon and colour": "揀圖示同顏色", "Enter new items": "輸入新增項目", "All settled up": "已全部結清", "Untitled ledger": "未命名帳薄", "Delete this record?": "刪除此記錄？", "Connect Firebase first": "請先連接 Firebase", "Firebase not connected": "未連接 Firebase", "Connect Firebase": "連接 Firebase", "Loading records": "正在載入記錄", "Load all records": "載入全部記錄", "Loading data…": "載入資料中…", "View month →": "查看該月 →", "‹ swipe ›": "‹ 左右滑動 ›", "Avg / month": "每月平均", "Hide matched": "隱藏已匹配", "Names completed": "名稱已補全", "That name already exists": "名稱已存在", "Exchange rates": "匯率", "Rate source": "匯率來源", "Last updated": "最後更新", "Download sample CSV": "下載範例 CSV", "Export PDF report": "匯出 PDF 報告", "Refresh failed": "重新整理失敗", "Invalid JSON": "JSON 格式錯誤", "AI analysing…": "AI 分析中…", "AI settings": "AI 設定", "AI tools": "AI 工具", "Setup steps": "設定步驟", "Manage people": "管理人員", "Manage categories": "管理種類", "Rebuild stats": "重建統計", "Suggested payments": "建議付款", "Excl. rent": "不計租金", "Year total": "全年總額", "Monthly avg": "每月平均", "Utilities": "水電雜費", "No records found": "找不到記錄", "Category summary": "種類摘要", "Category style": "種類樣式", "Ledger settings": "帳薄設定", "New ledger": "新增帳薄", "Ledger updated": "帳薄已更新", "Ledger created": "帳薄已建立", "Item name": "項目名稱", "Category name": "種類名稱", "Records": "記錄", "Recently added": "最近新增", "Scan receipt": "掃描收據", "Scan failed": "掃描失敗", "Analysis failed": "分析失敗", "Could not read the statement": "解析失敗", "Completing…": "補全中…", "Could not complete names": "補全失敗", "Complete names": "補全名稱", "Start analysis": "開始分析", "Start date": "開始日期", "End date": "結束日期", "Create PDF": "產生 PDF", "View records": "查看記錄", "New expense": "新增支出", "New transaction": "新增交易", "Edit transaction": "編輯交易", "Edit amount": "修改金額", "Edit ›": "修改 ›", "Continue →": "繼續 →", "Next →": "下一步 →", "← Back": "← 返回", "Invalid calculation": "算式無效", "Enter an amount": "請輸入金額", "Enter a name": "請輸入名稱", "Invalid amount": "金額無效", "Choose a date": "請選擇日期", "Choose a category": "請選擇種類", "Choose who paid": "請選擇付款人", "Choose who it was for": "請選擇使用者", "Select items first": "請先選擇項目", "Save failed:": "儲存失敗：", "Saving…": "儲存中…", "Updating…": "更新中…", "Applying…": "套用中…", "Connecting…": "連接中…", "Loading…": "載入中…", "Reconciliation done": "已完成核對", "Loading failed": "載入失敗", "Export failed": "匯出失敗", "Reorder failed": "排序失敗", "Rename failed": "改名失敗", "Remove failed": "移除失敗", "Update failed": "更新失敗", "Renamed to": "已改名為 ", "Added": "新增", "Removed": "已移除 ", "Unarchive": "取消封存", "Archived": "已封存", "Archive": "封存", "e.g. Daily, Travel": "例：日常、旅行", "Base currency": "基礎貨幣", "Search names…": "搜尋名稱…", "Search…": "搜尋…", "Uncategorised": "未分類", "(untitled)": "(未命名)", "Untitled": "未命名", "No ledgers yet": "未有帳薄", "No categories yet": "未有種類", "No people yet": "未有人員", "No records": "未有記錄", "Connected": "已連接", "Not connected": "未連接", "Set": "已設定", "Not set": "未設定", "In use": "使用中", "Previous year": "上一年", "Next year": "下一年", "Never": "永不", "just now": "啱啱", "Today": "今天", "Yesterday": "昨天", "Scheduled": "計劃中", "Recurring": "定期", "Select all": "全選", "Exists": "已有", "＋Add": "＋新增", "−Skip": "−略過", "Bank": "銀行", "Ledger": "帳薄", "Applied": "已套用", "Updated": "已更新", "Saved": "已儲存", "Deleted": "已刪除", "Bill period": "帳單期", "From": "由", "To": "至", "Used by": "使用者", "By person": "按人", "Month": "月份", "Trend": "走勢", "Past": "過去", "Upcoming": "未來", "Clear": "清除", "Summary": "總覽", "Balance": "結餘", "Data": "資料", "Settings": "設定", "Sync": "同步", "Add": "新增", "Delete": "刪除", "Cancel": "取消", "Details": "詳情", "Expense": "支出", "Transfer": "轉帳", "Item": "項目", "Date": "日期", "Note": "備註", "Optional": "選填", "Save": "儲存", "Select": "選擇", "Name": "名稱", "Connect": "連接", "Done": "完成", "Manage": "管理", "Category": "種類", "Filter": "篩選", "All": "全部", "Person": "人員", "Type": "類型", "Currency": "貨幣", "Apply": "套用", "Close": "關閉", "Retry": "重試", "Rename": "改名", "Style": "樣式", "Remove": "移除", "Show": "顯示", "Hide": "隱藏", "Edit": "編輯", "Duplicate": "複製", "Update": "更新", "Current": "目前", "Import": "匯入", "Export": "匯出", "Paid by": "付款人", "Share as image": "分享為圖片", "Share": "分享", "Paid": "已付", "Used": "已用", "Transfers": "轉帳", "Use": "已用", "Ledgers": "帳薄", "People": "人員", "Categories": "種類", "avg in view": "可見平均", "projected": "預計", "By category": "按種類", "Bills": "帳單", "12-mo total": "12 個月總額", "Due · who paid?": "到期 · 邊個付？", "Who paid this one?": "今次邊個付？", "Who paid? Pick everyone who chipped in": "邊個付？揀晒有夾錢嘅人", "Split": "夾錢", "Cancel split": "取消夾錢", "Save split": "儲存夾錢", "Skip": "略過", "Pick at least two people": "最少揀兩個人", "Each pays": "每人付", "Repeat": "重複", "Off": "關", "Weekly": "每週", "Fortnightly": "每兩週", "Monthly": "每月", "Yearly": "每年", "Ends": "結束", "On date": "指定日期", "After": "次數後", "Last date": "最後日期", "Number of times": "次數", "Ask when due": "到期時再問", "Ask payer when due": "到期時再問付款人", "Recurring expenses": "定期支出", "Repeats": "重複", "Manage recurring": "管理定期支出", "Pause": "暫停", "Resume": "恢復", "Ended": "已結束", "Paused": "已暫停", "Total": "總計", "Edited": "修改", "estimated": "估算", "Not recorded (older entry)": "未有記錄（舊資料）", "Imported": "匯入", "Upcoming ": "未來", "Appearance": "外觀", "Language": "語言", "Theme": "主題", "Dark": "深色", "Light": "淺色", "Auto": "自動", "Tools": "工具", "Connections": "連接", "Rebuild stats?": "重建統計？", "Rebuild": "重建", "Load all": "全部載入", "Load all records?": "載入全部記錄？", "This reads every record in this ledger once and recalculates the totals.": "會讀取此帳薄所有記錄一次並重新計算總數。", "This reads every record in this ledger, caches it on this device and rebuilds the summary.": "會讀取此帳薄所有記錄，存到本機並重建總覽。", "This can’t be undone.": "此操作無法復原。", "Skip this occurrence?": "略過今次？", "It won’t be recorded.": "今次唔會記錄。", "Past records stay.": "舊記錄會保留。", "Archive ledger": "封存帳薄", "Archive this ledger? You can still view records but can’t add new ones.": "封存後仍可查看記錄，但不能新增交易。", "New people and categories will be added and synced to all devices.": "新出現的人名/種類會自動加入並同步到所有裝置。", "Old transactions keep its ID but may show “?”.": "舊交易仍會保留 ID，但可能顯示問號。", "OK": "確定", "Rebuilding stats…": "重建統計中…", "Loading all records…": "載入全部記錄中…", "Recurring expense saved": "已儲存定期支出", "Recurring expense saved — assign the payer on Summary": "已儲存定期支出 — 請在總覽指定付款人", "Recurring expense deleted": "已刪除定期支出", "Already handled on another device": "已在其他裝置處理", "Could not save": "儲存失敗", "Could not skip": "略過失敗", "Delete failed": "刪除失敗", "Choose the last date": "請選擇最後日期", "The last date is before the first one": "最後日期早於開始日期", "No category data yet.": "未有種類資料。", "No recurring expenses yet. Turn on “Repeat” when adding an expense.": "未有定期支出。新增支出時開啟「重複」即可。", "AI": "AI", "Firebase": "Firebase", "so far": "至今"};
   var P=[["^This downloads one CSV for each of (\\d+) ledgers and reads all transactions once\\. Continue\\?$", "會為 $1 個帳薄各下載一個 CSV，並讀取全部交易一次。繼續？"], ["^Rates updated \\((\\d+)/(\\d+)\\)$", "已更新匯率（$1/$2）"], ["^Loaded latest ([\\d,]+)$", "已載入最近 $1 筆"], ["^(Person|Category|People|Categories) already exists$", "名稱已存在"], ["^Last updated: (\\d{4}-\\d{2}-\\d{2})$", "最後更新：$1"], ["^Show ([\\d,]+) records?$", "顯示 $1 筆記錄"], ["^Items · (\\d+)$", "項目 · $1"], ["^Paid by (.+)$", "$1 付款"], ["^([\\d,]+) records$", "$1 筆記錄"], ["^Avg / month (.+)$", "平均每月 $1"], ["^Loaded all ([\\d,]+) records$", "已載入全部 $1 筆"], ["^Stats rebuilt from ([\\d,]+) records$", "已用 $1 筆記錄重建統計"], ["^Saved ([\\d,]+) transactions$", "已儲存 $1 筆交易"], ["^Saved · paid by (.+)$", "已儲存 · $1 付款"], ["^Saved · split between (.+)$", "已儲存 · 由 $1 夾錢"], ["^Found ([\\d,]+) items — check them, then save:$", "找到 $1 項，請確認後儲存："], ["^([\\d,]+) of ([\\d,]+) items · (.+)$", "$1/$2 項 · $3"], ["^([\\d,]+) pending$", "$1 項待處理"], ["^(\\d+) min ago$", "$1 分鐘前"], ["^(\\d+) h ago$", "$1 小時前"], ["^(\\d+) d ago$", "$1 日前"], ["^(\\d+) mo ago$", "$1 個月前"], ["^(\\d+) y ago$", "$1 年前"], ["^Each (.+)$", "每人 $1"], ["^([▲▼]) (\\d+)% vs (\\w+) · ([\\d,]+) records$", "$1 $2% 對比 $3 · $4 筆記錄"], ["^Added ([\\d,]+) recurring expenses?$", "已新增 $1 筆定期支出"], ["^(\\d+) days · (.+)/day( · estimated)?$", "$1 日 · 每日 $2$3"], ["^(.+) · so far$", "$1 · 至今"], ["^Next (.+)$", "下次 $1"], ["^(\\d+)/(\\d+) times$", "$1/$2 次"], ["^Rename “(.+)”$", "將「$1」改名"], ["^Delete “(.+)”\\?$", "刪除「$1」？"], ["^Remove “(.+)”\\?$", "移除「$1」？"], ["^Import ([\\d,]+) transactions\\?$", "匯入 $1 筆交易？"], ["^Updated ([\\d,]+) categories$", "已更新 $1 筆交易種類"], ["^Exported ([\\d,]+) transactions$", "已匯出 $1 筆交易"], ["^Imported ([\\d,]+) transactions$", "已匯入 $1 筆交易"], ["^Added (.+)$", "已加入 $1"], ["^Removed (.+)$", "已移除 $1"], ["^Renamed to (.+)$", "已改名為 $1"], ["^Balance \\((.+)\\)$", "結餘（$1）"], ["^(.+) style$", "$1 樣式"], ["^Save failed: (.+)$", "儲存失敗：$1"], ["^Repeats (weekly|fortnightly|every 28 days|monthly|yearly) from (.+?)( until .+?)?(, \\d+ times in total)? · next (.+)\\.$", "由 $2 起$3$4重複（$1）· 下次 $5。"], ["^You’ll be asked who paid on the Summary page each time it’s due\\.$", "每次到期時會喺總覽問你邊個付款。"]].map(function(p){ return [new RegExp(p[0]), p[1]]; });
   var W={weekly:'每週',fortnightly:'每兩週','every 28 days':'每 28 日',monthly:'每月',yearly:'每年'};
   function tr(str){
@@ -804,7 +804,7 @@ input,textarea,select{caret-color:var(--accent)}
 .hero-light .hero-num{letter-spacing:-.045em;font-weight:700}
 .pass .amount-number{letter-spacing:-.045em}
 /* compact icon-only capsule */
-:root{--tab-h:56px}
+:root{--tab-h:62px}
 .tab-bar{height:56px;padding:5px 6px;left:0;right:0;width:min(330px,calc(100% - 32px));bottom:calc(var(--safe-b) + 12px)}
 .tab{font-size:0;gap:0}
 .tab .ic{width:22px;height:22px}
@@ -982,14 +982,14 @@ input,textarea,select{caret-color:var(--accent)}
    One recipe for every floating glass part: bottom bar, + button, Month/Trend, Past/Upcoming and the + menu.
    liquidGL bends the page behind them; where it can't run, only the tint and edge show.
    Settings for the bend and frost: LG, in the script. */
-:root{--gl-tint:rgba(20,20,24,.30);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
+:root{--gl-tint:rgba(12,12,15,.46);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
   --gl-blur:brightness(.6);--gl-menu:rgba(30,30,34,.62);
-  --gl-pill:rgba(255,255,255,.17);
+  --gl-pill:rgba(255,255,255,.14);--gl-lens:rgba(255,255,255,.05);--gl-lens-in:inset 0 5px 10px -5px rgba(255,255,255,.34),inset 0 -6px 12px -6px rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.45);
   --gl-rim:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.16) 30%,rgba(255,255,255,.06) 65%,rgba(255,255,255,.50));
   --gl-shadow:0 8px 28px rgba(0,0,0,.30),0 1px 3px rgba(0,0,0,.16)}
-:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.34);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
+:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.60);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
   --gl-blur:none;--gl-menu:rgba(255,253,247,.70);
-  --gl-pill:rgba(60,45,10,.11);
+  --gl-pill:rgba(60,45,10,.10);--gl-lens:rgba(255,255,255,.22);--gl-lens-in:inset 0 5px 9px -4px #fff,inset 0 -6px 10px -6px rgba(60,45,10,.28),0 0 0 .5px rgba(60,45,10,.20),0 8px 22px rgba(60,45,10,.22);
   --gl-rim:linear-gradient(135deg,#fff,rgba(255,255,255,.45) 32%,rgba(255,255,255,.30) 62%,rgba(255,255,255,.95));
   --gl-shadow:0 0 0 .5px rgba(60,45,10,.13),0 8px 28px rgba(60,45,10,.14),0 1px 3px rgba(60,45,10,.07)}
 #app>:is(.tab-bar,.pin),#fab,.am-ov .am{
@@ -1009,18 +1009,48 @@ html.lg-stale canvas[data-liquid-ignore]{visibility:hidden}
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
 .tab.active .ic{transform:scale(1.08);transition:transform .3s cubic-bezier(.34,1.4,.5,1)}
-.tab-bar{padding:6px 14px}
-.tab-pill{position:absolute;top:5px;bottom:5px;left:0;width:62px;border-radius:999px;background:var(--gl-pill);z-index:0;pointer-events:none}
-.tab-scan-btn{background:none!important;color:var(--gl-on)!important;border:none!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#app>.tab-bar{padding:4px 5px;gap:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app>.tab-bar>:is(.tab,.tab-slot){flex:1 1 0!important;height:100%;z-index:4}
+#app>.tab-bar .tab,.tab-lbl{font:600 10px/1 -apple-system,BlinkMacSystemFont,'PingFang HK',sans-serif;letter-spacing:.1px;gap:4px;white-space:nowrap}
+.tab-scan-btn{flex-direction:column;gap:4px;width:100%!important;height:100%!important;border-radius:999px!important}
+#app>.tab-bar .tab-scan-btn .ic{width:22px;height:22px}
+/* the capsule: quiet at rest; while touched it swells past the bar into a clear lens (the motion is liquidPill, in the script) */
+#app :is(.tab-pill,.pin>.seg-thumb){position:absolute;top:4px;bottom:4px;left:0;border-radius:999px!important;background:var(--gl-pill)!important;box-shadow:none!important;z-index:1;pointer-events:none;will-change:transform;transition:background-color .16s,box-shadow .16s!important}
+#app :is(.tab-pill,.pin>.seg-thumb)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;opacity:.35;transition:opacity .16s;background:var(--gl-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#app .glassy>:is(.tab-pill,.seg-thumb){background:var(--gl-lens)!important;box-shadow:var(--gl-lens-in)!important;z-index:3}
+#app .glassy>:is(.tab-pill,.seg-thumb)::after{opacity:1}
+#app>:is(.tab-bar,.pin){transition:transform .22s cubic-bezier(.3,1.5,.5,1)!important}
+#app>.glassy{transform:scale(1.03)}
+#app>.pin{touch-action:none;user-select:none;-webkit-user-select:none}
+#app>.pin>:is(.seg-btn,.future-tab){z-index:4}
+/* the item under the lens is magnified and coloured */
+#app>:is(.tab-bar,.pin) .ic{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+#app>.glassy .hot .ic{transform:scale(1.2)}
+#app>.tab-bar.glassy .tab:not(.hot){color:var(--gl-ink)!important}
+#app>.tab-bar.glassy .tab.hot{color:var(--gl-on)!important}
+.tab-scan-btn{background:none!important;color:var(--gl-ink)!important;border:none!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 #app>.pin>:is(.seg-btn,.future-tab){color:var(--gl-ink)!important}
 #app>.pin>:not(.active) .ic{color:inherit!important}
 #app>.pin>.active{color:var(--text)!important}
 #app>.pin>.active .ic{color:var(--gl-on)}
-#app>.pin>.seg-thumb{background:var(--gl-pill);box-shadow:none}
-:root[data-theme="light"] #app>.pin>.seg-thumb{background:var(--gl-pill);box-shadow:none}
 .fab{width:52px!important;height:52px!important;border-radius:26px!important}
 .fab .ic{color:var(--gl-on);width:24px;height:24px}
-.fab:active{transform:scale(.94)}
+.fab{transition:transform .22s cubic-bezier(.3,1.5,.5,1)!important}
+.fab:active{transform:scale(1.12)}
+/* the same language on flat surfaces: hairline edge, full rounding, white capsule thumbs that turn to glass while held */
+#app .nav-btn{width:40px;height:40px;border-radius:50%!important;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+#app .nav-btn:active{opacity:1;transform:scale(1.12)}
+.search-inner{border-radius:999px!important;padding:11px 16px!important;box-shadow:inset 0 0 0 1px rgba(var(--ov),.10)}
+.search-inner:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.toggle-switch{width:56px;height:30px}
+#app .toggle-track,.toggle-track{background:rgba(var(--ov),.18)}
+.toggle-switch .toggle-track::after,.toggle-switch input:checked+.toggle-track::after{width:34px;height:24px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.3,1.4,.5,1),background-color .14s}
+.toggle-switch input:checked+.toggle-track::after{transform:translateX(16px)}
+.toggle-switch:active .toggle-track::after{transform:scale(1.18,1.34)!important;background:rgba(255,255,255,.30)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 4px 8px -3px #fff,0 4px 12px rgba(0,0,0,.25)}
+.toggle-switch:active input:checked+.toggle-track::after{transform:translateX(16px) scale(1.18,1.34)!important}
+.dual input[type=range]::-webkit-slider-thumb{width:36px!important;height:24px!important;border-radius:999px!important;border:none!important;box-shadow:0 2px 7px rgba(0,0,0,.30)!important;transition:transform .2s,background-color .14s}
+.dual input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2,1.3);background:rgba(255,255,255,.35)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 4px 12px rgba(0,0,0,.3)!important}
 
 /* ── consistent page headers ── */
 .nav{height:calc(var(--safe-t) + 60px);min-height:0;padding:var(--safe-t) 16px 0 20px!important;display:flex;align-items:center;gap:10px;box-sizing:border-box}
@@ -1747,7 +1777,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
       <svg class="ic ic-o" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.5h14a.5.5 0 0 1 .5.5v18.2l-2.8-1.8-2.4 1.6L12 19.4l-2.3 1.6-2.4-1.6-2.8 1.8V3a.5.5 0 0 1 .5-.5zM8.5 7.2v1.6h7V7.2zm0 4v1.6h7v-1.6zm0 4v1.6h4v-1.6z"/></svg>
       Records
     </div>
-    <div class="tab-slot"><button class="tab-scan-btn" id="fab-scan" onclick="openScanReceipt()" aria-label="Scan receipt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button></div>
+    <div class="tab-slot"><button class="tab-scan-btn" id="fab-scan" onclick="openScanReceipt()" aria-label="Scan receipt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class="tab-lbl">Scan</span></button></div>
     <div class="tab" role="button" aria-label="Balance" onclick="switchTab('settle',this)">
       <svg class="ic ic-o" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="8" width="3" height="10" rx="1"/></svg><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.5" width="3.8" height="8.5" rx="1.2"/><rect x="10.1" y="4.5" width="3.8" height="14.5" rx="1.2"/><rect x="15.6" y="7.5" width="3.8" height="11.5" rx="1.2"/><rect x="2.5" y="20.2" width="19" height="1.8" rx=".9"/></svg>
       Balance
@@ -3667,18 +3697,72 @@ let filterActive=false;
 // ════════════════════════════════════════════════
 // NAV
 // ════════════════════════════════════════════════
-// the capsule stretches like liquid from the old tab to the new one, then settles
-let _indX=null;
-function moveTabIndicator(animate=true){
-  const pill=document.getElementById('tab-pill'), act=document.querySelector('.tab-bar .tab.active');
-  if(!pill||!act) return;
-  const w=pill.offsetWidth, x0=_indX, x1=act.offsetLeft+act.offsetWidth/2-w/2;
-  _indX=x1;
-  pill.getAnimations?.().forEach(a=>a.cancel());
-  pill.style.left=x1+'px';
-  if(!animate||x0==null||Math.abs(x1-x0)<1||!pill.animate||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  pill.animate([{left:x0+'px',width:w+'px'},{left:Math.min(x0,x1)+'px',width:w+Math.abs(x1-x0)+'px',transform:'scaleY(.88)',offset:.42},{left:x1+'px',width:w+'px'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
+// Glass capsule shared by the bottom bar and the pinned switches: a spring moves it, speed stretches it like jelly,
+// holding it swells it past the bar into a lens, and dragging it picks the item it's dropped on.
+function liquidPill(bar,itemSel){
+  const pill=bar.querySelector(':scope>.tab-pill,:scope>.seg-thumb');
+  const items=()=>[...bar.querySelectorAll(itemSel)];
+  let x=null, v=0, grow=0, gv=0, goal=0, w=0, held=false, moved=false, startX=0, raf=0, last=0, offT=0;
+  const clear=()=>items().forEach(e=>e.classList.remove('hot'));
+  const nearest=()=>items().reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-x-w/2)<Math.abs(a.offsetLeft+a.offsetWidth/2-x-w/2)?b:a);
+  const bend=pill._bend=()=>{ const l=pill._lens; if(l){ l.options.refraction=l.refraction*Math.max(0,grow); l.options.bevelDepth=l.bevelDepth*Math.max(0,grow); } };
+  const draw=()=>{
+    bend();
+    const jelly=Math.min(.24,Math.abs(v)/5200), h=pill.offsetHeight||1;
+    pill.style.transform=`translate3d(${x.toFixed(2)}px,0,0) scale(${((1+grow*14/w)*(1+jelly)).toFixed(4)},${((1+grow*15/h)*(1-jelly*.6)).toFixed(4)})`;
+    if(bar.classList.contains('glassy')){ const n=nearest(); items().forEach(e=>e.classList.toggle('hot',e===n)); }
+  };
+  const step=now=>{
+    let t=Math.min(.05,(now-last)/1000); last=now;
+    for(;t>0;t-=.004){ // small fixed steps keep the spring stable on slow frames
+      const d=Math.min(t,.004), k=held&&moved?900:420, c=held&&moved?52:30;
+      v+=((goal-x)*k-v*c)*d; x+=v*d;
+      gv+=(((bar.classList.contains('glassy')?1:0)-grow)*520-gv*32)*d; grow+=gv*d;
+    }
+    const still=!held&&!bar.classList.contains('glassy')&&Math.abs(goal-x)<.1&&Math.abs(v)<4&&Math.abs(grow)<.004;
+    if(still){ x=goal; v=grow=gv=0; }
+    draw();
+    raf=still?0:requestAnimationFrame(step);
+  };
+  const run=()=>{ if(!raf){ last=performance.now(); raf=requestAnimationFrame(step); } };
+  const glass=on=>{
+    clearTimeout(offT);
+    if(on) bar.classList.add('glassy');
+    else offT=setTimeout(()=>{ bar.classList.remove('glassy'); clear(); run(); },240); // long enough to see on a quick tap
+    run();
+  };
+  const sync=(animate=true)=>{
+    const act=items().find(e=>e.classList.contains('active'));
+    if(!act||!act.offsetWidth) return; // hidden page
+    w=act.offsetWidth; pill.style.width=w+'px';
+    goal=act.offsetLeft;
+    if(animate&&x!=null&&!_reduceMotion()) return run();
+    cancelAnimationFrame(raf); raf=0; x=goal; v=grow=gv=0; draw();
+  };
+  bar.addEventListener('pointerdown',e=>{
+    const it=e.target.closest(itemSel);
+    if(!it||e.button||x==null||_reduceMotion()) return;
+    held=true; moved=false; startX=e.clientX; goal=it.offsetLeft; glass(true);
+  });
+  bar.addEventListener('pointermove',e=>{
+    if(!held) return;
+    if(!moved){ if(Math.abs(e.clientX-startX)<8) return; moved=true; bar.setPointerCapture(e.pointerId); }
+    const all=items(), min=all[0].offsetLeft, max=all[all.length-1].offsetLeft, p=e.clientX-bar.getBoundingClientRect().left-w/2;
+    goal=p<min?min-(min-p)/4:p>max?max+(p-max)/4:p; run(); // resists at both ends
+  });
+  const up=ok=>{
+    if(!held) return; held=false;
+    if(moved&&ok){ const n=nearest(); if(!n.classList.contains('active')) n.click(); }
+    // a plain tap is finished by the item's own click, which calls sync()
+    if(moved||!ok) sync(); 
+    glass(false);
+  };
+  bar.addEventListener('pointerup',()=>up(true));
+  bar.addEventListener('pointercancel',()=>up(false));
+  bar._liquid={sync};
+  return bar._liquid;
 }
+function moveTabIndicator(animate=true){ const b=document.querySelector('.tab-bar'); (b._liquid||liquidPill(b,'.tab')).sync(animate); }
 window.addEventListener('resize',()=>moveTabIndicator(false));
 function switchTab(name,el){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -4654,9 +4738,9 @@ let lgTimer=0, lgBusy=false, lgAgain=false, lgShown=null;
 const lgPage=()=>document.querySelector('.page.active .page-scroll');
 // liquidGL's own settings. It bends by a share of the page's size, so the px figures below are divided by
 // the page height after each picture: every page then bends the same.
-const LG={resolution:2,bend:10,rim:22,bevelWidth:.35,frost:0,specular:false,aberration:0,magnify:1,
+const LG={resolution:2,bend:10,rim:22,lens:26,bevelWidth:.35,frost:0,specular:false,aberration:0,magnify:1,
   // dark mode: dim what's behind (multiplied), so white labels stay readable over a white card
-  dim:[.56,.56,.59,1]};
+  dim:[.50,.50,.53,1]};
 function lgCapture(delay=300){
   clearTimeout(lgTimer);
   lgTimer=setTimeout(async()=>{
@@ -4669,18 +4753,25 @@ function lgCapture(delay=300){
     let ok=false;
     try{ ok=await r.captureSnapshot(); }catch(e){ console.warn('glass',e); }
     lgBusy=false;
-    if(ok) r.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
-      bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,
-      tint:document.documentElement.getAttribute('data-theme')==='light'?null:LG.dim}));
+    if(ok) r.lenses.forEach(l=>{
+      const capsule=l.el.matches('.tab-pill,.seg-thumb'), dark=document.documentElement.getAttribute('data-theme')!=='light';
+      if(!l._own){ l.options={...l.options}; l._own=true; } // liquidGL gives every lens the same settings object
+      Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:(capsule?LG.lens:LG.rim)/page.scrollHeight,
+        bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,tint:dark&&!capsule?LG.dim:null});
+      // a capsule only bends while it's held: liquidPill fades its lens in and out
+      if(capsule){ l.el._lens={options:l.options,refraction:l.options.refraction,bevelDepth:l.options.bevelDepth}; l.el._bend?.(); }
+    });
     if(ok) lgShown=page;
     document.documentElement.classList.toggle('lg-stale',lgShown!==lgPage());
     if(lgAgain||page!==lgPage()){ lgAgain=false; lgCapture(0); }
   },delay);
 }
 addEventListener('load',()=>{
+  document.querySelectorAll('.pin').forEach(b=>segThumb(b,false)); // the capsules are lenses too, so they must exist first
   if(!window.liquidGL) return; // the CSS glass stays
   window.liquidGL({
-    target:'.tab-bar,#fab,.pin', snapshot:'.page.active .page-scroll',
+    target:'.tab-bar,#fab,.pin,.tab-pill,.pin>.seg-thumb', snapshot:'.page.active .page-scroll',
+    content:false, // icons and labels stay real, sharp elements above the glass
     engine:'webgl2', resolution:LG.resolution, zIndex:50, reveal:'none', shadow:false, specular:false, refraction:0, bevelDepth:0,
     on:{init:()=>document.documentElement.classList.add('lg-on')}
   });
@@ -5195,7 +5286,7 @@ function renderTxCard(t){
   </div>${detail}`;
 }
 
-const _reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function _reduceMotion(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function collapseTx(el,animate=true){
   const card=el.previousElementSibling;
   el.getAnimations?.().forEach(a=>a.cancel());
@@ -5238,8 +5329,10 @@ window.toggleTxExpand=function(id){
 function segThumb(ctrl, animate=true){
   // sized in % of the control (all options are equal width), so it stays aligned even if the page was laid out while hidden or resized
   if(!ctrl) return;
+  if(ctrl._liquid) return ctrl._liquid.sync(animate);
   let th=ctrl.querySelector(':scope > .seg-thumb');
   if(!th){ th=document.createElement('div'); th.className='seg-thumb'; ctrl.prepend(th); ctrl.classList.add('has-thumb'); }
+  if(ctrl.classList.contains('pin')) return liquidPill(ctrl,'.seg-btn,.future-tab').sync(false);
   const opts=[...ctrl.children].filter(c=>c!==th);
   const idx=opts.findIndex(c=>c.classList.contains('active')); if(idx<0) return;
   const cs=getComputedStyle(ctrl), pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0;
@@ -6778,7 +6871,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.13</div>
+      <div>v1.9.14</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
@@ -6816,8 +6909,8 @@ const _swWait=()=>new Promise(r=>setTimeout(r,_reduceMotion()?0:340));
 document.addEventListener('change',e=>{
   const inp=e.target; if(!inp.matches?.('.toggle-switch input')) return;
   const tr=inp.nextElementSibling; if(!tr?.animate||_reduceMotion()) return;
-  const on=inp.checked, a=on?0:18, b=on?18:0;
-  try{ tr.animate([{transform:`translateX(${a}px)`,width:'20px'},{transform:`translateX(${Math.min(a,b)}px)`,width:'32px',offset:.45},{transform:`translateX(${b}px)`,width:'20px'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)',pseudoElement:'::after'}); }catch(_){}
+  const on=inp.checked, a=on?0:16, b=on?16:0;
+  try{ tr.animate([{transform:`translateX(${a}px)`,width:'34px'},{transform:`translateX(${Math.min(a,b)}px)`,width:'46px',offset:.45},{transform:`translateX(${b}px)`,width:'34px'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)',pseudoElement:'::after'}); }catch(_){}
 },true);
 window.ledgerArchiveToggle=async function(id){ await _swWait(); try{ await toggleLedgerArchive(id); } finally { renderSettings(); } };
 window.ledgerActions=function(id){
