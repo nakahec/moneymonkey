@@ -980,13 +980,13 @@ input,textarea,select{caret-color:var(--accent)}
    One recipe for every floating glass part: bottom bar, + button, Month/Trend, Past/Upcoming and the + menu.
    Speed first: only backdrop-filter (drawn by the phone's graphics chip, no script) with a plain blur, on the few
    parts that float, which never move or resize. The glass look is painted once: tint, edge light, inner shine. */
-:root{--gl-tint:rgba(18,18,22,.58);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
-  --gl-blur:blur(14px) saturate(180%);--gl-menu:rgba(30,30,34,.62);
+:root{--gl-tint:rgba(18,18,22,.48);--gl-ink:rgba(255,255,255,.80);--gl-on:var(--accent);
+  --gl-blur:blur(8px) saturate(180%);--gl-menu:rgba(30,30,34,.62);
   --gl-pill:rgba(56,56,62,.50);--gl-lens:rgba(255,255,255,.05);--gl-lens-in:inset 0 5px 10px -5px rgba(255,255,255,.34),inset 0 -6px 12px -6px rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.45);
   --gl-rim:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.16) 30%,rgba(255,255,255,.06) 65%,rgba(255,255,255,.50));
   --gl-shadow:inset 0 9px 12px -9px rgba(255,255,255,.26),inset 0 -9px 12px -10px rgba(255,255,255,.18),0 6px 20px rgba(0,0,0,.30)}
-:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.62);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
-  --gl-blur:blur(14px) saturate(180%);--gl-menu:rgba(255,253,247,.70);
+:root[data-theme="light"]{--gl-tint:rgba(255,255,255,.50);--gl-ink:rgba(40,30,8,.72);--gl-on:#8a6812;
+  --gl-blur:blur(8px) saturate(180%);--gl-menu:rgba(255,253,247,.70);
   --gl-pill:rgba(255,253,246,.30);--gl-lens:rgba(255,255,255,.22);--gl-lens-in:inset 0 5px 9px -4px #fff,inset 0 -6px 10px -6px rgba(60,45,10,.28),0 0 0 .5px rgba(60,45,10,.20),0 8px 22px rgba(60,45,10,.22);
   --gl-rim:linear-gradient(135deg,#fff,rgba(255,255,255,.45) 32%,rgba(255,255,255,.30) 62%,rgba(255,255,255,.95));
   --gl-shadow:inset 0 9px 12px -9px #fff,inset 0 -9px 12px -9px rgba(60,45,10,.16),0 0 0 .5px rgba(60,45,10,.13),0 6px 20px rgba(60,45,10,.14)}
@@ -1047,9 +1047,9 @@ input,textarea,select{caret-color:var(--accent)}
 /* search bar: a tall glossy pill with a round orb, round buttons, and a round filter button beside it */
 .search-wrap{display:flex;align-items:center;gap:10px;padding:10px 16px}
 .search-inner,.search-side{background:rgba(var(--ov),.07)!important;
-  box-shadow:inset 0 1px 0 rgba(var(--ov),.20),inset 0 -1px 0 rgba(var(--ov),.05),inset 0 0 0 .5px rgba(var(--ov),.12),0 10px 30px rgba(0,0,0,.22)!important}
+  box-shadow:inset 0 0 0 1px rgba(var(--ov),.08)!important}
 .search-inner{flex:1;min-width:0;height:40px;padding:0 6px!important;gap:9px;border-radius:999px!important;transition:box-shadow .2s}
-.search-inner:focus-within{box-shadow:inset 0 1px 0 rgba(var(--ov),.20),inset 0 0 0 1.5px var(--accent),0 10px 30px rgba(0,0,0,.22)!important}
+.search-inner:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)!important}
 .search-orb{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;
   background:var(--accent)}
 .search-inner .search-orb svg{width:14px;height:14px;color:var(--on-accent,#0b0b0c)}
@@ -6950,8 +6950,8 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.22</div>
-      <div>Last updated: 2026-12-23</div>
+      <div>v1.9.23</div>
+      <div>Last updated: 2026-12-24</div>
     </div>
   `;
   renderLedgersManage();
