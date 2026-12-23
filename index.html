@@ -1003,6 +1003,16 @@ input,textarea,select{caret-color:var(--accent)}
 /* the page behind is drawn by liquidGL (not while its picture is of another page: then only the tint shows) */
 html.lg-on:not(.lg-stale):not(.lg-lost) #app>:is(.tab-bar,.pin),html.lg-on:not(.lg-stale):not(.lg-lost) #fab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lg-stale canvas[data-liquid-ignore],html.lg-lost canvas[data-liquid-ignore]{visibility:hidden!important}
+/* glass capsules (each inside its control: above its tint, below its labels); the CSS capsule steps aside for them */
+.lg-thumb-box{position:absolute;width:0;height:0;pointer-events:none;z-index:2}
+html.lg-pill:not(.lg-stale):not(.lg-lost) .lg-thumb-host>:is(.tab-pill,.seg-thumb){background:transparent!important;box-shadow:none!important}
+html.lg-pill[data-theme="light"]:not(.lg-stale):not(.lg-lost) .set-seg.lg-thumb-host>.ss-thumb{background:transparent!important}
+/* dark mode: the glass can only darken, so the settings toggles keep their solid accent capsule */
+html:not([data-theme="light"]) .set-seg>.lg-thumb-box{display:none}
+html.lg-pill:not(.lg-stale):not(.lg-lost) .lg-thumb-host>:is(.tab-pill,.seg-thumb,.ss-thumb)::before{display:none!important}
+html.lg-pill:not(.lg-stale):not(.lg-lost) .lg-thumb-host>:is(.tab-pill,.seg-thumb)::after{opacity:.6!important}
+html.lg-pill[data-theme="light"]:not(.lg-stale):not(.lg-lost) .set-seg.lg-thumb-host>.ss-thumb{box-shadow:inset 0 0 0 1px rgba(var(--ov),.18)!important}
+.set-seg.lg-thumb-host>button{position:relative;z-index:3}
 /* what's on the glass */
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
@@ -3806,16 +3816,16 @@ function liquidPill(bar,itemSel){
     const end=frames[frames.length-1]; s={x:goal,v:0,g:Math.round(end.g),gv:0}; frames.push(s);
     pill.style.transform=css(s);
     if(pill.animate) anim=pill.animate(frames.map(f=>({transform:css(f)})),{duration:(frames.length-1)*FRAME,easing:'linear'});
-    lgQuiet((frames.length-1)*FRAME);
+    lgQuiet((frames.length-1)*FRAME); lgKeep((frames.length-1)*FRAME+80); // the capsule's glass follows it
   };
-  const follow=t=>{ s=tick(s,Math.min(50,t-last),1,900,52); last=t; pill.style.transform=css(s); mark(nearest(s.x)); raf=requestAnimationFrame(follow); };
+  const follow=t=>{ s=tick(s,Math.min(50,t-last),1,900,52); last=t; pill.style.transform=css(s); lgKeep(80); mark(nearest(s.x)); raf=requestAnimationFrame(follow); };
   const sync=(animate=true)=>{
     const act=items().find(e=>e.classList.contains('active'));
     if(!act||!act.offsetWidth) return; // hidden page
     w=act.offsetWidth; h=pill.offsetHeight||1; pill.style.width=w+'px'; goal=act.offsetLeft;
     if(held) return;
     if(animate&&s&&!_reduceMotion()) return play(offT?Math.max(0,240-(performance.now()-downAt)):0);
-    stop(); s={x:goal,v:0,g:0,gv:0}; pill.style.transform=css(s);
+    stop(); s={x:goal,v:0,g:0,gv:0}; pill.style.transform=css(s); lgKeep(120);
   };
   bar.addEventListener('pointerdown',e=>{
     const it=e.target.closest(itemSel);
@@ -4822,20 +4832,65 @@ document.addEventListener('click',e=>{
 // ── liquid glass (liquidGL, MIT) on the bottom bar, the + button and the pinned switches ──
 // It takes a picture of the open page and bends that picture under each bar. The picture
 // moves with the page while scrolling, and is retaken when the page or the list changes.
-let lgDraw=null, lgTimer=0, lgFails=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
+let lgDraw=null, lgKeep=()=>{}, lgThumbs=[], lgThumbZ=51, lgTimer=0, lgFails=0, lgBusy=false, lgAgain=false, lgShown=null, lgHeld=false, lgWait=0, lgLive=0;
 const lgPage=()=>document.querySelector('.page.active .page-scroll');
 const lgDark=()=>document.documentElement.getAttribute('data-theme')!=='light';
 // liquidGL's own settings. It bends by a share of the page's size, so the px figures below are divided by
 // the page height after each picture: every page then bends the same.
 const LG={bend:10,rim:22,bevelWidth:.35,frost:0,specular:false,aberration:0,magnify:1,
   // dark mode: dim what's behind (multiplied), so white labels stay readable over a white card
-  dim:[.50,.50,.53,1]};
+  dim:[.50,.50,.53,1],
+  // the tab capsule: a clear lens that magnifies a little, with a shine and a colour fringe at its edge
+  pillBend:12,pillRim:10};
+// Give a sliding capsule its own liquid glass: a second liquidGL renderer whose canvas is moved inside the
+// capsule's control, so it sits above the control's own tint and below its labels (glass drawn over glass is
+// only possible with a renderer of its own). Each one costs a WebGL canvas, so it's only used on a few controls.
+// drop the glass of capsules that are gone (Settings redraws its toggles)
+function lgThumbClean(){
+  lgThumbs=lgThumbs.filter(t=>{
+    if(t.thumb.isConnected) return true;
+    t.gone=true; try{ t.lens.renderer.destroy(); }catch(e){} t.box.remove(); return false;
+  });
+}
+function lgThumb(thumb,host,tint){
+  if(!window.liquidGL||!thumb||!host||lgThumbs.some(t=>t.thumb===thumb)) return;
+  const main=window.__liquidGLRenderer__; if(!main) return;
+  if(!thumb.id) thumb.id='lg-thumb-'+lgThumbZ;
+  try{
+    const lens=window.liquidGL({target:'#'+thumb.id, snapshot:'.page.active .page-scroll', content:false, engine:'webgl2', resolution:2,
+      zIndex:lgThumbZ++, reveal:'none', shadow:false, specular:true, aberration:1, magnify:1.08, frost:0, bevelWidth:.071, refraction:0, bevelDepth:0});
+    const pc=lens?.renderer?.canvas; if(!pc||lens.renderer===main) return;
+    const box=document.createElement('div'); box.className='lg-thumb-box'; host.appendChild(box); box.appendChild(pc); pc.style.zIndex='auto';
+    // the canvas covers the screen: offset its box by the control's position so it lines up with the page again
+    const place=()=>{ const b=host.getBoundingClientRect(), st=getComputedStyle(host); box.style.left=(-b.left-parseFloat(st.borderLeftWidth||0))+'px'; box.style.top=(-b.top-parseFloat(st.borderTopWidth||0))+'px'; };
+    place();
+    const t={thumb,host,box,lens,place,tint};
+    pc.addEventListener('webglcontextlost',()=>{ if(!t.gone) document.documentElement.classList.add('lg-lost'); }); // not when we closed it ourselves
+    host.classList.add('lg-thumb-host');
+    lgThumbs.push(t);
+    const page=lgPage(); if(lgShown===page) lgLens(page);
+  }catch(e){ console.warn('glass capsule',e); }
+}
+addEventListener('resize',()=>lgThumbs.forEach(t=>t.place()));
+window.visualViewport?.addEventListener('resize',()=>lgThumbs.forEach(t=>t.place()));
+addEventListener('scroll',()=>lgThumbs.forEach(t=>t.place()),{capture:true,passive:true});
 // Taking the picture is the slow part, so it only happens once everything is still, and a page that
 // hasn't changed since its last picture just gets that one back.
 const lgPics=new WeakMap();
 function lgLens(page){
-  window.__liquidGLRenderer__.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
+  const r=window.__liquidGLRenderer__;
+  r.lenses.forEach(l=>Object.assign(l.options,{refraction:LG.bend/page.scrollHeight,bevelDepth:LG.rim/page.scrollHeight,
     bevelWidth:LG.bevelWidth,frost:LG.frost,specular:LG.specular,aberration:LG.aberration,magnify:LG.magnify,tint:lgDark()?LG.dim:null}));
+  // the capsules' glass uses the same picture (handed over, not taken again)
+  lgThumbClean();
+  lgThumbs.forEach(t=>{
+    try{
+      const p=t.lens.renderer, pic=r.staticSnapshotCanvas;
+      if(pic&&p.staticSnapshotCanvas!==pic){ p.snapshotTarget=page; p.scaleFactor=r.scaleFactor; p._uploadTexture(pic); }
+      Object.assign(t.lens.options,{refraction:LG.pillBend/page.scrollHeight,bevelDepth:LG.pillRim/page.scrollHeight,tint:t.tint?.()||null});
+      t.place();
+    }catch(e){ console.warn('glass capsule',e); }
+  });
   lgDraw?.(); // draw with these settings now: the bars are otherwise only redrawn while the page scrolls
 }
 function lgQuiet(ms){ lgWait=Math.max(lgWait,performance.now()+ms); }
@@ -4889,6 +4944,12 @@ addEventListener('load',()=>{
   // the bars never move, so the glass is only redrawn while the page scrolls or right after a change
   const draw=r.render.bind(r), live=ms=>{ lgLive=Math.max(lgLive,performance.now()+ms); };
   lgDraw=()=>{ try{ draw(); }catch(e){ console.warn('glass',e); } };
+  lgKeep=live;
+  // glass capsules: the tab bar's, and the pinned Month/Trend and Past/Upcoming switches'
+  lgThumb(document.getElementById('tab-pill'),document.querySelector('#app>.tab-bar'));
+  document.querySelectorAll('#app>.pin').forEach(pin=>lgThumb(pin.querySelector(':scope>.seg-thumb'),pin));
+  lgSettingsGlass();
+  document.documentElement.classList.add('lg-pill');
   r.render=()=>{ if(performance.now()<lgLive) draw(); };
   live(3000);
   addEventListener('scroll',()=>{ live(250); lgQuiet(250); },{capture:true,passive:true});
@@ -6873,6 +6934,7 @@ window.segGo=function(btn,fn){
   seg.dataset.i=to;
   th.animate([{left:x0+'px',width:w+'px'},{left:Math.min(x0,x1)+'px',width:(Math.abs(x1-x0)+w)+'px',offset:.45},{left:x1+'px',width:w+'px'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'})
     .onfinish=()=>{ seg._busy=false; fn(); };
+  lgKeep(420); // its glass capsule follows it
 };
 window.setUiLang=function(l){ try{ localStorage.setItem('ui-lang',l); sessionStorage.setItem('ret-tab',JSON.stringify({tab:'settings',y:document.getElementById('page-settings')?.scrollTop||0})); }catch(e){} location.reload(); };
 window.setUiTheme=function(t){ try{ localStorage.setItem('ui-theme',t); }catch(e){} window.UI_THEME=t;
@@ -6995,11 +7057,18 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:11px;color:var(--text-2);line-height:1.8">
-      <div>v1.9.19</div>
+      <div>v1.9.20</div>
       <div>Last updated: 2026-12-23</div>
     </div>
   `;
   renderLedgersManage();
+  requestAnimationFrame(lgSettingsGlass);
+}
+// glass capsules on the Language / Theme toggles, tinted with the accent so the choice still stands out
+function lgSettingsGlass(){
+  lgThumbClean();
+  const accentTint=()=>{ const m=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().match(/^#(..)(..)(..)$/); return m?[...m.slice(1).map(h=>parseInt(h,16)/255),.9]:null; };
+  document.querySelectorAll('#settings-body .set-seg').forEach(seg=>lgThumb(seg.querySelector('.ss-thumb'),seg,accentTint));
 }
 // Drag rows by their handle ([data-drag]) to reorder; onDrop gets the new order of data-id values
 function makeSortable(box,onDrop){
