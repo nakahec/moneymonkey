@@ -862,11 +862,13 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 /* the slider's glass capsule carries the selection from one choice to the next (chipFlow, in the script) */
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip-wrap,.fchips){position:relative;isolation:isolate}
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip-wrap,.fchips)>.chip{position:relative;z-index:1}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing{background:rgba(var(--ov),.077)!important;color:var(--text-2)!important;border-color:transparent!important}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing .ic{color:inherit!important}
-.chip-glass{position:absolute;left:0;top:0;z-index:2;border-radius:999px;pointer-events:none;will-change:transform;
-  background:color-mix(in srgb,var(--accent) 14%,var(--gl-lens));box-shadow:var(--gl-lens-in)}
-.chip-glass::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--gl-rim);
+/* the new choice stays unfilled, its label on top, until the capsule is under it */
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing{background:rgba(var(--ov),.077)!important;border-color:transparent!important;transition:color .12s!important}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing:not(.filling){color:var(--text-2)!important;transition:none!important}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing:not(.filling) .ic{color:inherit!important}
+.chip-glass{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none;will-change:transform;background:var(--gl-lens);box-shadow:0 2px 8px rgba(0,0,0,.10)}
+.chip-glass>i{position:absolute;inset:0;border-radius:inherit}
+.chip-glass::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;opacity:.7;background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 #sheet-detail #type-toggle-wrap{margin-bottom:14px}
 #sheet-detail .repeat-sub{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
@@ -1132,8 +1134,8 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 .toggle-switch input:checked+.toggle-track::after{transform:translateX(16px)}
 .toggle-switch:active .toggle-track::after{transform:scale(1.18,1.34)!important;background:rgba(255,255,255,.30)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 4px 8px -3px #fff,0 4px 12px rgba(0,0,0,.25)}
 .toggle-switch:active input:checked+.toggle-track::after{transform:translateX(16px) scale(1.18,1.34)!important}
-.dual input[type=range]::-webkit-slider-thumb{width:36px!important;height:24px!important;border-radius:999px!important;border:none!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.15)!important;transition:transform .2s,background-color .14s}
-.dual input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2,1.3);background:rgba(255,255,255,.35)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 0 1px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.15)!important}
+.dual input[type=range]::-webkit-slider-thumb{width:28px!important;height:18px!important;margin-top:6px;border-radius:999px!important;border:none!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.15)!important;transition:transform .2s,background-color .14s}
+.dual input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25,1.3);background:rgba(255,255,255,.35)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 0 1px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.15)!important}
 
 /* ── consistent page headers ── */
 .nav{height:calc(var(--safe-t) + 60px);min-height:0;padding:var(--safe-t) 16px 0 20px!important;display:flex;align-items:center;gap:10px;box-sizing:border-box}
@@ -1249,11 +1251,12 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .frange>span{color:var(--text-3)}
 .dual{position:relative;height:30px;margin:4px 4px 0}
 .dual-track,.dual-fill{position:absolute;top:13px;height:4px;border-radius:2px}
-.dual-track{left:0;right:0;background:rgba(var(--ov),.12)}
-.dual-fill{left:var(--lo);right:calc(100% - var(--hi));background:var(--accent)}
+.dual-track{left:6px;right:6px;background:rgba(var(--ov),.12)}
+/* the line ends under the middle of each 28px handle */
+.dual-fill{left:calc(14px + (100% - 28px)*var(--lo));right:calc(14px + (100% - 28px)*(1 - var(--hi)));background:var(--accent)}
 .dual input[type=range]{position:absolute;left:0;top:0;width:100%;height:30px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
 .dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
-.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--accent);cursor:pointer}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:28px;height:18px;border-radius:999px;background:#fff;border:none;cursor:pointer}
 .dual input[type=range]::-webkit-slider-runnable-track{background:none;height:30px}
 .dual-scale{display:flex;justify-content:space-between;font-family:var(--num);font-size:var(--fs-micro);color:var(--text-3);margin:2px 4px 0}
 .nav-btn.has-filter{position:relative}
@@ -4511,31 +4514,25 @@ function renderDetailChips(){
     });
   },{capture:true});
 })();
-// The slider's clear glass capsule, for chips: it lifts off the old choice, glides over to the new one on a spring
-// (a slight bounce at the end) and hands over to it. Positions are worked out first, then played as one animation.
+// The selection is one capsule: it leaves the old choice in full colour, clears to glass while it glides, fills with colour
+// again on the new choice, and the two swell a touch together as it settles.
 function chipFlow(wrap,from,to){
-  const box=c=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight}), A=box(from), B=box(to), FRAME=1000/60;
+  const box=c=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight}), A=box(from), B=box(to);
   wrap.querySelector('.chip-glass')?.remove();
-  const el=document.createElement('span'); el.className='chip-glass'; wrap.append(el);
-  const dist=Math.hypot(B.x-A.x,B.y-A.y)||1, dx=(B.x-A.x)/dist, dy=(B.y-A.y)/dist;
-  let p=0, v=0, g=0, gv=0, landAt=0; const frames=[], ride=[];
-  for(let n=0;n<75;n++){
-    const t=n*FRAME, k=Math.min(1,Math.max(0,p)), w=A.w+(B.w-A.w)*k, h=A.h+(B.h-A.h)*k, jelly=Math.min(.16,Math.abs(v)*dist/9000);
-    frames.push({width:w.toFixed(1)+'px',height:h.toFixed(1)+'px',opacity:1,
-      transform:`translate3d(${(A.x+(B.x-A.x)*p).toFixed(2)}px,${(A.y+(B.y-A.y)*p).toFixed(2)}px,0) scale(${((1+g*12/w)*(1+jelly*(Math.abs(dx)-Math.abs(dy)*.5))).toFixed(4)},${((1+g*10/h)*(1+jelly*(Math.abs(dy)-Math.abs(dx)*.5))).toFixed(4)})`});
-    const over=Math.max(0,p-1); // the new choice rides the bounce with the glass, so the two never come apart
-    ride.push({transform:`translate(${((B.x-A.x)*over).toFixed(2)}px,${((B.y-A.y)*over).toFixed(2)}px)`});
-    if(!landAt&&p>.72) landAt=t;
-    if(t>300&&Math.abs(1-p)*dist<.3&&Math.abs(v)*dist<6&&Math.abs(g)<.02) break;
-    for(let q=0;q<4;q++){ const d=FRAME/4000; v+=((1-p)*330-v*26)*d; p+=v*d; gv+=(((p<.8?1:0)-g)*520-gv*27)*d; g+=gv*d; }
-  }
-  frames.push({...frames[frames.length-1],opacity:0});
-  const color=getComputedStyle(to).backgroundColor;
+  const el=document.createElement('span'); el.className='chip-glass'; el.innerHTML='<i></i>'; wrap.append(el);
+  const dist=Math.hypot(B.x-A.x,B.y-A.y), GO=Math.min(340,230+dist*.35), SETTLE=260, ease='cubic-bezier(.4,0,.15,1)';
+  const at=b=>({transform:`translate3d(${b.x}px,${b.y}px,0)`,width:b.w+'px',height:b.h+'px'});
+  el.firstChild.style.background=getComputedStyle(to).backgroundColor;
   to.classList.add('flowing');
-  from.animate([{backgroundColor:color},{}],{duration:200,easing:'ease-out'}); // the old choice drains as the glass leaves
-  setTimeout(()=>{ to.classList.remove('flowing'); },landAt);
-  el.animate(frames,{duration:(frames.length-1)*FRAME,fill:'forwards'}).onfinish=()=>el.remove();
-  to.animate(ride,{duration:(ride.length-1)*FRAME});
+  el.animate([at(A),at(B)],{duration:GO,easing:ease,fill:'forwards'});
+  el.firstChild.animate([{opacity:1},{opacity:.3,offset:.3},{opacity:.3,offset:.5},{opacity:1}],{duration:GO,fill:'forwards'});
+  setTimeout(()=>to.classList.add('filling'),GO*.5);
+  setTimeout(()=>{
+    to.style.transition='none'; to.classList.remove('flowing','filling'); void to.offsetWidth; to.style.transition='';
+    if(!el.isConnected) return;
+    el.animate([{opacity:1},{opacity:0}],{duration:110,fill:'forwards'}).onfinish=()=>el.remove();
+    to.animate([{transform:'scale(1)'},{transform:'scale(1.05)',offset:.35},{transform:'scale(.992)',offset:.72},{transform:'scale(1)'}],{duration:SETTLE,easing:'ease-out'});
+  },GO);
 }
 function selectDetailChip(ctx,id){
   if(ctx==='cat') flowData.categoryId=id;
@@ -4970,7 +4967,7 @@ function renderFilterSheet(){
       <div class="fchips">${[['','All time'],['last-month','Last month'],['custom','Custom']].map(([v,l])=>fchip(l,f.datePreset===v,`fdPreset('${v}')`)).join('')}</div>
       ${f.datePreset==='custom'?`<div class="frange"><label>From<input type="date" value="${f.dateFrom}" oninput="fdSet('dateFrom',this.value,true)"></label><span>→</span><label>To<input type="date" value="${f.dateTo}" oninput="fdSet('dateTo',this.value,true)"></label></div>`:''}</div>
     <div class="fsec"><div class="fsec-h"><span>Amount</span><span class="fsec-v" id="famt-lbl">${baseCur()} ${fmtBase(lo)} – ${hi>=ceil?fmtBase(ceil)+'+':fmtBase(hi)}</span></div>
-      <div class="dual" style="--lo:${pct(lo)}%;--hi:${pct(hi)}%">
+      <div class="dual" style="--lo:${pct(lo)/100};--hi:${pct(hi)/100}">
         <div class="dual-track"></div><div class="dual-fill"></div>
         <input type="range" min="0" max="${ceil}" step="${step}" value="${lo}" oninput="fdAmt('lo',this.value,${ceil})" aria-label="Minimum amount">
         <input type="range" min="0" max="${ceil}" step="${step}" value="${hi}" oninput="fdAmt('hi',this.value,${ceil})" aria-label="Maximum amount">
@@ -5003,7 +5000,7 @@ window.fdAmt=function(which,v,ceil){
   if(which==='lo') lo=Math.min(v,hi); else hi=Math.max(v,lo);
   fd.amtMin=lo<=0?'':lo; fd.amtMax=hi>=ceil?'':hi;
   const box=document.querySelector('#filter-body .dual');
-  if(box){ box.style.setProperty('--lo',(lo/ceil*100)+'%'); box.style.setProperty('--hi',(hi/ceil*100)+'%'); const r=box.querySelectorAll('input'); r[0].value=lo; r[1].value=hi; }
+  if(box){ box.style.setProperty('--lo',lo/ceil); box.style.setProperty('--hi',hi/ceil); const r=box.querySelectorAll('input'); r[0].value=lo; r[1].value=hi; }
   const lbl=document.getElementById('famt-lbl'); if(lbl) lbl.textContent=`${baseCur()} ${fmtBase(lo)} – ${hi>=ceil?fmtBase(ceil)+'+':fmtBase(hi)}`;
   updateFilterCount();
 };
@@ -7083,7 +7080,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.45</div>
+      <div>v1.9.46</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
