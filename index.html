@@ -7265,7 +7265,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.57</div>
+      <div>v1.9.58</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
@@ -8398,7 +8398,7 @@ Object.assign(window, {
       const bc=baseCur();
       const prompt=`Receipt parser. Return ONLY a JSON object, no markdown. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is.
 Format: {"date":"YYYY-MM-DD","time":"HH:MM","currency":"${bc}","shopName":"string","foreign":boolean,"items":[{"itemName":"string","amount":number,"category":"MUST be one of: ${catNames.join('|')}","remark":""}]}
-Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if not printed; shopName: the shop/merchant name; if it is printed in English or Chinese use it exactly in that printed language, if it is only printed in another language translate it to English, "" if unknown; foreign: true only if the item names are printed in a language other than English or Chinese (e.g. Japanese, Korean, Thai); never put the shop name inside itemName or in front of it; date from receipt, default ${isoDate()} if not visible; currency: detect from receipt header/symbols (default ${bc}); amount: positive number per line item; itemName: full human-readable name (expand abbreviations e.g. "WOOLWTHS"→"Woolworths", "MCDNLDs"→"McDonald's", "AMZN"→"Amazon"); language: if the item name is printed in English and/or Chinese, use only the language(s) printed for that item and never translate or add a name in a language that isn't printed; if both an English and a Chinese name are printed for the same item, output both once with the Chinese name first, then the English name, as "中文 English" (single space, no brackets or slashes); if the item name is printed in any other language (e.g. Japanese, Korean, Thai), put an English translation in front of the original name as "English 原文" (e.g. "おにぎり 鮭"→"Salmon Rice Ball おにぎり 鮭"); quantity: if the same item appears on several lines or has a quantity above 1, output it once as "ITEM NAME * N" (e.g. "Salmon Rice Ball おにぎり 鮭 * 4") with amount = the total for all N; otherwise one entry per line item.`;
+Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if not printed; shopName: the shop/merchant name; if it is printed in English or Chinese use it exactly in that printed language, if it is only printed in another language translate it to English, "" if unknown; foreign: true only if the item names are printed in a language other than English or Chinese (e.g. Japanese, Korean, Thai); never put the shop name inside itemName or in front of it; date from receipt, default ${isoDate()} if not visible; currency: detect from receipt header/symbols (default ${bc}); amount: positive number per line item; itemName: full human-readable name (expand abbreviations e.g. "WOOLWTHS"→"Woolworths", "MCDNLDs"→"McDonald's", "AMZN"→"Amazon"); selling units: leave out words that only say how the item is priced or sold, such as "per kg", "/kg", "per 100g", "each", "ea", "每公斤", "每個" (e.g. "Bananas Cavendish per kg"→"Bananas Cavendish", "AVOCADO HASS EA"→"Avocado Hass"), but keep real sizes and pack counts such as "1L", "500g", "12pk"; language: if the item name is printed in English and/or Chinese, use only the language(s) printed for that item and never translate or add a name in a language that isn't printed; if both an English and a Chinese name are printed for the same item, output both once with the Chinese name first, then the English name, as "中文 English" (single space, no brackets or slashes); if the item name is printed in any other language (e.g. Japanese, Korean, Thai), put an English translation in front of the original name as "English 原文" (e.g. "おにぎり 鮭"→"Salmon Rice Ball おにぎり 鮭"); quantity: if the same item appears on several lines or has a quantity above 1, output it once as "ITEM NAME * N" (e.g. "Salmon Rice Ball おにぎり 鮭 * 4") with amount = the total for all N; otherwise one entry per line item.`;
 
       const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
         method:'POST',
@@ -8427,6 +8427,7 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
       scanSharedTime=/^\d{1,2}:\d{2}/.test(String(parsed.time||''))?String(parsed.time).slice(0,5).padStart(5,'0'):'';
       const isForeign=parsed.foreign===true||scanResults.some(t=>FOREIGN_SCRIPT_RE.test(String(t.itemName||'')));
       // shop name is stored separately (Shop field); item names are kept clean
+      scanResults.forEach(t=>{ t.itemName=dropUnits(t.itemName); });
       scanResults=mergeScanDuplicates(scanResults);
       if(scanResults.some(t=>OPAL_RE.test(String(t.itemName||'')))){
         scanResults.forEach(t=>{ if(OPAL_RE.test(String(t.itemName||''))) t.itemName='Opal Card'; });
@@ -8454,6 +8455,16 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
   };
 
   // kana / hangul / thai — fallback when the model doesn't flag a foreign receipt
+  // "Bananas per kg" → "Bananas"; real sizes (1kg, 500g, 12pk) stay. Backs up the same rule in the AI prompts
+  function dropUnits(name){
+    const n=String(name||'');
+    const out=n.replace(/[(\[]?\s*(?:@\s*)?(?:\$\s*\d+(?:\.\d+)?\s*)?(?:\/\s*|\bper\s+)(?:\d+\s*)?(?:kgs?|kilos?|kilograms?|g|grams?|lbs?|ml|l|litres?|liters?|ea|each|pcs?|pieces?|items?|units?|bunch|punnet)\b\.?\s*[)\]]?/gi,' ')
+      .replace(/[(（]?每(?:\s*\d+)?\s*(?:公斤|千克|斤|磅|克|公升|升|毫升|個|个|件|隻|只|包|盒|支|枝|條|棵|份)[)）]?/g,' ')
+      .replace(/(\S)\s+[(\[]?(?:each|ea)\b\.?[)\]]?(?=\s*(?:\*\s*\d+\s*)?$)/i,'$1')
+      .replace(/([^\d\s.])\s+kg(?=\s*(?:\*\s*\d+\s*)?$)/i,'$1');
+    if(out===n) return n;
+    return out.replace(/\s{2,}/g,' ').replace(/[\s,\-–]+(?=\*\s*\d+\s*$)/,' ').replace(/[\s,\-–]+$/,'').trim().replace(/^\*\s*\d+$/,'')||n;
+  }
   const FOREIGN_SCRIPT_RE=/[\u3040-\u30ff\uac00-\ud7af\u0e00-\u0e7f]/;
   // combine same-name items into one "NAME * N" row with the summed amount
   function mergeScanDuplicates(items){
@@ -8557,7 +8568,7 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
     if(btn){ btn.disabled=true; btn.innerHTML=ic('sparkles','lead')+'Completing…'; }
     try{
       const items=scanResults.map((t,i)=>({index:i,name:t.itemName||''}));
-      const prompt=`Expand abbreviated or incomplete merchant/item names from a receipt into full human-readable names. Keep names that are already complete. Language: keep each English/Chinese name in the language(s) it already has, never translate or add a missing English/Chinese version; if a name already has both, keep both once with Chinese first, then English, as "中文 English" (reorder it if English comes first); if a name is in any other language (e.g. Japanese), put an English translation in front as "English 原文", and if it already starts with an English translation keep it as is. Remove any leading "[Shop Name]" prefix; keep any trailing quantity suffix like " * 4" unchanged. Return ONLY a JSON array, no markdown, with an entry for every item. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is. [{"index":0,"name":"Full Name"}]
+      const prompt=`Expand abbreviated or incomplete merchant/item names from a receipt into full human-readable names. Keep names that are already complete. Selling units: leave out words that only say how the item is priced or sold, such as "per kg", "/kg", "per 100g", "each", "ea", "每公斤", "每個" (e.g. "Bananas Cavendish per kg"→"Bananas Cavendish", "AVOCADO HASS EA"→"Avocado Hass"), but keep real sizes and pack counts such as "1L", "500g", "12pk". Language: keep each English/Chinese name in the language(s) it already has, never translate or add a missing English/Chinese version; if a name already has both, keep both once with Chinese first, then English, as "中文 English" (reorder it if English comes first); if a name is in any other language (e.g. Japanese), put an English translation in front as "English 原文", and if it already starts with an English translation keep it as is. Remove any leading "[Shop Name]" prefix; keep any trailing quantity suffix like " * 4" unchanged. Return ONLY a JSON array, no markdown, with an entry for every item. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is. [{"index":0,"name":"Full Name"}]
 Items: ${JSON.stringify(items)}`;
       const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -8569,7 +8580,7 @@ Items: ${JSON.stringify(items)}`;
       const m=raw.match(/\[[\s\S]*\]/);
       if(!m) throw new Error('No JSON array');
       // skip rows the user edited while the request was in flight
-      JSON.parse(m[0]).forEach(s=>{ const t=scanResults[s.index]; if(t&&s.name&&(t.itemName||'')===items[s.index]?.name) t.itemName=s.name; });
+      JSON.parse(m[0]).forEach(s=>{ const t=scanResults[s.index]; if(t&&s.name&&(t.itemName||'')===items[s.index]?.name) t.itemName=dropUnits(s.name); });
       renderScanConfirm();
       showToast('Names completed');
     }catch(e){
