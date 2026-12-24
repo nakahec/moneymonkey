@@ -1224,6 +1224,18 @@ body.trip #page-summary>.page-scroll{padding-top:14px}
 .trip-bud.over .trip-bar i{background:#d8433b}
 .trip-bud.over b{color:#c0342c}
 .trip-dates{font-size:var(--fs-small);color:#5d5d63}
+.trip-sum{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-size:var(--fs-body);color:#5d5d63}
+.hero-light .trip-sum .hero-num{min-width:0;margin-bottom:0}
+.trip-bud[role=button]{cursor:pointer;min-height:44px;margin-bottom:-16px;-webkit-tap-highlight-color:transparent}
+.trip-bud[role=button]:active{opacity:.6}
+.trip-bud.none{border-top:1px solid rgba(0,0,0,.1);margin-top:12px;display:flex;flex-direction:column;justify-content:center;margin-bottom:-14px}
+.trip-bud.none>div{margin-top:0!important}
+.trip-go{margin-left:5px;font-weight:400;color:#66666c}
+.trip-head{align-items:center}
+.trip-head .summary-toggle-btn{font-size:var(--fs-small);padding:4px 9px;letter-spacing:0;text-transform:none;font-family:inherit}
+.trip-head{font-family:inherit}
+.trip-head>span{font-family:var(--mono)}
+body.trip #summary-body .card:has(.bp-total){padding-bottom:8px}
 .trip-row .cat-val small{display:block;font-size:var(--fs-micro);color:var(--text-3);margin-top:1px}
 .trip-row.over .cat-val{color:var(--red)}
 .nl-type-row,.nl-cur-row{border-bottom:0!important}
@@ -2324,7 +2336,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.61';
+window.APP_VER='v1.9.62';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3520,14 +3532,15 @@ function renderTrip(body){
   const budTotal=ids.reduce((a,c)=>a+budOf(c),0), left=budTotal-total;
   const max=Math.max(1,...ids.map(c=>st.cats[c]||0));
   let html=renderDuePanel();
-  html+=`<div class="card hero-light">
-    <div class="hero-top"><span class="eyebrow">${z?'全程支出':'Trip total'}</span><span class="eyebrow">${baseCur()}</span></div>
-    <div class="hero-num">${fmtBase(total)}</div>
-    ${budTotal?`<div class="trip-bud${left<-0.005?' over':''}"><div class="trip-bar"><i style="width:${Math.min(100,total/budTotal*100).toFixed(1)}%"></i></div><div><span>${z?'預算':'Budget'} ${whole(budTotal)}</span><b>${left<-0.005?(z?'超出 ':'Over by '):(z?'剩 ':'Left ')}${fmtBase(Math.abs(left))}</b></div></div>`:''}
-    <div class="hero-sub"><span class="trip-dates">${tripDates(st.count)}</span><span class="hero-tag">${Math.max(0,st.count)} records</span></div>
+  const lock=isLedgerArchived(), over=left<-0.005, dates=tripDates(st.count), tap=lock?'':' role="button" tabindex="0" onclick="openBudgetSheet()"', go=lock?'':'<span class="trip-go">›</span>';
+  html+=`<div class="card hero-light trip-hero">
+    <div class="hero-top"><span class="eyebrow">${z?'全程支出':'Trip total'}</span><span class="trip-dates">${dates}</span></div>
+    <div class="trip-sum"><span>${baseCur()}</span><div class="hero-num">${fmtBase(total)}</div></div>
+    ${budTotal?`<div class="trip-bud${over?' over':''}"${tap}><div class="trip-bar"><i style="width:${Math.min(100,total/budTotal*100).toFixed(1)}%"></i></div><div><span>${z?'預算':'Budget'} ${whole(budTotal)}</span><b>${over?(z?'超出 ':'Over by '):(z?'剩 ':'Left ')}${fmtBase(Math.abs(left))}${go}</b></div></div>`
+      :lock?'':`<div class="trip-bud none"${tap}><div><span>${z?'未設預算':'No budget set'}</span><b>${z?'設定預算':'Set budget'}${go}</b></div></div>`}
   </div>`;
-  html+=`<div class="summary-tools"><div style="display:flex;gap:5px">${isLedgerArchived()?'':`<button class="summary-toggle-btn" onclick="openBudgetSheet()" style="font-size:var(--fs-small);padding:4px 9px">${z?'預算':'Budget'}</button>`}<button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
-  if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'撳右下角 ＋ 記低第一筆<br>或者撳「預算」先定上限':'Tap ＋ to add the first one,<br>or tap Budget to set limits');
+  html+=`<div class="sec-label sec-split trip-head"><span>${z?'種類':'Categories'} · ${Math.max(0,st.count)} ${z?'筆記錄':st.count===1?'record':'records'}</span><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()">By person</button></div>`;
+  if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'撳右下角 ＋ 記低第一筆<br>或者撳「設定預算」先定上限':'Tap ＋ to add the first one,<br>or tap Set budget first');
   if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
   else if(ids.length) html+=`<div class="card">${ids.map(c=>{
     const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
