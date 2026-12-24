@@ -900,6 +900,15 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .trend-legend.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;padding:10px 16px 6px}
 .trend-legend.grid span{display:flex;align-items:center;gap:7px;min-width:0}
 .trend-legend.grid em{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* bill types under the bills chart */
+:root{--bill-water:#5b9dff;--bill-elec:#ffd166;--bill-gas:#ff8f5e;--bill-net:#3ddc97}
+:root[data-theme="light"]{--bill-water:#2f74dc;--bill-elec:#c08a12;--bill-gas:#d9622b;--bill-net:#1f9d68}
+.bill-list{padding:4px 16px 8px}
+.bill-list>div{display:flex;align-items:center;gap:9px;height:30px;font-size:var(--fs-body)}
+.bill-list span{display:flex;font-size:14px}
+.bill-list em{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill-list b{font-family:var(--num);font-weight:600}
+.bill-list small{width:36px;text-align:right;font-family:var(--num);font-size:var(--fs-small);color:var(--text-2)}
 .trend-legend.grid b{font-family:var(--num);font-weight:600;color:var(--text);text-align:right}
 
 /* ── light theme ── */
@@ -2333,7 +2342,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.65';
+window.APP_VER='v1.9.66';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3302,10 +3311,10 @@ function renderAiError(title,e,log){
 }
 // Utility bill types: chosen on the form (tx.utilitySub); older records are sorted by their item name
 const UTILITY_TYPES=[
-  {id:'water',label:'Water',color:'#3b6bc4',re:/water|水/i},
-  {id:'electricity',label:'Electricity',color:'#c9a64c',re:/elec|power|電(?!話)/i},
-  {id:'gas',label:'Gas',color:'#c27335',re:/gas|煤氣|石油氣/i},
-  {id:'broadband',label:'Broadband',color:'#44834f',re:/broad|board|internet|nbn|wifi|wi-fi|上網|寬頻/i}
+  {id:'water',label:'Water',color:'var(--bill-water)',icon:'droplet',re:/water|水/i},
+  {id:'electricity',label:'Electricity',color:'var(--bill-elec)',icon:'bolt',re:/elec|power|電(?!話)/i},
+  {id:'gas',label:'Gas',color:'var(--bill-gas)',icon:'flame',re:/gas|煤氣|石油氣/i},
+  {id:'broadband',label:'Broadband',color:'var(--bill-net)',icon:'wifi',re:/broad|board|internet|nbn|wifi|wi-fi|上網|寬頻/i}
 ];
 function utilityTypeOf(tx){
   if(UTILITY_TYPES.some(t=>t.id===tx?.utilitySub)) return tx.utilitySub;
@@ -6538,42 +6547,36 @@ function utilityProjections(months){
   });
   return out;
 }
-// Stacked bars of bill types with the total on top; any part not billed yet is drawn faded and striped
-function billBarChart(id, months, items){
+// Bill types as soft layers stacked up to the month's total; the part not billed yet is fainter, with dashed edges
+function billAreaChart(id, months, items){
   const {COL,H,TOP,BOT,PADX}=TC;
-  const n=months.length, W=PADX*2+COL*(n-1), BW=24;
+  const n=months.length, W=PADX*2+COL*(n-1), B=H-BOT, T=TOP-14;
   const tot=months.map((_,i)=>items.reduce((a,it)=>a+(Number(it.disp[i])||0),0));
-  const max=Math.max(1,...tot)*1.12;
-  const hOf=v=>(Number(v)||0)/max*(H-TOP-BOT);
-  const xOf=i=>PADX+i*COL;
-  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${items.map((it,k)=>`<pattern id="${id}-h${k}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${it.color}" opacity=".28"/><rect width="2.4" height="6" fill="${it.color}" opacity=".85"/></pattern>`).join('')}</defs><line class="t-grid" x1="0" x2="${W}" y1="${H-BOT}" y2="${H-BOT}"/>`;
-  months.forEach((x,i)=>{ if(x.key===trendSel) svg+=`<rect class="t-sel-bar" x="${xOf(i)-COL/2+1}" y="8" width="${COL-2}" height="${H-16}" rx="12"/>`; });
-  months.forEach((x,i)=>{
-    const cx=xOf(i), sel=x.key===trendSel;
-    const segs=[];
-    items.forEach((it,k)=>{
-      const act=Number(it.vals[i])||0, full=Number(it.disp[i])||0;
-      if(act>0.005) segs.push({h:hOf(act),fill:it.color});
-      if(full-act>0.005) segs.push({h:hOf(full-act),fill:`url(#${id}-h${k})`,proj:true});
-    });
-    const totH=segs.reduce((a,z)=>a+z.h,0);
-    if(totH>0.3){
-      let y=H-BOT;
-      const _x0=cx-BW/2, _x1=cx+BW/2, _yt=H-BOT-totH, _yb=H-BOT, _r=Math.min(7,totH,BW/2);
-      svg+=`<clipPath id="${id}-c${i}"><path d="M${_x0} ${_yb}V${(_yt+_r).toFixed(1)}A${_r} ${_r} 0 0 1 ${(_x0+_r).toFixed(1)} ${_yt.toFixed(1)}H${(_x1-_r).toFixed(1)}A${_r} ${_r} 0 0 1 ${_x1} ${(_yt+_r).toFixed(1)}V${_yb}Z"/></clipPath><g class="t-barg" style="animation-delay:${(i%12)*25}ms" clip-path="url(#${id}-c${i})" opacity="${sel?1:.85}">`;
-      segs.forEach(z=>{ y-=z.h; svg+=`<rect x="${cx-BW/2}" y="${y.toFixed(1)}" width="${BW}" height="${(z.h+.5).toFixed(1)}" fill="${z.fill}"/>`; });
-      svg+=`</g>`;
-      const pr=segs.some(z=>z.proj);
-      svg+=`<text class="t-val${sel?' sel':''}${pr?' proj':''}" x="${cx}" y="${(H-BOT-totH-8).toFixed(1)}" text-anchor="middle">${pr?'~':''}${shortNum(tot[i])}</text>`;
-    }
-    svg+=`<text class="t-lbl${sel?' sel':''}" x="${cx}" y="${H-BOT+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
-    if(x.m===0||i===0) svg+=`<text class="t-yr" x="${cx}" y="${H-BOT+32}" text-anchor="middle">${x.y}</text>`;
-    svg+=`<rect class="t-hit" x="${cx-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`;
+  const max=Math.max(1,...tot);
+  const xOf=i=>+(PADX+i*COL).toFixed(1), yOf=v=>+(B-(Number(v)||0)/max*(B-T)).toFixed(1);
+  // every edge bends at the same x, so layers never cross
+  const curve=(a,cmd)=>a.reduce((d,q,i)=>{ if(!i) return cmd+q; const o=a[i-1], m=((o[0]+q[0])/2).toFixed(1); return `${d}C${m},${o[1]} ${m},${q[1]} ${q}`; },'');
+  const fp=months.findIndex((_,i)=>items.some(it=>it.proj?.[i]!=null)), cut=fp<0?W:xOf(Math.max(0,fp-1));
+  let base=months.map(()=>0), fills='', edges='';
+  items.forEach((it,k)=>{
+    const lo=base.map((v,i)=>[xOf(i),yOf(v)]);
+    base=base.map((v,i)=>v+(Number(it.disp[i])||0));
+    const up=base.map((v,i)=>[xOf(i),yOf(v)]), d=curve(up,'M');
+    fills+=`<path d="${d}${curve(lo.reverse(),'L')}Z" fill="url(#${id}-g${k})"/>`;
+    edges+=`<path d="${d}" fill="none" style="stroke:${it.color}" stroke-width="1.6" stroke-linecap="round"/>`;
   });
-  svg+=`</svg>`;
+  const si=months.findIndex(x=>x.key===trendSel);
+  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${items.map((it,k)=>`<linearGradient id="${id}-g${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${T}" y2="${B}"><stop offset="0" style="stop-color:${it.color}" stop-opacity=".6"/><stop offset="1" style="stop-color:${it.color}" stop-opacity=".22"/></linearGradient>`).join('')}<clipPath id="${id}-act"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-est"><rect x="${cut}" y="0" width="${Math.max(0,W-cut)}" height="${H}"/></clipPath></defs>
+    <g class="t-areaf"><g clip-path="url(#${id}-act)">${fills}${edges}</g><g clip-path="url(#${id}-est)"><g opacity=".55">${fills}</g><g stroke-dasharray="3 4">${edges}</g></g></g>`;
+  if(si>=0) svg+=`<line x1="${xOf(si)}" x2="${xOf(si)}" y1="${yOf(tot[si])}" y2="${B}" style="stroke:var(--text)" stroke-width="1" opacity=".5"/><circle cx="${xOf(si)}" cy="${yOf(tot[si])}" r="4.5" style="fill:var(--text);stroke:var(--bg)" stroke-width="2"/>`;
+  months.forEach((x,i)=>{
+    svg+=`<text class="t-lbl${i===si?' sel':''}" x="${xOf(i)}" y="${B+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
+    if(x.m===0||i===0) svg+=`<text class="t-yr" x="${xOf(i)}" y="${B+32}" text-anchor="middle">${x.y}</text>`;
+    svg+=`<rect class="t-hit" x="${xOf(i)-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`;
+  });
   window._trendCharts=window._trendCharts||{};
   window._trendCharts[id]={avgVals:null, W, n, legend:items.map(it=>({...it,vals:it.disp}))};
-  return svg;
+  return svg+'</svg>';
 }
 function stackBarChart(id, months, items, totals, opts={}){
   const {COL,H,TOP,BOT,PADX}=TC;
@@ -6726,9 +6729,8 @@ function renderTrend(body){
     const b12=billTotals.slice(-12).reduce((a,b)=>a+b,0);
     const bAct=billTotals.slice(-12).filter(v=>v>0).length;
     billHtml=`<div class="trend-12"><div><span class="k">12-mo total</span><span class="n">${fmtBase(b12)}</span></div><div><span class="k">Avg / month</span><span class="n">${fmtBase(bAct?b12/bAct:0)}</span></div><div><span class="k">${monYr(sel.m,sel.y)}</span><span class="n">${anyProj(selIdx)?`~${fmtBase(dispTotals[selIdx])}`:fmtBase(bSel)}</span></div></div>
-      <div class="trend-head" style="padding-top:2px"><span></span><span class="trend-key"><span><i class="k-hatch"></i>projected</span></span></div>
-      <div class="trend-scroll" data-chart="tc-bill">${snapMarks(months.length)}${billBarChart('tc-bill',months,items)}</div>
-      <div class="trend-legend grid" id="tc-bill-legend">${items.map((it,k)=>`<span data-item="${k}"><i style="background:${it.color}"></i><em class="tr-ok">${escapeHtml(it.name)}</em><b>${it.proj?.[selIdx]!=null?'~':''}${fmtBase(it.disp[selIdx]||0)}</b></span>`).join('')}</div>`;
+      <div class="trend-scroll" data-chart="tc-bill">${snapMarks(months.length)}${billAreaChart('tc-bill',months,items)}</div>
+      <div class="bill-list" id="tc-bill-legend">${items.map((it,k)=>`<div data-item="${k}"><span style="color:${it.color}">${ic(UTILITY_TYPES.find(t=>t.label===it.name)?.icon||'bill')}</span><em>${escapeHtml(it.name)}</em><b>${it.proj?.[selIdx]!=null?'~':''}${fmtBase(it.disp[selIdx]||0)}</b><small>${dispTotals[selIdx]?Math.round((it.disp[selIdx]||0)/dispTotals[selIdx]*100):0}%</small></div>`).join('')}</div>`;
   }
 
   const cats=Object.entries(sel.cats).filter(([id,v])=>Math.abs(v)>0.0001&&!(summaryExcludeRent&&id==='cat-rent')).sort((a,b)=>b[1]-a[1]);
