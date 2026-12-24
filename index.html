@@ -1207,6 +1207,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .bp-total small{font-size:var(--fs-small);font-weight:700;color:var(--text-2);letter-spacing:.04em;margin-right:4px}
 .person-bal-sub .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
+#sheet-new-ledger{z-index:210} /* opens over the ledger list in Settings */
 #sheet-recurring-edit{z-index:240}
 #sheet-numpad.for-rec{z-index:245}
 /* travel ledger: no Month/Trend slider or month arrows */
@@ -7224,7 +7225,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.54</div>
+      <div>v1.9.55</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
