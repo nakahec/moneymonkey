@@ -1222,7 +1222,10 @@ body.trip #page-summary>.page-scroll{padding-top:14px}
 .trip-dates{font-size:var(--fs-small);color:#5d5d63}
 .trip-row .cat-val small{display:block;font-size:var(--fs-micro);color:var(--text-3);margin-top:1px}
 .trip-row.over .cat-val{color:var(--red)}
-.nl-type-row{border-bottom:0!important}
+.nl-type-row,.nl-cur-row{border-bottom:0!important}
+.nl-cur-row{padding-bottom:4px!important}
+#nl-base-cur{margin:4px 16px 16px!important}
+#nl-base-cur>.seg-btn{padding:8px 0}
 #nl-type-hint{padding:0 16px 12px;margin:0}
 .nl-type-row .set-seg{margin:0 0 0 auto!important}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .chip{display:inline-flex;align-items:center;min-height:33px}
@@ -2101,15 +2104,13 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
           <button class="seg-btn" data-v="travel" data-zh="旅行" onclick="setLedgerType('travel')">Travel</button>
         </div></div>
       <div class="repeat-hint" id="nl-type-hint"></div>
-      <div class="form-row">
-        <label class="form-label">Base currency</label>
-      </div>
-      <div class="option-grid compact" id="nl-base-cur">
-        <div class="option-box selected" data-value="AUD" onclick="selectBox('nl-base-cur','AUD')">AUD</div>
-        <div class="option-box" data-value="HKD" onclick="selectBox('nl-base-cur','HKD')">HKD</div>
-        <div class="option-box" data-value="JPY" onclick="selectBox('nl-base-cur','JPY')">JPY</div>
-        <div class="option-box" data-value="NTD" onclick="selectBox('nl-base-cur','NTD')">NTD</div>
-        <div class="option-box" data-value="USD" onclick="selectBox('nl-base-cur','USD')">USD</div>
+      <div class="form-row nl-cur-row"><label class="form-label">Base currency</label></div>
+      <div class="seg-ctrl glass-seg" id="nl-base-cur">
+        <button class="seg-btn active" data-v="AUD" onclick="setLedgerCur('AUD')">AUD</button>
+        <button class="seg-btn" data-v="HKD" onclick="setLedgerCur('HKD')">HKD</button>
+        <button class="seg-btn" data-v="JPY" onclick="setLedgerCur('JPY')">JPY</button>
+        <button class="seg-btn" data-v="NTD" onclick="setLedgerCur('NTD')">NTD</button>
+        <button class="seg-btn" data-v="USD" onclick="setLedgerCur('USD')">USD</button>
       </div>
     </div>
     <div style="padding:12px">
@@ -4181,10 +4182,14 @@ window.setLedgerType=function(v,animate=true){
   seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); if(animate) segThumb(seg);
   document.getElementById('nl-type-hint').textContent=v==='travel'?(z?'全程支出一頁睇晒，每個種類可以設預算':'The whole trip on one page, with a budget per category'):(z?'按月份睇支出，有走勢':'Spending by month, with Trend');
 };
+window.setLedgerCur=function(v,animate=true){
+  const seg=document.getElementById('nl-base-cur');
+  seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); if(animate) segThumb(seg);
+};
 window.openNewLedgerSheet=function(){
   editingLedgerId=null;
   closeSheet('sheet-ledger');
-  setBoxValue('nl-base-cur',baseCur());
+  setLedgerCur(baseCur(),false);
   document.getElementById('nl-name').value=''; setLedgerType('daily',false);
   document.querySelector('#sheet-new-ledger .sheet-title').textContent='New ledger';
   openSheet('sheet-new-ledger');
@@ -4193,7 +4198,7 @@ window.openEditLedgerSheet=function(id=currentLedgerId()){
   editingLedgerId=id;
   closeSheet('sheet-ledger');
   const l=cfg.ledgers.find(x=>x.id===id)||currentLedger();
-  setBoxValue('nl-base-cur',l.baseCurrency||SHARED_LEDGER_BASE_CURRENCY);
+  setLedgerCur(l.baseCurrency||SHARED_LEDGER_BASE_CURRENCY,false);
   document.getElementById('nl-name').value=l.name||''; setLedgerType(l.type==='travel'?'travel':'daily',false);
   document.querySelector('#sheet-new-ledger .sheet-title').textContent='Rename / change base currency';
   openSheet('sheet-new-ledger');
@@ -4201,7 +4206,7 @@ window.openEditLedgerSheet=function(id=currentLedgerId()){
 window.createLedger=function(){
   const name=document.getElementById('nl-name').value.trim();
   if(!name) return showToast('Enter a name');
-  const bc=selectedBoxValue('nl-base-cur')||SHARED_LEDGER_BASE_CURRENCY, type=document.querySelector('#nl-type .active')?.dataset.v||'daily';
+  const bc=document.querySelector('#nl-base-cur .active')?.dataset.v||cfg.ledgers.find(x=>x.id===editingLedgerId)?.baseCurrency||SHARED_LEDGER_BASE_CURRENCY, type=document.querySelector('#nl-type .active')?.dataset.v||'daily';
   if(editingLedgerId){
     const l=cfg.ledgers.find(x=>x.id===editingLedgerId);
     if(l){ l.name=name; l.baseCurrency=bc; l.type=type; }
@@ -7219,7 +7224,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.53</div>
+      <div>v1.9.54</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
