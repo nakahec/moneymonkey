@@ -1,6 +1,6 @@
 // Ledger offline support: keeps the app's own files on the phone so it opens without internet.
 // Your data is cached separately by Firebase (IndexedDB) and syncs when you're back online.
-const CACHE = 'ledger-shell-v1.5.35';
+const CACHE = 'ledger-shell-v1.5.36';
 const SHELL = ['./', './index.html', './manifest.json', './logo.svg', './apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 // third-party files the app needs (Firebase SDK, fonts, spreadsheet import)
 const CDN = /^https:\/\/(www\.gstatic\.com\/firebasejs|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

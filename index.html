@@ -1082,6 +1082,10 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 :is(#app .glassy,.glass-seg.glassy)>:is(.tab-pill,.seg-thumb)::before,:is(#app .glassy,.glass-seg.glassy)>:is(.tab-pill,.seg-thumb)::after{opacity:1}
 :is(#app>.pin,.glass-seg){touch-action:none;user-select:none;-webkit-user-select:none}
 :is(#app>.pin,.glass-seg)>:is(.seg-btn,.future-tab){z-index:4}
+/* the page-top sliders are exactly the same size on every page */
+#app>.pin{height:45px;box-sizing:border-box}
+#app>.pin>:is(.seg-btn,.future-tab){display:flex;align-items:center;justify-content:center;height:37px;box-sizing:border-box;padding:0;font-family:inherit;font-size:var(--fs-body);line-height:1;letter-spacing:normal}
+#app>.pin>:is(.seg-btn,.future-tab) .ic{font-size:12px;width:12px;height:12px;flex:none;margin:0 5px 0 0}
 /* the item under the lens is magnified and coloured */
 :is(#app>.tab-bar,#app>.pin,.glass-seg) .ic{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
 /* The bottom bar shrinks to icons while scrolling down (transforms only, so scrolling stays smooth) */
@@ -7085,7 +7089,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.48</div>
+      <div>v1.9.49</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
