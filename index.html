@@ -4931,11 +4931,12 @@ function detectPreset(f){
 function ledgerTxsForFilter(){
   return txs.filter(t=>(t.ledgerId===currentLedgerId()||(t.ledgerId==null&&currentLedgerId()===SHARED_LEDGER_ID))&&t.status!=='cancelled');
 }
-function amountCeil(){
-  const mx=Math.max(10,...ledgerTxsForFilter().map(t=>Number(t.baseAmount||0)));
-  const steps=[50,100,200,500,1000,2000,5000,10000,20000,50000,100000];
-  return steps.find(x=>x>=Math.min(mx,100000))||mx;
-}
+// The amount slider works in the currency being filtered on, or the ledger's own when all are shown.
+// Top of the scale: about AUD 2,000 worth, rounded for each currency (the top end means "that or more"), and the step.
+const AMT_SCALE={AUD:[2000,10],HKD:[10000,50],USD:[1500,10],JPY:[200000,1000],NTD:[40000,200],TWD:[40000,200],CNY:[10000,50],GBP:[1000,10],EUR:[1000,10],SGD:[2000,10]};
+const filterCur=f=>f.currency||baseCur();
+const amtScale=f=>AMT_SCALE[filterCur(f)]||AMT_SCALE.AUD;
+const filterAmt=(t,f)=>Number((f.currency?t.amount:t.baseAmount)||0);
 function countWith(f){
   const today=isoDate(), q=(document.getElementById('tx-search')?.value||'').trim().toLowerCase();
   return ledgerTxsForFilter().filter(t=>{
@@ -4947,8 +4948,8 @@ function countWith(f){
     if(f.currency&&t.currency!==f.currency) return false;
     if(f.dateFrom&&String(t.date||'')<f.dateFrom) return false;
     if(f.dateTo&&String(t.date||'')>f.dateTo) return false;
-    if(f.amtMin!==''&&Number(t.baseAmount||0)<Number(f.amtMin)) return false;
-    if(f.amtMax!==''&&Number(t.baseAmount||0)>Number(f.amtMax)) return false;
+    if(f.amtMin!==''&&filterAmt(t,f)<Number(f.amtMin)) return false;
+    if(f.amtMax!==''&&filterAmt(t,f)>Number(f.amtMax)) return false;
     return true;
   }).length;
 }
@@ -4956,9 +4957,8 @@ function fchip(label,on,fn,extra=''){ return `<button class="chip fchip${on?' se
 function renderFilterSheet(){
   const f=fd, body=document.getElementById('filter-body'); if(!f||!body) return;
   const curs=[...new Set([baseCur(), ...txs.map(t=>t.currency).filter(Boolean)])];
-  const ceil=amountCeil();
+  const [ceil,step]=amtScale(f), cur=filterCur(f), amt=n=>n.toLocaleString('en-US');
   const lo=f.amtMin===''?0:Number(f.amtMin), hi=f.amtMax===''?ceil:Number(f.amtMax);
-  const step=ceil<=200?1:ceil<=2000?5:ceil<=20000?50:500;
   const pct=v=>Math.max(0,Math.min(100,v/ceil*100));
   body.innerHTML=`
     <div class="fsec"><div class="fsec-h">Type</div>
@@ -4966,19 +4966,19 @@ function renderFilterSheet(){
     <div class="fsec"><div class="fsec-h">Date</div>
       <div class="fchips">${[['','All time'],['last-month','Last month'],['custom','Custom']].map(([v,l])=>fchip(l,f.datePreset===v,`fdPreset('${v}')`)).join('')}</div>
       ${f.datePreset==='custom'?`<div class="frange"><label>From<input type="date" value="${f.dateFrom}" oninput="fdSet('dateFrom',this.value,true)"></label><span>→</span><label>To<input type="date" value="${f.dateTo}" oninput="fdSet('dateTo',this.value,true)"></label></div>`:''}</div>
-    <div class="fsec"><div class="fsec-h"><span>Amount</span><span class="fsec-v" id="famt-lbl">${baseCur()} ${fmtBase(lo)} – ${hi>=ceil?fmtBase(ceil)+'+':fmtBase(hi)}</span></div>
+    <div class="fsec"><div class="fsec-h"><span>Amount</span><span class="fsec-v" id="famt-lbl">${cur} ${amt(lo)} – ${hi>=ceil?amt(ceil)+'+':amt(hi)}</span></div>
       <div class="dual" style="--lo:${pct(lo)/100};--hi:${pct(hi)/100}">
         <div class="dual-track"></div><div class="dual-fill"></div>
         <input type="range" min="0" max="${ceil}" step="${step}" value="${lo}" oninput="fdAmt('lo',this.value,${ceil})" aria-label="Minimum amount">
         <input type="range" min="0" max="${ceil}" step="${step}" value="${hi}" oninput="fdAmt('hi',this.value,${ceil})" aria-label="Maximum amount">
       </div>
-      <div class="dual-scale"><span>0</span><span>${fmtBase(ceil/2)}</span><span>${fmtBase(ceil)}+</span></div></div>
+      <div class="dual-scale"><span>0</span><span>${amt(ceil/2)}</span><span>${amt(ceil)}+</span></div></div>
     <div class="fsec"><div class="fsec-h">Category</div>
       <div class="fchips">${fchip('All',!f.catId,`fdSet('catId','')`)}${cfg.categories.map(c=>fchip(`${catIcon(c.id)}<span>${escapeHtml(catLabel(c))}</span>`,f.catId===c.id,`fdSet('catId','${c.id}')`,`style="--c:${catColor(c.id)}"`)).join('')}</div></div>
     <div class="fsec"><div class="fsec-h">Person</div>
       <div class="fchips">${fchip('Everyone',!f.personId,`fdSet('personId','')`)}${visiblePeople().map(p=>fchip(escapeHtml(p.name),f.personId===p.id,`fdSet('personId','${p.id}')`)).join('')}</div></div>
     <div class="fsec"><div class="fsec-h">Currency</div>
-      <div class="fchips">${fchip('All',!f.currency,`fdSet('currency','')`)}${curs.map(c=>fchip(c,f.currency===c,`fdSet('currency','${c}')`,'style="font-family:var(--num)"')).join('')}</div></div>`;
+      <div class="fchips">${fchip('All',!f.currency,`fdCur('')`)}${curs.map(c=>fchip(c,f.currency===c,`fdCur('${c}')`,'style="font-family:var(--num)"')).join('')}</div></div>`;
   segThumb(body.querySelector('.fseg'),false);
   updateFilterCount();
 }
@@ -4993,6 +4993,11 @@ window.fdType=function(v){ // the slider stays in place so its capsule can glide
   updateFilterCount();
 };
 window.fdSet=function(k,v,quiet){ if(!fd) return; fd[k]=v; if(k==='dateFrom'||k==='dateTo') fd.datePreset='custom'; if(quiet) updateFilterCount(); else renderFilterSheet(); };
+window.fdCur=function(c){ // the handles keep their place on the new currency's scale
+  if(!fd) return; const [was]=amtScale(fd); fd.currency=c; const [ceil,step]=amtScale(fd);
+  if(ceil!==was) ['amtMin','amtMax'].forEach(k=>{ if(fd[k]!=='') fd[k]=Math.round(Number(fd[k])/was*ceil/step)*step; });
+  renderFilterSheet();
+};
 window.fdPreset=function(k){ if(!fd) return; fd.datePreset=k; if(k!=='custom'){ const [a,b]=datePresetRange(k); fd.dateFrom=a; fd.dateTo=b; } renderFilterSheet(); };
 window.fdAmt=function(which,v,ceil){
   if(!fd) return; v=Number(v);
@@ -5001,7 +5006,7 @@ window.fdAmt=function(which,v,ceil){
   fd.amtMin=lo<=0?'':lo; fd.amtMax=hi>=ceil?'':hi;
   const box=document.querySelector('#filter-body .dual');
   if(box){ box.style.setProperty('--lo',lo/ceil); box.style.setProperty('--hi',hi/ceil); const r=box.querySelectorAll('input'); r[0].value=lo; r[1].value=hi; }
-  const lbl=document.getElementById('famt-lbl'); if(lbl) lbl.textContent=`${baseCur()} ${fmtBase(lo)} – ${hi>=ceil?fmtBase(ceil)+'+':fmtBase(hi)}`;
+  const lbl=document.getElementById('famt-lbl'); if(lbl) { const cur=filterCur(fd), amt=n=>n.toLocaleString('en-US'); lbl.textContent=`${cur} ${amt(lo)} – ${hi>=ceil?amt(ceil)+'+':amt(hi)}`; }
   updateFilterCount();
 };
 window.filterReset=function(){ fd=FD_EMPTY(); renderFilterSheet(); };
@@ -5292,8 +5297,8 @@ function renderHistory(keepPage=false){
   if(filters.currency) list=list.filter(t=>t.currency===filters.currency);
   if(filters.dateFrom) list=list.filter(t=>String(t.date||'')>=filters.dateFrom);
   if(filters.dateTo) list=list.filter(t=>String(t.date||'')<=filters.dateTo);
-  if(filters.amtMin!==''&&filters.amtMin!=null) list=list.filter(t=>Number(t.baseAmount||0)>=Number(filters.amtMin));
-  if(filters.amtMax!==''&&filters.amtMax!=null) list=list.filter(t=>Number(t.baseAmount||0)<=Number(filters.amtMax));
+  if(filters.amtMin!==''&&filters.amtMin!=null) list=list.filter(t=>filterAmt(t,filters)>=Number(filters.amtMin));
+  if(filters.amtMax!==''&&filters.amtMax!=null) list=list.filter(t=>filterAmt(t,filters)<=Number(filters.amtMax));
   if(filterRecent){
     const cutoff=Date.now()-7*24*3600*1000;
     list=list.filter(t=>(txMillis(t._created)||0)>=cutoff);
@@ -7080,7 +7085,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.46</div>
+      <div>v1.9.47</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
