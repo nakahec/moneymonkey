@@ -4932,8 +4932,8 @@ function ledgerTxsForFilter(){
   return txs.filter(t=>(t.ledgerId===currentLedgerId()||(t.ledgerId==null&&currentLedgerId()===SHARED_LEDGER_ID))&&t.status!=='cancelled');
 }
 // The amount slider works in the currency being filtered on, or the ledger's own when all are shown.
-// Top of the scale: about AUD 2,000 worth, rounded for each currency (the top end means "that or more"), and the step.
-const AMT_SCALE={AUD:[2000,10],HKD:[10000,50],USD:[1500,10],JPY:[200000,1000],NTD:[40000,200],TWD:[40000,200],CNY:[10000,50],GBP:[1000,10],EUR:[1000,10],SGD:[2000,10]};
+// Top of the scale: about AUD 1,000 worth, rounded for each currency (the top end means "that or more"), and the step.
+const AMT_SCALE={AUD:[1000,5],HKD:[5000,25],USD:[750,5],JPY:[100000,500],NTD:[20000,100],TWD:[20000,100],CNY:[5000,25],GBP:[500,5],EUR:[500,5],SGD:[1000,5]};
 const filterCur=f=>f.currency||baseCur();
 const amtScale=f=>AMT_SCALE[filterCur(f)]||AMT_SCALE.AUD;
 const filterAmt=(t,f)=>Number((f.currency?t.amount:t.baseAmount)||0);
@@ -7085,7 +7085,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.47</div>
+      <div>v1.9.48</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
