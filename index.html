@@ -64,6 +64,7 @@
     new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='characterData') fixText(m.target); else m.addedNodes.forEach(walk); }); })
       .observe(document.body,{childList:true,subtree:true,characterData:true});
   }
+  window._trEl=walk;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
@@ -1186,8 +1187,8 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 #scan-items .skip :is(.rcx-ic,.rcx-main,.rcx-amt){opacity:.55}
 #scan-items .rcx-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #scan-items .rcx-sub span+span::before{margin:0 5px}
-:is(#scan-items,#bud-list) input[type=number]{-moz-appearance:textfield;appearance:textfield}
-:is(#scan-items,#bud-list) input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#scan-items input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#scan-items input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #scan-items .rcx-x{padding:0 0 4px}
 #scan-items .dup-note{margin:0 16px 10px}
 .scan-wait{padding:6px 24px 44px;text-align:center;font-size:var(--fs-body);color:var(--text-2)}
@@ -2332,7 +2333,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.64';
+window.APP_VER='v1.9.65';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3542,18 +3543,29 @@ function renderTrip(body){
   if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
   else if(ids.length) html+=`<div class="card trip-card">${ids.map(c=>{
     const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
-    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} <span>${catName(c)}</span></div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>${over?`${z?'超支':'over'} ${fmtBase(v-b)}`:`/ ${whole(b)}`}</small>`:''}</div></div>`;
+    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} <span>${catName(c)}</span></div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>/ ${whole(b)}</small>`:''}</div></div>`;
   }).join('')}</div>`;
   body.innerHTML=html;
   flipHeroNum(body,`${currentLedgerId()}|trip`);
 }
 // ── Travel budget: one amount per category ──
+function groupDigits(v){
+  const [int,...dec]=String(v).replace(/[^\d.]/g,'').split('.');
+  return int.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+$)/g,',')+(dec.length?'.'+dec.join('').slice(0,2):'');
+}
+// add the commas while typing, and keep the cursor after the same digit
+window.budgetInput=function(el){
+  const right=el.value.slice(el.selectionEnd??el.value.length).replace(/,/g,'').length, v=el.value=groupDigits(el.value);
+  let at=v.length; for(let n=right;n>0&&at>0;at--) if(v[at-1]!==',') n--;
+  if(document.activeElement===el) el.setSelectionRange(at,at);
+  budgetSum();
+};
 window.openBudgetSheet=function(){
   const bud=currentLedger().budgets||{};
-  document.getElementById('bud-list').innerHTML=cfg.categories.map((c,i)=>`<div class="form-row"${i?' style="border-top:.5px solid var(--sep)"':''}><label class="form-label">${catIcon(c.id,true)}<span>${escapeHtml(catLabel(c))}</span></label><input class="form-control" type="number" inputmode="decimal" min="0" step="any" data-c="${escapeHtml(c.id)}" value="${Number(bud[c.id])||''}" placeholder="0" oninput="budgetSum()" style="text-align:right;font-family:var(--num)"></div>`).join('');
+  document.getElementById('bud-list').innerHTML=cfg.categories.map((c,i)=>`<div class="form-row"${i?' style="border-top:.5px solid var(--sep)"':''}><label class="form-label">${catIcon(c.id,true)}<span>${escapeHtml(catLabel(c))}</span></label><input class="form-control" inputmode="decimal" autocomplete="off" data-c="${escapeHtml(c.id)}" value="${groupDigits(Number(bud[c.id])||'')}" placeholder="0" oninput="budgetInput(this)" style="text-align:right;font-family:var(--num)"></div>`).join('');
   budgetSum(); openSheet('sheet-budget');
 };
-const readBudgets=()=>Object.fromEntries([...document.querySelectorAll('#bud-list input')].map(i=>[i.dataset.c,Number(i.value)]).filter(([,v])=>v>0));
+const readBudgets=()=>Object.fromEntries([...document.querySelectorAll('#bud-list input')].map(i=>[i.dataset.c,Number(i.value.replace(/,/g,''))]).filter(([,v])=>v>0));
 window.budgetSum=function(){ document.getElementById('bud-amt-show').textContent=`${baseCur()} ${fmtBase(Object.values(readBudgets()).reduce((a,b)=>a+b,0))}`; };
 window.saveBudgets=function(){
   const l=currentLedger(); l.budgets=readBudgets(); saveCurrentLedgerState();
@@ -4038,17 +4050,19 @@ window.addEventListener('resize',()=>moveTabIndicator(false));
 // Every page: scrolling down shrinks the bottom bar; scrolling up, reaching the top or changing tab brings it back
 (function shrinkBar(){
   const pages=document.querySelectorAll('.page'), bar=document.querySelector('.tab-bar');
-  let from=0, mini=false;
+  let from=0, mini=false, hold=0;
   const set=on=>{ if(on!==mini){ mini=on; bar.classList.toggle('mini',on); } };
   pages.forEach(page=>page.addEventListener('scroll',()=>{
     if(!page.classList.contains('active')) return;
     const y=Math.max(0,Math.min(page.scrollTop,page.scrollHeight-page.clientHeight)); // ignore the bounce at the ends
     if(mini?y>from:y<from) from=y; // furthest point reached in the current direction
     if(y<24){ set(false); from=y; }
+    else if(performance.now()<hold) from=y; // the page moved because it was redrawn, not because someone scrolled
     else if(!mini&&y-from>24){ set(true); from=y; }
     else if(mini&&from-y>16){ set(false); from=y; }
   },{passive:true}));
-  bar._grow=()=>{ set(false); from=document.querySelector('.page.active').scrollTop; };
+  bar._hold=()=>{ hold=performance.now()+400; };
+  bar._grow=()=>{ hold=0; set(false); from=document.querySelector('.page.active').scrollTop; };
 })();
 function switchTab(name,el){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -5823,6 +5837,7 @@ function runHeroFlip(el,old,now,all=false){
   },{passive:true});
 })();
 function renderSummary(){
+  document.querySelector('.tab-bar')._hold?.();
   { const b=document.getElementById('summary-body'); if(b){ b.classList.toggle('bars-anim',!!window._barsAnim); } window._barsAnim=false; }
   applyLedgerType();
   if(isTravelLedger()){ renderTrip(document.getElementById('summary-body')); return; }
@@ -6774,6 +6789,7 @@ function keepTrendAnchor(fn){
   const top=page.scrollTop;
   const chipX=[...document.querySelectorAll('#summary-body .trend-chips')].map(c=>c.scrollLeft); // keep the chip rows where they were
   fn();
+  window._trEl?.(document.getElementById('summary-body')); // Chinese lines are taller: translate before measuring
   page.scrollTop=top;
   document.querySelectorAll('#summary-body .trend-chips').forEach((c,i)=>{ if(chipX[i]!=null) c.scrollLeft=chipX[i]; });
   if(before!=null){ const after=document.querySelector(`.trend-scroll[data-chart="${chart}"]`)?.getBoundingClientRect().top; if(after!=null) page.scrollTop+=after-before; }
