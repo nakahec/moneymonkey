@@ -452,19 +452,6 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .person-bal-row.summary-click:active{opacity:1;background:rgba(var(--ov),.05)}
 
 /* balance page: total by category */
-.cat-total-head{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 10px;font-size:var(--fs-body);color:var(--text-2);border-bottom:.5px solid var(--sep)}
-.cat-total-sum{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:var(--fs-figure);font-weight:800;color:var(--text);letter-spacing:-.02em}
-.cat-total-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:.5px solid var(--sep);cursor:pointer}
-.cat-total-row:last-child{border-bottom:none}
-.cat-total-row:active{background:rgba(var(--ov),.05)}
-.cat-total-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:var(--cat-c);background:color-mix(in srgb,var(--cat-c) 16%,transparent)}
-.cat-total-info{flex:1;min-width:0}
-.cat-total-top{display:flex;align-items:baseline;gap:8px}
-.cat-total-top .cat-name{font-weight:600}
-.cat-total-amt{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:var(--fs-body);font-weight:700;color:var(--text);flex-shrink:0}
-.cat-total-bar{height:4px;margin-top:6px;border-radius:2px;background:rgba(var(--ov),.08);overflow:hidden}
-.cat-total-bar>div{height:100%;border-radius:2px}
-.cat-total-pct{width:36px;text-align:right;font-family:var(--num);font-size:var(--fs-small);color:var(--text-2);flex-shrink:0}
 .settle-row{display:flex;align-items:center;padding:11px 16px;border-bottom:.5px solid var(--sep);gap:8px}
 .settle-row:last-child{border-bottom:none}
 .settle-from{font-size:var(--fs-body);font-weight:600;color:var(--text);flex-shrink:0}
@@ -2337,7 +2324,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.60';
+window.APP_VER='v1.9.61';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6864,30 +6851,11 @@ function renderSettle(){
   } else {
     html+=`<div class="card"><div style="padding:16px;text-align:center;color:var(--text-2);font-size:var(--fs-body)">${ic('checkCircle','lead')}All settled up</div></div>`;
   }
-  html+=renderCategoryTotals(scope);
   // assets are personal, not per-ledger: show them only on the first ledger in the list
   const firstLedgerId=(cfg.ledgers||[])[0]?.id||SHARED_LEDGER_ID;
   if(currentLedgerId()===firstLedgerId) html+=renderAssetsSection();
   body.innerHTML=html;
   requestAnimationFrame(()=>placeAssetThumb(false));
-}
-
-// all-time spending per category in this ledger (from the stats, so no records are read)
-function renderCategoryTotals(scope){
-  const cats=Object.entries(scope.cats||{}).filter(([,v])=>Number(v)>0.005).sort((a,b)=>b[1]-a[1]);
-  if(!cats.length) return '';
-  const total=cats.reduce((s,[,v])=>s+Number(v),0);
-  const year=new Date().getFullYear();
-  return `<div class="sec-label sec-split"><span>By category</span><span>${baseCur()}</span></div><div class="card cat-total-card">
-    <div class="cat-total-head"><span>Total</span><span class="cat-total-sum">${fmtBase(total)}</span></div>`
-    +cats.map(([catId,v])=>`<div class="cat-total-row" onclick="${isUtilityCategoryId(catId)?`openUtilitySummary(${year})`:`openCategorySummary('${catId}',${year})`}">
-      <div class="cat-total-ic" style="--cat-c:${catColor(catId)}">${ic(catIconKey(catId))}</div>
-      <div class="cat-total-info">
-        <div class="cat-total-top"><span class="cat-name">${catName(catId)}</span><span class="cat-total-amt">${fmtBase(v)}</span></div>
-        <div class="cat-total-bar"><div style="width:${(v/cats[0][1]*100).toFixed(1)}%;background:${catColor(catId)}"></div></div>
-      </div>
-      <div class="cat-total-pct">${Math.round(v/total*100)}%</div>
-    </div>`).join('')+`</div>`;
 }
 
 // ════════════════════════════════════════════════
