@@ -1202,11 +1202,9 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 :is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div)::before{content:'';position:absolute;inset:min(0px,calc((100% - 44px)/2))}
 .chip-wrap{row-gap:11px!important}
 .fchips{row-gap:13px!important}
-.trip-row{min-height:44px}
 .person-avatar{color:var(--text)!important}
 :root[data-theme="light"] .trend-12 .n{color:var(--text)!important}
 .key-field :is(input,textarea)::placeholder{color:var(--text-2)!important;opacity:1}
-.trip-over{display:block;font-size:var(--fs-micro);font-weight:500;color:var(--red);line-height:1.3}
 .empty-hint{padding:18px 24px;text-align:center;font-size:var(--fs-body);line-height:1.6;color:var(--text-2)}
 .empty-hint b{display:block;color:var(--text);font-weight:600}
 .empty-hint button,.empty .summary-toggle-btn{margin-top:10px;font-size:var(--fs-small);padding:6px 12px}
@@ -1214,29 +1212,27 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 #sheet-recurring-edit{z-index:240}
 #sheet-numpad.for-rec{z-index:245}
 /* travel ledger: no Month/Trend slider or month arrows */
-body.trip #page-summary.active~#bar-summary,body.trip #period-nav{display:none!important}
+body.trip #page-summary.active~#bar-summary{display:none!important}
 body.trip #page-summary>.page-scroll{padding-top:14px}
-.trip-bud{margin:12px 0 10px;font-size:var(--fs-small);color:#5d5d63;font-variant-numeric:tabular-nums}
-.trip-bud>div:last-child{display:flex;justify-content:space-between;margin-top:6px}
-.trip-bud b{font-weight:600;color:#111113}
 .trip-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.10);overflow:hidden}
 .trip-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
-.trip-bud.over .trip-bar i{background:#d8433b}
-.trip-bud.over b{color:#c0342c}
-.trip-dates{font-size:var(--fs-small);color:#5d5d63}
-.trip-sum{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-size:var(--fs-body);color:#5d5d63}
-.hero-light .trip-sum .hero-num{min-width:0;margin-bottom:0}
-.trip-bud[role=button]{cursor:pointer;min-height:44px;margin-bottom:-16px;-webkit-tap-highlight-color:transparent}
-.trip-bud[role=button]:active{opacity:.6}
-.trip-bud.none{border-top:1px solid rgba(0,0,0,.1);margin-top:12px;display:flex;flex-direction:column;justify-content:center;margin-bottom:-14px}
-.trip-bud.none>div{margin-top:0!important}
-.trip-go{margin-left:5px;font-weight:400;color:#66666c}
-.trip-head{align-items:center}
-.trip-head .summary-toggle-btn{font-size:var(--fs-small);padding:4px 9px;letter-spacing:0;text-transform:none;font-family:inherit}
-.trip-head{font-family:inherit}
-.trip-head>span{font-family:var(--mono)}
-body.trip #summary-body .card:has(.bp-total){padding-bottom:8px}
-.trip-row .cat-val small{display:block;font-size:var(--fs-micro);color:var(--text-3);margin-top:1px}
+.trip-hero .hero-sub{border-top:none}
+.trip-left{font-variant-numeric:tabular-nums}
+.trip-left b{font-weight:600;color:#111113}
+.trip-hero.over .trip-bar i{background:#d8433b}
+.trip-hero.over .trip-left b{color:#c0342c}
+body.trip .period-btn{visibility:hidden}
+body.trip #summary-body .card:has(.bp-total) .bp-row{padding:5px 16px!important}
+body.trip #summary-body .card:has(.bp-total) .cat-name{width:5.6em}
+body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
+:root[lang=en] body.trip #summary-body .card:has(.bp-total) .cat-name{width:8.2em}
+/* one line per category; name and amount columns are as wide as their longest entry, the bar takes the rest */
+#summary-body .trip-card{display:grid;grid-template-columns:auto minmax(28px,1fr) auto;padding:6px 0}
+#summary-body .trip-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:5px 16px!important}
+#summary-body .trip-row .cat-name{width:auto}
+#summary-body .trip-row .cat-val{display:block;width:auto;min-width:0;white-space:nowrap}
+#summary-body .trip-row .cat-val small{display:inline;font-size:var(--fs-micro);color:var(--text-3);margin:0 0 0 4px}
+#summary-body .trip-row.over .cat-val small{color:inherit}
 .trip-row.over .cat-val{color:var(--red)}
 .nl-type-row,.nl-cur-row{border-bottom:0!important}
 .nl-cur-row{padding-bottom:4px!important}
@@ -2336,7 +2332,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.62';
+window.APP_VER='v1.9.63';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3532,19 +3528,21 @@ function renderTrip(body){
   const budTotal=ids.reduce((a,c)=>a+budOf(c),0), left=budTotal-total;
   const max=Math.max(1,...ids.map(c=>st.cats[c]||0));
   let html=renderDuePanel();
-  const lock=isLedgerArchived(), over=left<-0.005, dates=tripDates(st.count), tap=lock?'':' role="button" tabindex="0" onclick="openBudgetSheet()"', go=lock?'':'<span class="trip-go">›</span>';
-  html+=`<div class="card hero-light trip-hero">
-    <div class="hero-top"><span class="eyebrow">${z?'全程支出':'Trip total'}</span><span class="trip-dates">${dates}</span></div>
-    <div class="trip-sum"><span>${baseCur()}</span><div class="hero-num">${fmtBase(total)}</div></div>
-    ${budTotal?`<div class="trip-bud${over?' over':''}"${tap}><div class="trip-bar"><i style="width:${Math.min(100,total/budTotal*100).toFixed(1)}%"></i></div><div><span>${z?'預算':'Budget'} ${whole(budTotal)}</span><b>${over?(z?'超出 ':'Over by '):(z?'剩 ':'Left ')}${fmtBase(Math.abs(left))}${go}</b></div></div>`
-      :lock?'':`<div class="trip-bud none"${tap}><div><span>${z?'未設預算':'No budget set'}</span><b>${z?'設定預算':'Set budget'}${go}</b></div></div>`}
+  // same layout as the everyday ledger: the dates sit where the month is, the budget fills the total card's bottom line
+  const over=left<-0.005, dates=tripDates(st.count), nav=document.getElementById('period-nav');
+  document.getElementById('period-label').textContent=dates; nav.style.display=dates?'':'none';
+  html+=`<div class="card hero-light${budTotal?' trip-hero':''}${over?' over':''}">
+    <div class="hero-top"><span class="eyebrow">${z?'全程支出':'Trip total'}</span><span class="eyebrow">${baseCur()}</span></div>
+    <div class="hero-num">${fmtBase(total)}</div>
+    ${budTotal?`<div class="trip-bar"><i style="width:${Math.min(100,total/budTotal*100).toFixed(1)}%"></i></div>`:''}
+    <div class="hero-sub"><span class="trip-left">${budTotal?`<b>${over?(z?'超出 ':'Over by '):(z?'剩 ':'Left ')}${fmtBase(Math.abs(left))}</b> / ${whole(budTotal)}`:''}</span><span class="hero-tag">${Math.max(0,st.count)} records</span></div>
   </div>`;
-  html+=`<div class="sec-label sec-split trip-head"><span>${z?'種類':'Categories'} · ${Math.max(0,st.count)} ${z?'筆記錄':st.count===1?'record':'records'}</span><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()">By person</button></div>`;
-  if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'撳右下角 ＋ 記低第一筆<br>或者撳「設定預算」先定上限':'Tap ＋ to add the first one,<br>or tap Set budget first');
+  html+=`<div class="summary-tools"><div style="display:flex;gap:5px">${isLedgerArchived()?'':`<button class="summary-toggle-btn" onclick="openBudgetSheet()" style="font-size:var(--fs-small);padding:4px 9px">${z?'預算':'Budget'}</button>`}<button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
+  if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'撳右下角 ＋ 記低第一筆<br>或者撳「預算」先定上限':'Tap ＋ to add the first one,<br>or tap Budget to set limits');
   if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
-  else if(ids.length) html+=`<div class="card">${ids.map(c=>{
+  else if(ids.length) html+=`<div class="card trip-card">${ids.map(c=>{
     const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
-    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} <span>${catName(c)}${over?`<small class="trip-over">${z?'超出':'Over'} ${fmtBase(v-b)}</small>`:''}</span></div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>/ ${whole(b)}</small>`:''}</div></div>`;
+    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} <span>${catName(c)}</span></div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>${over?`${z?'超':'over'} ${fmtBase(v-b)}`:`/ ${whole(b)}`}</small>`:''}</div></div>`;
   }).join('')}</div>`;
   body.innerHTML=html;
   flipHeroNum(body,`${currentLedgerId()}|trip`);
@@ -3689,7 +3687,7 @@ function renderByPersonCats(byPerson,monthKey=null){
     Object.entries(pCats).sort((a,b)=>b[1]-a[1]).forEach(([catId,amt])=>{
       const color=catColor(catId);
       if(monthKey){ html+=budgetRow(catId,amt,budgets?Number(budgets[p.id]?.[catId]||0):null); return; }
-      html+=`<div class="cat-bar-row summary-click" style="padding:6px 16px" data-summary-cat-id="${catId}" onclick="summaryCategoryClick('${catId}')"><div class="cat-swatch" style="background:${color}"></div><div class="cat-name" style="font-size:var(--fs-body)">${catIcon(catId,true)} ${catName(catId)}</div><div class="cat-track"><div class="cat-fill" style="width:${(amt/pMax*100).toFixed(0)}%;background:${color}"></div></div><div class="cat-val" style="font-size:var(--fs-small)">${fmtBase(amt)}</div></div>`;
+      html+=`<div class="cat-bar-row bp-row summary-click" data-summary-cat-id="${catId}" onclick="summaryCategoryClick('${catId}')"><div class="cat-name">${catIcon(catId,true)} ${catName(catId)}</div><div class="bud-bar"><div class="bud-fill" style="width:${(amt/pMax*100).toFixed(1)}%;background:${color}"></div></div><div class="cat-val bp-val">${fmtBase(amt)}</div></div>`;
     });
     html+=`</div>`;
   });
