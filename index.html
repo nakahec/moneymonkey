@@ -703,7 +703,7 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-sel .d{font-size:var(--fs-small);margin-top:2px}
 .trend-go{border-radius:999px;padding:9px 14px;font-size:var(--fs-body);font-weight:700;background:var(--accent);color:var(--on-accent);white-space:nowrap}
 /* add-expense sheet */
-.numpad-sheet .sheet-title,:is(#detail-title,#rec-edit-title){font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-2)}
+.numpad-sheet .sheet-title,:is(#detail-title,#rec-edit-title,#bud-title){font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-2)}
 .amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:22px;text-align:left;padding:14px 18px 16px}
 .pass .np-top{display:flex;justify-content:space-between;align-items:center}
 .pass .eyebrow{color:#111113}
@@ -719,10 +719,10 @@ input,textarea,select{caret-color:var(--accent)}
 .npk.del:active,.npk.del.pressed{background:var(--red-light);color:var(--red)}
 .npk.dot{color:var(--text)}
 .numpad-action.cancel{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06)}
-:is(#detail-amt-box,#rec-amt-box).pass{background:var(--light-card);color:#111113;text-align:left!important;padding:14px 18px!important}
-:is(#detail-amt-box,#rec-amt-box).pass :is(#d-amt-show,#rec-amt-show){color:#111113!important;font-weight:800!important;letter-spacing:-1px}
-:is(#detail-amt-box,#rec-amt-box).pass :is(#d-aud-show,#rec-aud-show){color:#5d5d63!important}
-:is(#detail-amt-box,#rec-amt-box).pass .eyebrow-row{display:flex;justify-content:space-between}
+:is(#detail-amt-box,#rec-amt-box,#bud-amt-box).pass{background:var(--light-card);color:#111113;text-align:left!important;padding:14px 18px!important}
+:is(#detail-amt-box,#rec-amt-box,#bud-amt-box).pass :is(#d-amt-show,#rec-amt-show,#bud-amt-show,#bud-amt-show){color:#111113!important;font-weight:800!important;letter-spacing:-1px}
+:is(#detail-amt-box,#rec-amt-box,#bud-amt-box).pass :is(#d-aud-show,#rec-aud-show){color:#5d5d63!important}
+:is(#detail-amt-box,#rec-amt-box,#bud-amt-box).pass .eyebrow-row{display:flex;justify-content:space-between}
 
 /* round 4 */
 .tab-bar{height:68px;padding:8px 10px;gap:0}
@@ -734,12 +734,12 @@ input,textarea,select{caret-color:var(--accent)}
 .tab-ind{width:52px;height:52px;margin-top:-26px;transition:none;transform:none;left:0;will-change:transform,width}
 .page::after{flex-basis:calc(var(--tab-h) + var(--safe-b) + 36px)}
 :root{--num:ui-monospace,'SF Mono',SFMono-Regular,'JetBrains Mono',Menlo,Consolas,monospace}
-.hero-num,.tx-amt-main,.tx-amt-fx,.cat-val,.person-bal-net,.tx-group-sum,.tx-hero-amt,.amount-number,#d-amt-show,#rec-amt-show,.settle-amt,.mc-val,.trend-sel .v,.total-hero-num,.cat-summary-metric .num,.due-amt,.scan-total-num,.np-expr,.cat-month-row .v{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hero-num,.tx-amt-main,.tx-amt-fx,.cat-val,.person-bal-net,.tx-group-sum,.tx-hero-amt,.amount-number,#d-amt-show,#rec-amt-show,#bud-amt-show,.settle-amt,.mc-val,.trend-sel .v,.total-hero-num,.cat-summary-metric .num,.due-amt,.scan-total-num,.np-expr,.cat-month-row .v{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .hero-light .hero-num{text-align:right;font-weight:700;letter-spacing:-.06em}
 .tx-hero-amt{font-weight:700}
 .trend-sel .v{font-weight:700}
 .pass .amount-number{font-weight:700;letter-spacing:-.06em}
-:is(#detail-amt-box,#rec-amt-box).pass :is(#d-amt-show,#rec-amt-show){text-align:right;font-weight:700!important;font-size:var(--fs-figure)} /* not inline: the shrink-to-fit script clears inline sizes */
+:is(#detail-amt-box,#rec-amt-box,#bud-amt-box).pass :is(#d-amt-show,#rec-amt-show,#bud-amt-show,#bud-amt-show){text-align:right;font-weight:700!important;font-size:var(--fs-figure)} /* not inline: the shrink-to-fit script clears inline sizes */
 /* record detail: one divider style, even spacing */
 .tx-expand{padding:2px 16px 16px;border-top:1px solid rgba(0,0,0,.08)}
 .tx-detail-hero{padding:14px 0 12px;margin:0;border-bottom:1px solid rgba(0,0,0,.08)}
@@ -839,41 +839,41 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 .tx-amt-main{font-size:var(--fs-body);font-weight:600}
 .tx-cat-avatar{width:32px;height:32px;font-size:16px}
 /* new transaction sheet spacing */
-:is(#sheet-detail,#sheet-recurring-edit) .sheet-title{padding:0 22px 12px}
-:is(#sheet-detail,#sheet-recurring-edit) .sheet-inner{margin:0 14px 12px}
-:is(#sheet-detail,#sheet-recurring-edit) :is(#detail-amt-box,#rec-amt-box){margin-bottom:14px}
-:is(#sheet-detail,#sheet-recurring-edit) .form-row{padding:14px 16px;min-height:50px}
-:is(#sheet-detail,#sheet-recurring-edit) .form-label.wide{font-family:var(--mono);font-size:var(--fs-small)!important;font-weight:600!important;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2)!important}
-:is(#sheet-detail,#sheet-recurring-edit) .form-row:has(.form-label.wide){padding:14px 16px 2px;min-height:0;border-top:none}
-:is(#sheet-detail,#sheet-recurring-edit) .chip-wrap{gap:8px;padding:10px 16px 14px!important}
-:is(#sheet-detail,#sheet-recurring-edit) :is(#d-cat-chips,#rec-cat-chips){padding:14px!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .sheet-title{padding:0 22px 12px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .sheet-inner{margin:0 14px 12px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) :is(#detail-amt-box,#rec-amt-box,#bud-amt-box){margin-bottom:14px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row{padding:14px 16px;min-height:50px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-label.wide{font-family:var(--mono);font-size:var(--fs-small)!important;font-weight:600!important;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2)!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row:has(.form-label.wide){padding:14px 16px 2px;min-height:0;border-top:none}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .chip-wrap{gap:8px;padding:10px 16px 14px!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) :is(#d-cat-chips,#rec-cat-chips){padding:14px!important}
 /* every choice and both bottom buttons are capsules */
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action){border-radius:999px}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip{padding:8px 14px}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .numpad-action{height:46px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) :is(.chip,.numpad-action){border-radius:999px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .chip{padding:8px 14px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .numpad-action{height:46px}
 /* a capsule swells and lights up the moment it's touched, then springs back (pressFeedback, in the script) */
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action){transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .16s,color .16s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action){font-weight:400}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action).press{transition-duration:.07s;opacity:1}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.press{transform:scale(1.1);box-shadow:inset 0 0 0 1.5px var(--accent),0 4px 14px rgba(0,0,0,.22)}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip:not(.sel,.ask).press{color:var(--text)}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .numpad-action:active{opacity:1;transform:none}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .numpad-action.press{transform:scale(1.035)}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) :is(.chip,.numpad-action){transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .16s,color .16s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) :is(.chip,.numpad-action){font-weight:400}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) :is(.chip,.numpad-action).press{transition-duration:.07s;opacity:1}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .chip.press{transform:scale(1.1);box-shadow:inset 0 0 0 1.5px var(--accent),0 4px 14px rgba(0,0,0,.22)}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .chip:not(.sel,.ask).press{color:var(--text)}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .numpad-action:active{opacity:1;transform:none}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .numpad-action.press{transform:scale(1.035)}
 /* the slider's glass capsule carries the selection from one choice to the next (chipFlow, in the script) */
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip-wrap,.fchips){position:relative;isolation:isolate}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip-wrap,.fchips)>.chip{position:relative;z-index:1}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) :is(.chip-wrap,.fchips){position:relative;isolation:isolate}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) :is(.chip-wrap,.fchips)>.chip{position:relative;z-index:1}
 /* the new choice stays unfilled, its label on top, until the capsule is under it */
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing{background:rgba(var(--ov),.077)!important;border-color:transparent!important;transition:color .12s!important}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing:not(.filling){color:var(--text-2)!important;transition:none!important}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing:not(.filling) .ic{color:inherit!important}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .chip.flowing{background:rgba(var(--ov),.077)!important;border-color:transparent!important;transition:color .12s!important}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .chip.flowing:not(.filling){color:var(--text-2)!important;transition:none!important}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget) .chip.flowing:not(.filling) .ic{color:inherit!important}
 .chip-glass{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none;will-change:transform;background:var(--gl-lens);box-shadow:0 2px 8px rgba(0,0,0,.10)}
 .chip-glass>i{position:absolute;inset:0;border-radius:inherit}
 .chip-glass::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;opacity:.7;background:var(--gl-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 #sheet-detail #type-toggle-wrap{margin-bottom:14px}
-:is(#sheet-detail,#sheet-recurring-edit) .repeat-sub{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
-:is(#sheet-detail,#sheet-recurring-edit) .repeat-sub input{flex:1;min-width:0;background:var(--surface-2);border:1px solid rgba(var(--ov),.06);border-radius:10px;padding:9px 12px;color:var(--text);text-align:right;font-family:var(--num)}
-:is(#sheet-detail,#sheet-recurring-edit) .repeat-sub label{font-size:var(--fs-body);color:var(--text-2);white-space:nowrap}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .repeat-sub{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .repeat-sub input{flex:1;min-width:0;background:var(--surface-2);border:1px solid rgba(var(--ov),.06);border-radius:10px;padding:9px 12px;color:var(--text);text-align:right;font-family:var(--num)}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .repeat-sub label{font-size:var(--fs-body);color:var(--text-2);white-space:nowrap}
 .detail-actions{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(14px + var(--safe-b));background:linear-gradient(to top,rgba(var(--glass-rgb),.98) 70%,rgba(var(--glass-rgb),0))}
 /* due split */
 /* upcoming virtual recurring */
@@ -934,7 +934,7 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 :root[data-theme="light"] .fab{box-shadow:0 8px 20px rgba(212,165,55,.35)}
 :root[data-theme="light"] .nav-title .ic,:root[data-theme="light"] .settings-lbl[style*="accent"]{color:#9a7417!important}
 
-:root[data-theme="light"] .hero-light,:root[data-theme="light"] .amount-display.pass,:root[data-theme="light"] :is(#detail-amt-box,#rec-amt-box).pass,:root[data-theme="light"] .scan-total,:root[data-theme="light"] .tx-card.expanded,:root[data-theme="light"] .tx-expand{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+:root[data-theme="light"] .hero-light,:root[data-theme="light"] .amount-display.pass,:root[data-theme="light"] :is(#detail-amt-box,#rec-amt-box,#bud-amt-box).pass,:root[data-theme="light"] .scan-total,:root[data-theme="light"] .tx-card.expanded,:root[data-theme="light"] .tx-expand{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1);clip-path:inset(-2px -2px 0 -2px)}
 :root[data-theme="light"] .tx-expand{clip-path:inset(0 -2px -2px -2px)}
 
@@ -1209,7 +1209,23 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 
 #sheet-recurring-edit{z-index:240}
 #sheet-numpad.for-rec{z-index:245}
-:is(#sheet-detail,#sheet-recurring-edit) .chip{display:inline-flex;align-items:center;min-height:33px}
+/* travel ledger: no Month/Trend slider or month arrows */
+body.trip #page-summary.active~#bar-summary,body.trip #period-nav{display:none!important}
+body.trip #page-summary>.page-scroll{padding-top:14px}
+.trip-bud{margin:12px 0 10px;font-size:var(--fs-small);color:#5d5d63;font-variant-numeric:tabular-nums}
+.trip-bud>div:last-child{display:flex;justify-content:space-between;margin-top:6px}
+.trip-bud b{font-weight:600;color:#111113}
+.trip-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.10);overflow:hidden}
+.trip-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.trip-bud.over .trip-bar i{background:#d8433b}
+.trip-bud.over b{color:#c0342c}
+.trip-dates{font-size:var(--fs-small);color:#5d5d63}
+.trip-row .cat-val small{display:block;font-size:var(--fs-micro);color:var(--text-3);margin-top:1px}
+.trip-row.over .cat-val{color:var(--red)}
+.nl-type-row{border-bottom:0!important}
+#nl-type-hint{padding:0 16px 12px;margin:0}
+.nl-type-row .set-seg{margin:0 0 0 auto!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .chip{display:inline-flex;align-items:center;min-height:33px}
 .rec-row{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center}
 .rec-row .rec-main{min-width:0}
 .rec-row .rec-actions{grid-column:2 / 4;display:flex;gap:8px;justify-content:flex-end}
@@ -1660,9 +1676,9 @@ body::after{content:'';display:block;height:1px}
 .tab-bar>.tab,.tab-bar>.tab-slot{flex:0 0 44px!important;min-width:0}
 
 /* add/edit record: date in a grey box, every row the same height */
-:is(#sheet-detail,#sheet-recurring-edit) .form-row{padding:6px 16px;min-height:48px}
-:is(#sheet-detail,#sheet-recurring-edit) .form-row>.pick-btn,#sheet-detail .utility-period-inputs .pick-btn{background:rgba(var(--ov),.07)!important}
-:is(#sheet-detail,#sheet-recurring-edit) .form-row>.pick-btn{flex:0 0 auto;margin-left:auto;border-radius:10px;padding:0 12px;min-height:34px;font-size:var(--fs-body)}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row{padding:6px 16px;min-height:48px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row>.pick-btn,#sheet-detail .utility-period-inputs .pick-btn{background:rgba(var(--ov),.07)!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row>.pick-btn{flex:0 0 auto;margin-left:auto;border-radius:10px;padding:0 12px;min-height:34px;font-size:var(--fs-body)}
 #sheet-detail .utility-period-inputs .pick-btn{min-height:34px;padding:0 12px;font-size:var(--fs-body);white-space:nowrap}
 #sheet-detail #d-utility-sub .chip{font-size:var(--fs-body);min-height:32px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
 #sheet-detail .utility-period-row{border-top:.5px solid var(--sep)}
@@ -1674,14 +1690,14 @@ body::after{content:'';display:block;height:1px}
 .sheet::-webkit-scrollbar{display:none}
 
 /* add/edit sheet styled like an opened record: light cards, icon + grey label on the left, value on the right, inset hairlines */
-:is(#sheet-detail,#sheet-recurring-edit) .sheet-inner .form-row{background:transparent!important;border:none!important;position:relative}
-:is(#sheet-detail,#sheet-recurring-edit) .form-row[style*="border-top"]::before,:is(#sheet-detail,#sheet-recurring-edit) .utility-period-row::before,:is(#sheet-detail,#sheet-recurring-edit) .chip-wrap+.form-row::before,:is(#sheet-detail,#sheet-recurring-edit) #d-repeat-end>.form-row:first-child::before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:rgba(var(--ov),.08)}
-:is(#sheet-detail,#sheet-recurring-edit) .form-label{display:flex;align-items:center;gap:7px;font-size:var(--fs-body)!important;font-weight:500!important;color:var(--text-2)!important;width:96px}
-:is(#sheet-detail,#sheet-recurring-edit) .form-label.wide{width:auto}
-:is(#sheet-detail,#sheet-recurring-edit) .form-label>.ic{font-size:15px;color:var(--text-3);flex-shrink:0}
-:is(#sheet-detail,#sheet-recurring-edit) .form-row.remark-row .form-label{flex:0 0 96px;width:96px}
-:is(#sheet-detail,#sheet-recurring-edit) .form-control{font-size:16px;color:var(--text)}
-:is(#sheet-detail,#sheet-recurring-edit) input.form-control:not([type=date]):not([type=time]){align-self:stretch;min-height:36px;min-width:0;-webkit-user-select:text;user-select:text}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .sheet-inner .form-row{background:transparent!important;border:none!important;position:relative}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row[style*="border-top"]::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .utility-period-row::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .chip-wrap+.form-row::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) #d-repeat-end>.form-row:first-child::before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:rgba(var(--ov),.08)}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-label{display:flex;align-items:center;gap:7px;font-size:var(--fs-body)!important;font-weight:500!important;color:var(--text-2)!important;width:96px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-label.wide{width:auto}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-label>.ic{font-size:15px;color:var(--text-3);flex-shrink:0}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row.remark-row .form-label{flex:0 0 96px;width:96px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-control{font-size:16px;color:var(--text)}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) input.form-control:not([type=date]):not([type=time]){align-self:stretch;min-height:36px;min-width:0;-webkit-user-select:text;user-select:text}
 #sheet-detail .utility-period-row{grid-template-columns:96px 1fr}
 #sheet-detail .utility-period-inputs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0}
 #sheet-detail .utility-period-inputs .pick-btn{flex:0 1 auto;padding:0 10px}
@@ -1707,8 +1723,8 @@ body::after{content:'';display:block;height:1px}
 :root:not([data-theme="light"]) .numpad-action.cancel{border:1px solid rgba(255,255,255,.05)!important;box-shadow:none!important}
 
 /* add sheet: every card, the type switch and the bottom buttons share one 16px side margin */
-:is(#sheet-detail,#sheet-recurring-edit) .sheet-inner,#sheet-detail #type-toggle-wrap{margin-left:16px!important;margin-right:16px!important}
-:is(#sheet-detail,#sheet-recurring-edit) .detail-actions{padding-left:16px!important;padding-right:16px!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .sheet-inner,#sheet-detail #type-toggle-wrap{margin-left:16px!important;margin-right:16px!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .detail-actions{padding-left:16px!important;padding-right:16px!important}
 
 .hero-num,.hero-light .hero-num{white-space:nowrap;overflow:hidden;max-width:100%}
 /* category year summary: flat sheet, readable labels, avg line, current month highlight */
@@ -2058,6 +2074,20 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
   </div>
 </div>
 
+<!-- Travel budget -->
+<div class="overlay" id="sheet-budget">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="bud-title" data-zh="旅行預算">Trip budget</div>
+    <div class="sheet-inner pass" id="bud-amt-box"><div class="eyebrow-row"><span class="eyebrow" data-zh="總預算">Total budget</span></div><div style="line-height:1.1" id="bud-amt-show"></div></div>
+    <div class="sheet-inner" id="bud-list"></div>
+    <div class="detail-actions">
+      <button onclick="closeSheet('sheet-budget')" class="numpad-action cancel">Cancel</button>
+      <button onclick="saveBudgets()" class="numpad-action ok">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- New Ledger Sheet -->
 <div class="overlay" id="sheet-new-ledger">
   <div class="sheet">
@@ -2065,6 +2095,12 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title">Ledger settings</div>
     <div class="sheet-inner">
       <div class="form-row"><label class="form-label">Name</label><input class="form-control left" id="nl-name" placeholder="e.g. Daily, Travel"></div>
+      <div class="form-row nl-type-row"><label class="form-label">Type</label>
+        <div class="seg-ctrl glass-seg set-seg" id="nl-type">
+          <button class="seg-btn active" data-v="daily" data-zh="日常" onclick="setLedgerType('daily')">Daily</button>
+          <button class="seg-btn" data-v="travel" data-zh="旅行" onclick="setLedgerType('travel')">Travel</button>
+        </div></div>
+      <div class="repeat-hint" id="nl-type-hint"></div>
       <div class="form-row">
         <label class="form-label">Base currency</label>
       </div>
@@ -2332,6 +2368,7 @@ function saveCfg(){
   // stale local IDs can be merged back and create duplicate names on other devices.
   const localCopy = { ...cfg, people: [], categories: [] };
   localStorage.setItem(CFG_KEY, JSON.stringify(localCopy));
+  applyLedgerType();
 }
 function saveCurrentLedgerState(){
   saveCfg();
@@ -2368,6 +2405,14 @@ function fmtBase(n){ return fmt(n, baseCur()); }
 function currentLedgerId(){ return cfg.currentLedgerId || SHARED_LEDGER_ID; }
 function currentLedger(){ return cfg.ledgers.find(l=>l.id===currentLedgerId()) || cfg.ledgers.find(l=>l.id===SHARED_LEDGER_ID) || {id:SHARED_LEDGER_ID,name:SHARED_LEDGER_NAME,baseCurrency:SHARED_LEDGER_BASE_CURRENCY}; }
 function baseCur(){ return currentLedger()?.baseCurrency||SHARED_LEDGER_BASE_CURRENCY; }
+// Two kinds of ledger: daily (by month, with Trend) and travel (the whole trip on one page, with a budget per category)
+function isTravelLedger(){ return currentLedger()?.type==='travel'; }
+function applyLedgerType(){
+  const on=isTravelLedger(); if(document.body.classList.contains('trip')===on) return;
+  document.body.classList.toggle('trip',on);
+  if(!on) requestAnimationFrame(()=>moveSegThumb(false)); // the Month/Trend slider can't be measured while hidden
+}
+const exRent=()=>summaryExcludeRent&&!isTravelLedger();
 function isLedgerArchived(){ return !!currentLedger()?.archived; }
 function personName(id){ return cfg.people.find(p=>p.id===id)?.name||'?'; }
 function personColor(id){ return cfg.people.find(p=>p.id===id)?.color||COLORS[0]; }
@@ -2935,6 +2980,8 @@ function cleanMetaLedgers(ledgers=[]){
       id: String(l.id),
       name: l.name || 'Untitled ledger',
       baseCurrency: l.baseCurrency || SHARED_LEDGER_BASE_CURRENCY,
+      type: l.type==='travel' ? 'travel' : 'daily',
+      budgets: l.budgets && typeof l.budgets==='object' ? l.budgets : {}, // travel: category id → amount in the ledger's currency
       archived: !!l.archived,
       archivedAt: l.archivedAt || null
     }));
@@ -3415,6 +3462,64 @@ function monthScopeWithoutRent(key){
   const loaded=(txs||[]).filter(t=>t.status==='completed'&&t.type==='expense'&&t.categoryId===RENT&&String(t.date||'').startsWith(key)).length;
   return {...m,total:Number(m.total||0)-rent,count:Math.max(0,Number(m.count)-(loaded||1)),cats,people};
 }
+// Everything in the ledger, added up from the monthly stats
+function tripScope(){
+  const out={total:0,count:0,cats:{},people:{}}, months=Object.entries(statsForLedger(currentLedgerId()).month||{}).filter(([,m])=>Number(m?.count));
+  months.forEach(([,m])=>{
+    out.total+=Number(m.total||0); out.count+=Number(m.count);
+    Object.entries(m.cats||{}).forEach(([c,v])=>addNum(out.cats,c,Number(v)));
+    Object.entries(m.people||{}).forEach(([pid,d])=>{ const q=out.people[pid]||(out.people[pid]={paid:0,used:0}); q.paid+=Number(d.paid||0); q.used+=Number(d.used||0); });
+  });
+  // by category, count the same people as the total does, so the two add up
+  const pc=pcFromStats(months.map(([k])=>k));
+  if(pc){ out.pc=pc; out.cats={}; Object.entries(pc).forEach(([pid,cats])=>{ if(isSummaryMemberId(pid)) Object.entries(cats).forEach(([c,v])=>addNum(out.cats,c,v)); }); }
+  return out;
+}
+// First and last day with spending, once every record of the trip is on the phone
+const _tripLoads=new Set();
+function tripDates(count){
+  const lid=currentLedgerId(), days=txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid).map(t=>String(t.date||'')).filter(Boolean).sort();
+  if(days.length<count){
+    if(db&&!_tripLoads.has(lid)){ _tripLoads.add(lid); loadTxRange('','').then(()=>{ if(lid===currentLedgerId()) renderSummary(); }).catch(e=>{ _tripLoads.delete(lid); console.warn('trip load',e); }); }
+    return '';
+  }
+  const f=d=>{ const x=new Date(d+'T00:00:00'); return x.toLocaleDateString(_zh()?'zh-HK':'en-AU',{day:'numeric',month:'short'}); }, a=days[0], b=days[days.length-1];
+  return !a?'':a===b?f(a):`${f(a)} – ${f(b)}`;
+}
+function renderTrip(body){
+  const st=tripScope(), total=summaryMemberUsedTotal(st), z=_zh(), bud=currentLedger().budgets||{};
+  const budOf=c=>Number(bud[c])||0, whole=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+  const ids=[...new Set([...Object.keys(st.cats).filter(c=>Math.abs(st.cats[c])>0.0001),...cfg.categories.map(c=>c.id).filter(budOf)])].sort((a,b)=>(st.cats[b]||0)-(st.cats[a]||0)||budOf(b)-budOf(a));
+  const budTotal=ids.reduce((a,c)=>a+budOf(c),0), left=budTotal-total;
+  const max=Math.max(1,...ids.map(c=>st.cats[c]||0));
+  let html=renderDuePanel();
+  html+=`<div class="card hero-light">
+    <div class="hero-top"><span class="eyebrow">${z?'全程支出':'Trip total'}</span><span class="eyebrow">${baseCur()}</span></div>
+    <div class="hero-num">${fmtBase(total)}</div>
+    ${budTotal?`<div class="trip-bud${left<-0.005?' over':''}"><div class="trip-bar"><i style="width:${Math.min(100,total/budTotal*100).toFixed(1)}%"></i></div><div><span>${z?'預算':'Budget'} ${whole(budTotal)}</span><b>${left<-0.005?(z?'超出 ':'Over by '):(z?'剩 ':'Left ')}${fmtBase(Math.abs(left))}</b></div></div>`:''}
+    <div class="hero-sub"><span class="trip-dates">${tripDates(st.count)}</span><span class="hero-tag">${Math.max(0,st.count)} records</span></div>
+  </div>`;
+  html+=`<div class="summary-tools"><div style="display:flex;gap:5px">${isLedgerArchived()?'':`<button class="summary-toggle-btn" onclick="openBudgetSheet()" style="font-size:var(--fs-small);padding:4px 9px">${z?'預算':'Budget'}</button>`}<button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
+  if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
+  else if(ids.length) html+=`<div class="card">${ids.map(c=>{
+    const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
+    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} ${catName(c)}</div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>/ ${whole(b)}</small>`:''}</div></div>`;
+  }).join('')}</div>`;
+  body.innerHTML=html;
+  flipHeroNum(body,`${currentLedgerId()}|trip`);
+}
+// ── Travel budget: one amount per category ──
+window.openBudgetSheet=function(){
+  const bud=currentLedger().budgets||{};
+  document.getElementById('bud-list').innerHTML=cfg.categories.map((c,i)=>`<div class="form-row"${i?' style="border-top:.5px solid var(--sep)"':''}><label class="form-label">${catIcon(c.id,true)}<span>${escapeHtml(catLabel(c))}</span></label><input class="form-control" type="number" inputmode="decimal" min="0" step="any" data-c="${escapeHtml(c.id)}" value="${Number(bud[c.id])||''}" placeholder="0" oninput="budgetSum()" style="text-align:right;font-family:var(--num)"></div>`).join('');
+  budgetSum(); openSheet('sheet-budget');
+};
+const readBudgets=()=>Object.fromEntries([...document.querySelectorAll('#bud-list input')].map(i=>[i.dataset.c,Number(i.value)]).filter(([,v])=>v>0));
+window.budgetSum=function(){ document.getElementById('bud-amt-show').textContent=`${baseCur()} ${fmtBase(Object.values(readBudgets()).reduce((a,b)=>a+b,0))}`; };
+window.saveBudgets=function(){
+  const l=currentLedger(); l.budgets=readBudgets(); saveCurrentLedgerState();
+  closeSheet('sheet-budget'); window._barsAnim=true; renderSummary(); showToast(_zh()?'已儲存預算':'Budget saved');
+};
 function displayScopeForCurrentPeriod(){
   if(summaryExcludeRent&&statsMode==='month'){
     const s=monthScopeWithoutRent(`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`);
@@ -3448,7 +3553,7 @@ function catsByPersonFromList(list){
     if(tx.ledgerId&&tx.ledgerId!==ledgerId) return;
     if(!tx.ledgerId&&ledgerId!==SHARED_LEDGER_ID) return;
     if(tx.status!=='completed'||tx.type!=='expense') return;
-    if(summaryExcludeRent&&tx.categoryId==='cat-rent') return;
+    if(exRent()&&tx.categoryId==='cat-rent') return;
     const amt=Number(tx.baseAmount||0);
     const users=Array.isArray(tx.usedByPersonIds)?tx.usedByPersonIds:[];
     const share=users.length?amt/users.length:0;
@@ -3481,7 +3586,7 @@ function pcFromStats(keys){
     const m=st.month?.[k]; if(!m||!Number(m.count)) continue;
     if(!m.pc) return null;
     Object.entries(m.pc).forEach(([pid,cats])=>Object.entries(cats||{}).forEach(([c,v])=>{
-      if(summaryExcludeRent&&c==='cat-rent') return;
+      if(exRent()&&c==='cat-rent') return;
       if(Math.abs(Number(v))<0.005) return;
       (out[pid]||(out[pid]={}))[c]=(out[pid][c]||0)+Number(v);
     }));
@@ -4049,14 +4154,14 @@ function renderLedgerList(){
   const rows=(cfg.ledgers||[]).filter(l=>l&&l.id&&!l.archived).map(l=>`
     <div class="settings-row" onclick="switchLedger('${l.id}')" style="cursor:pointer">
       <span class="settings-lbl" style="font-weight:${l.id===activeId?800:500}">${escapeHtml(l.name)}</span>
-      <span style="font-size:var(--fs-small);color:var(--text-3)">${l.baseCurrency}</span>
+      <span style="font-size:var(--fs-small);color:var(--text-3)">${l.type==='travel'?(_zh()?'旅行 · ':'Travel · '):''}${l.baseCurrency}</span>
       ${l.id===activeId?'<span class="lbl-badge blue">Current</span>':''}
       <span class="settings-arrow">›</span>
     </div>`).join('');
   document.getElementById('ledger-list').innerHTML=rows || `<div class="settings-row"><span class="settings-lbl" style="color:var(--text-2)">No ledgers yet</span></div>`;
 }
 
-window.switchLedger=function(id){
+window.switchLedger=function(id){ _tripLoads.clear();
   if(!cfg.ledgers.some(l=>l.id===id)) return;
   cfg.currentLedgerId=id; saveCurrentLedgerState();
   document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
@@ -4071,11 +4176,16 @@ function uniqueLedgerId(name){
   while((cfg.ledgers||[]).some(l=>l.id===id)) id=base+'-'+(++i);
   return id;
 }
+window.setLedgerType=function(v,animate=true){
+  const seg=document.getElementById('nl-type'), z=_zh();
+  seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); if(animate) segThumb(seg);
+  document.getElementById('nl-type-hint').textContent=v==='travel'?(z?'全程支出一頁睇晒，每個種類可以設預算':'The whole trip on one page, with a budget per category'):(z?'按月份睇支出，有走勢':'Spending by month, with Trend');
+};
 window.openNewLedgerSheet=function(){
   editingLedgerId=null;
   closeSheet('sheet-ledger');
   setBoxValue('nl-base-cur',baseCur());
-  document.getElementById('nl-name').value='';
+  document.getElementById('nl-name').value=''; setLedgerType('daily',false);
   document.querySelector('#sheet-new-ledger .sheet-title').textContent='New ledger';
   openSheet('sheet-new-ledger');
 };
@@ -4084,22 +4194,22 @@ window.openEditLedgerSheet=function(id=currentLedgerId()){
   closeSheet('sheet-ledger');
   const l=cfg.ledgers.find(x=>x.id===id)||currentLedger();
   setBoxValue('nl-base-cur',l.baseCurrency||SHARED_LEDGER_BASE_CURRENCY);
-  document.getElementById('nl-name').value=l.name||'';
+  document.getElementById('nl-name').value=l.name||''; setLedgerType(l.type==='travel'?'travel':'daily',false);
   document.querySelector('#sheet-new-ledger .sheet-title').textContent='Rename / change base currency';
   openSheet('sheet-new-ledger');
 };
 window.createLedger=function(){
   const name=document.getElementById('nl-name').value.trim();
   if(!name) return showToast('Enter a name');
-  const bc=selectedBoxValue('nl-base-cur')||SHARED_LEDGER_BASE_CURRENCY;
+  const bc=selectedBoxValue('nl-base-cur')||SHARED_LEDGER_BASE_CURRENCY, type=document.querySelector('#nl-type .active')?.dataset.v||'daily';
   if(editingLedgerId){
     const l=cfg.ledgers.find(x=>x.id===editingLedgerId);
-    if(l){ l.name=name; l.baseCurrency=bc; }
+    if(l){ l.name=name; l.baseCurrency=bc; l.type=type; }
     if(cfg.currentLedgerId===editingLedgerId) document.getElementById('ledger-name-top').textContent=name;
     showToast('Ledger updated');
   } else {
     const id=uniqueLedgerId(name);
-    cfg.ledgers.push({id,name,baseCurrency:bc,archived:false,archivedAt:null});
+    cfg.ledgers.push({id,name,baseCurrency:bc,type,budgets:{},archived:false,archivedAt:null});
     cfg.currentLedgerId=id;
     document.getElementById('ledger-name-top').textContent=name;
     showToast('Ledger created');
@@ -5059,7 +5169,7 @@ async function loadTxRange(from,to){
 }
 async function ensureFilteredHistoryLoaded(){
   if(!db || !filterActive || filterLoadInFlight) return;
-  if(!filters.dateFrom && !filters.dateTo) return;
+  if(!filters.dateFrom && !filters.dateTo && !isTravelLedger()) return;
   const key=currentFilterLoadKey();
   if(key===lastFilterLoadKey) return;
   filterLoadInFlight=true;
@@ -5075,6 +5185,7 @@ async function ensureFilteredHistoryLoaded(){
   }
 }
 function periodDateRange(){
+  if(isTravelLedger()) return {from:'',to:''}; // the whole trip
   if(statsMode==='month'){
     const y=statsPeriod.getFullYear(), m=statsPeriod.getMonth();
     const from=`${y}-${String(m+1).padStart(2,'0')}-01`;
@@ -5255,7 +5366,7 @@ window.goUtilityMonthRecords=function(year, monthIndex){
 };
 function summaryCategoryClick(catId){
   if(!catId) return;
-  if(statsMode==='year') (isUtilityCategoryId(catId)?openUtilitySummary(statsYear):openCategorySummary(catId));
+  if(statsMode==='year'&&!isTravelLedger()) (isUtilityCategoryId(catId)?openUtilitySummary(statsYear):openCategorySummary(catId));
   else goHistoryWithFilter({catId});
 }
 window.summaryCategoryClick=summaryCategoryClick;
@@ -5540,7 +5651,7 @@ function changePeriod(dir){
   page.addEventListener('pointerdown',e=>{
     dragged=false; dx=0;
     // the first 24px belong to the iPhone's own back swipe
-    start=statsMode==='month'&&e.isPrimary&&!e.button&&e.clientX>24?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+    start=statsMode==='month'&&!isTravelLedger()&&e.isPrimary&&!e.button&&e.clientX>24?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
   });
   page.addEventListener('pointermove',e=>{
     if(!start) return;
@@ -5644,6 +5755,8 @@ function runHeroFlip(el,old,now,all=false){
 })();
 function renderSummary(){
   { const b=document.getElementById('summary-body'); if(b){ b.classList.toggle('bars-anim',!!window._barsAnim); } window._barsAnim=false; }
+  applyLedgerType();
+  if(isTravelLedger()){ renderTrip(document.getElementById('summary-body')); return; }
   const bc=baseCur();
   let label;
   if(statsMode==='month'){
@@ -7000,7 +7113,7 @@ function renderLedgersManage(){
       const isCur=l.id===currentLedgerId(), isArch=!!l.archived;
       return `<div class="ent-row led-row${isCur?' cur':''}${isArch?' dim':''}" data-id="${l.id}">
         <span class="ent-drag" data-drag aria-label="Drag to reorder"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg></span>
-        <span class="ent-ic led-ic">${ic('book')}</span>
+        <span class="ent-ic led-ic">${ic(l.type==='travel'?'plane':'book')}</span>
         <button class="ent-main" onclick="openEditLedgerSheet('${l.id}')"><span class="ent-name">${escapeHtml(l.name||'Ledger')}</span></button>
         ${isCur?`<span class="led-badge">In use</span>`:''}
         <label class="toggle-switch" title="${isArch?'Unarchive':'Archive'}" onclick="event.stopPropagation()">
@@ -7106,7 +7219,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.52</div>
+      <div>v1.9.53</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
@@ -8995,7 +9108,7 @@ Return ONLY a JSON array: [{"index":0,"category":"CategoryName"}]`;
 
 // big amounts: shrink the hero number's font until it fits its card (instead of spilling off the edge)
 (function(){
-  const SEL='.hero-num,#d-amt-show,#rec-amt-show,.amount-number,.cat-summary-metric .num,.cc-metrics .num';
+  const SEL='.hero-num,#d-amt-show,#rec-amt-show,#bud-amt-show,.amount-number,.cat-summary-metric .num,.cc-metrics .num';
   const fit=el=>{
     el.style.fontSize='';
     const w=el.clientWidth; if(!w) return;
@@ -9095,7 +9208,7 @@ Return ONLY a JSON array: [{"index":0,"category":"CategoryName"}]`;
   document.addEventListener('touchend',e=>{
     const t=e.changedTouches[0]; if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10) return; // a scroll, not a tap
     let el=e.target;
-    if(!isText(el)){ const row=el.closest?.(':is(#sheet-detail,#sheet-recurring-edit) .form-row'); el=row&&row.querySelector('input.form-control:not([type=date]):not([type=time]):not(.pk-hidden)'); }
+    if(!isText(el)){ const row=el.closest?.(':is(#sheet-detail,#sheet-recurring-edit,#sheet-budget) .form-row'); el=row&&row.querySelector('input.form-control:not([type=date]):not([type=time]):not(.pk-hidden)'); }
     if(!isText(el)||document.activeElement===el) return;
     el.focus({preventScroll:true});
   },{capture:true});
