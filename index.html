@@ -1186,6 +1186,8 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .person-bal-sub .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
 /* ── receipt review ── */
+.scan-gap{display:flex;gap:6px;margin-top:10px;font-size:var(--fs-small);line-height:1.45;color:#8a4b00}
+.scan-gap .ic{flex-shrink:0;margin-top:1px}
 #scan-cur{margin:0 16px 14px!important}
 #scan-cur>.seg-btn{padding:8px 0}
 .scan-pick{margin-left:auto}
@@ -7265,7 +7267,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.58</div>
+      <div>v1.9.59</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
@@ -8332,7 +8334,7 @@ Object.assign(window, {
   let scanResults=[];
   { const ov=document.getElementById('sheet-scan-confirm'); ov._dirty=()=>scanResults.length>0&&!!ov.querySelector('#scan-confirm-body input'); }
   let scanSharedDate=isoDate(); let scanSharedTime=''; let scanSharedShop='';
-  let scanSharedPaidById='', scanOpen=-1; // scanOpen: the item whose details are showing
+  let scanSharedPaidById='', scanReceiptTotal=0, scanOpen=-1; // scanOpen: the item whose details are showing
   function scanActions(go,label=''){
     const el=document.getElementById('scan-confirm-actions'); el.style.display=go?'':'none';
     el.innerHTML=`<button onclick="askClose('sheet-scan-confirm')" class="numpad-action cancel" style="flex:1">${_zh()?'取消':'Cancel'}</button><button onclick="${go}" class="numpad-action ok" style="flex:2">${label}</button>`;
@@ -8396,9 +8398,38 @@ Object.assign(window, {
 
       const catNames=cfg.categories.map(c=>c.name);
       const bc=baseCur();
-      const prompt=`Receipt parser. Return ONLY a JSON object, no markdown. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is.
-Format: {"date":"YYYY-MM-DD","time":"HH:MM","currency":"${bc}","shopName":"string","foreign":boolean,"items":[{"itemName":"string","amount":number,"category":"MUST be one of: ${catNames.join('|')}","remark":""}]}
-Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if not printed; shopName: the shop/merchant name; if it is printed in English or Chinese use it exactly in that printed language, if it is only printed in another language translate it to English, "" if unknown; foreign: true only if the item names are printed in a language other than English or Chinese (e.g. Japanese, Korean, Thai); never put the shop name inside itemName or in front of it; date from receipt, default ${isoDate()} if not visible; currency: detect from receipt header/symbols (default ${bc}); amount: positive number per line item; itemName: full human-readable name (expand abbreviations e.g. "WOOLWTHS"→"Woolworths", "MCDNLDs"→"McDonald's", "AMZN"→"Amazon"); selling units: leave out words that only say how the item is priced or sold, such as "per kg", "/kg", "per 100g", "each", "ea", "每公斤", "每個" (e.g. "Bananas Cavendish per kg"→"Bananas Cavendish", "AVOCADO HASS EA"→"Avocado Hass"), but keep real sizes and pack counts such as "1L", "500g", "12pk"; language: if the item name is printed in English and/or Chinese, use only the language(s) printed for that item and never translate or add a name in a language that isn't printed; if both an English and a Chinese name are printed for the same item, output both once with the Chinese name first, then the English name, as "中文 English" (single space, no brackets or slashes); if the item name is printed in any other language (e.g. Japanese, Korean, Thai), put an English translation in front of the original name as "English 原文" (e.g. "おにぎり 鮭"→"Salmon Rice Ball おにぎり 鮭"); quantity: if the same item appears on several lines or has a quantity above 1, output it once as "ITEM NAME * N" (e.g. "Salmon Rice Ball おにぎり 鮭 * 4") with amount = the total for all N; otherwise one entry per line item.`;
+      const prompt=`Read this receipt and return ONLY one JSON object, no markdown. Include every purchased item; never truncate, summarise or stop early, however long the list is.
+{"date":"YYYY-MM-DD","time":"HH:MM","currency":"${bc}","shopName":"","total":number,"foreign":boolean,"items":[{"itemName":"","amount":number,"category":"one of: ${catNames.join('|')}","remark":""}]}
+
+RECEIPT
+- date: purchase date. Australian, Hong Kong and UK receipts print DD/MM/YYYY. Default ${isoDate()} if not visible. time: 24-hour, "" if not printed.
+- currency: from the symbols or the shop's country, default ${bc}.
+- shopName: the everyday shop name plus the branch if printed, not the legal company name (e.g. "Coles Supermarkets Australia Pty Ltd" at "CS TOP RYDE" → "Coles Top Ryde"). Use English or Chinese exactly as printed; translate other languages to English; "" if unknown.
+- total: the final amount charged, exactly as printed; 0 if not visible.
+- foreign: true only if item names are printed in a language other than English or Chinese.
+
+WHAT IS AN ITEM
+- One entry per printed product line, in printed order, with that line's own amount (positive, before any discount). If the same product is printed on several lines, output each line; the app combines them. If one line has a quantity N above 1, write "NAME * N" and use the line's total amount.
+- Weight or quantity detail lines belong to the product next to them and are NOT items (e.g. "0.106 kg NET @ $2.60/kg", "2 @ $3.50").
+- NOT items: subtotal, total, rounding, payment, change, card details, points, and tax already included in the prices. A surcharge, delivery or service fee, or tax added on top IS an item.
+- Discount, multi-buy, coupon and member-saving lines are NOT products. Output each as an entry in its printed position with a NEGATIVE amount and "discountOn": the zero-based positions in items of the products it reduces, or [] if it covers the whole receipt. For a multi-buy, match its wording and count to the products just above it. Skip promotion lines with no amount of their own. Never subtract a discount from product amounts yourself.
+
+ITEM NAMES
+- Drop leading tax or special markers such as * % #. Use normal capitalisation, not ALL CAPS.
+- Expand abbreviations only when you are confident from the shop and context (CHIC→Chicken, FETTU→Fettuccine, FZ→Frozen); otherwise keep the printed letters. Never invent details.
+- Drop words that only say how it is priced or sold: "PERKG", "per kg", "/kg", "per 100g", "each", "ea", "每公斤", "每個". Keep real sizes and pack counts in short form: "500GRAM"→"500g", "1KG"→"1kg", "12pk".
+- Never put the shop's name in front of a name, but keep a brand that is printed on the line.
+- Language: use only the English and/or Chinese printed for that item, never add a translation; if both are printed write "中文 English" once. For any other language put an English translation first: "おにぎり 鮭"→"Salmon Rice Ball おにぎり 鮭".
+
+EXAMPLE
+% COLES CHICKEN FETTU 375GRAM  4.20
+% COLES MLS SATAY CHIC 375GRAM  4.20
+COLES MEALS 2 FOR $8  -$0.40
+  CARROTS PERKG  0.28
+    0.106 kg NET @ $2.60/kg
+→ items: [{"itemName":"Coles Chicken Fettuccine 375g","amount":4.20,...},{"itemName":"Coles Meals Satay Chicken 375g","amount":4.20,...},{"itemName":"Coles Meals 2 for $8","amount":-0.40,"discountOn":[0,1],...},{"itemName":"Carrots","amount":0.28,...}]
+
+CHECK before answering: all amounts, with discounts as negatives, must add up to total. If they don't, re-read the receipt and fix the entry that is wrong or missing; never invent an entry to make it fit.`;
 
       const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
         method:'POST',
@@ -8417,6 +8448,7 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
       const objMatch=raw.match(/\{[\s\S]*\}/);
       if(!objMatch) throw new Error('No JSON in response');
       const parsed=JSON.parse(objMatch[0]);
+      scanReceiptTotal=Math.max(0,Number(parsed.total)||0);
       scanSharedDate=parsed.date||isoDate();
       scanSharedCurrency=(parsed.currency||baseCur()).toUpperCase();
       scanResults=Array.isArray(parsed.items)?parsed.items:Array.isArray(parsed)?parsed:[];
@@ -8428,7 +8460,7 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
       const isForeign=parsed.foreign===true||scanResults.some(t=>FOREIGN_SCRIPT_RE.test(String(t.itemName||'')));
       // shop name is stored separately (Shop field); item names are kept clean
       scanResults.forEach(t=>{ t.itemName=dropUnits(t.itemName); });
-      scanResults=mergeScanDuplicates(scanResults);
+      scanResults=mergeScanDuplicates(applyScanDiscounts(scanResults,scanSharedCurrency));
       if(scanResults.some(t=>OPAL_RE.test(String(t.itemName||'')))){
         scanResults.forEach(t=>{ if(OPAL_RE.test(String(t.itemName||''))) t.itemName='Opal Card'; });
         scanSharedDate=shiftIsoDate(scanSharedDate,-1);
@@ -8457,8 +8489,8 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
   // kana / hangul / thai — fallback when the model doesn't flag a foreign receipt
   // "Bananas per kg" → "Bananas"; real sizes (1kg, 500g, 12pk) stay. Backs up the same rule in the AI prompts
   function dropUnits(name){
-    const n=String(name||'');
-    const out=n.replace(/[(\[]?\s*(?:@\s*)?(?:\$\s*\d+(?:\.\d+)?\s*)?(?:\/\s*|\bper\s+)(?:\d+\s*)?(?:kgs?|kilos?|kilograms?|g|grams?|lbs?|ml|l|litres?|liters?|ea|each|pcs?|pieces?|items?|units?|bunch|punnet)\b\.?\s*[)\]]?/gi,' ')
+    const n=String(name||'').replace(/^\s*[*%#]+\s*(?=\D)/,'').replace(/(\d)\s*grams?\b/gi,'$1g');
+    const out=n.replace(/[(\[]?\s*(?:@\s*)?(?:\$\s*\d+(?:\.\d+)?\s*)?(?:\/\s*|\bper\s+|\bper(?=kg|\d))(?:\d+\s*)?(?:kgs?|kilos?|kilograms?|g|grams?|lbs?|ml|l|litres?|liters?|ea|each|pcs?|pieces?|items?|units?|bunch|punnet)\b\.?\s*[)\]]?/gi,' ')
       .replace(/[(（]?每(?:\s*\d+)?\s*(?:公斤|千克|斤|磅|克|公升|升|毫升|個|个|件|隻|只|包|盒|支|枝|條|棵|份)[)）]?/g,' ')
       .replace(/(\S)\s+[(\[]?(?:each|ea)\b\.?[)\]]?(?=\s*(?:\*\s*\d+\s*)?$)/i,'$1')
       .replace(/([^\d\s.])\s+kg(?=\s*(?:\*\s*\d+\s*)?$)/i,'$1');
@@ -8466,6 +8498,28 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
     return out.replace(/\s{2,}/g,' ').replace(/[\s,\-–]+(?=\*\s*\d+\s*$)/,' ').replace(/[\s,\-–]+$/,'').trim().replace(/^\*\s*\d+$/,'')||n;
   }
   const FOREIGN_SCRIPT_RE=/[\u3040-\u30ff\uac00-\ud7af\u0e00-\u0e7f]/;
+  // "Buy 3 save $2" lines aren't purchases: take them off the items they belong to
+  const PROMO_RE=/multi-?buy|^\s*(?:discount|savings?)\s*(?:[-$\d:(]|$)|\bdiscount\s*$|^\s*(?:buy|any)\s*\d+\b|\bsave\s*\$?\d|\d\s*%?\s*off\b|\b\d+\s*for\s*\$?\d|折扣|減\s*(?:HK)?\$?\s*\d|減.{0,4}元|買.{1,4}(?:送|減)|第.{1,2}件.{0,4}(?:折|減)|\d\s*折|優惠(?!裝)/i;
+  function applyScanDiscounts(list,cur){
+    const unit=DECIMAL[cur]===0?1:100, c=v=>Math.round((Number(v)||0)*unit);
+    const rows=list.map((t,at)=>{ const promo=PROMO_RE.test(String(t.itemName||'')); return {t,at,promo,c:c(t.amount),off:0,cut:c(t.amount)<0||promo}; });
+    const goods=rows.filter(x=>!x.cut&&x.c>0);
+    if(!goods.length) return list;
+    rows.filter(x=>x.cut).forEach(x=>{
+      let left=Math.abs(x.c); if(!left) return;
+      const named=Array.isArray(x.t.discountOn)?rows.filter(g=>goods.includes(g)&&x.t.discountOn.map(Number).includes(g.at)):[];
+      const m=String(x.t.itemName||'').match(/(\d+)\s*for\b|(?:buy|any|買)\s*(\d+)/i), before=[];
+      if(!Array.isArray(x.t.discountOn)&&x.promo) for(let need=Number(m?.[1]||m?.[2])||1, k=goods.filter(g=>g.at<x.at);need>0&&k.length;){ const g=k.pop(); before.unshift(g); need-=Number(String(g.t.itemName||'').match(/\*\s*(\d+)\s*$/)?.[1])||1; }
+      // share by price; anything the first choice can't absorb goes to the whole receipt
+      [named.length?named:before,goods].forEach(to=>{
+        const sum=to.reduce((a,g)=>a+g.c,0), take=Math.min(left,sum); if(!take) return;
+        let rest=take, pool=sum;
+        to.forEach(g=>{ const d=pool?Math.round(rest*g.c/pool):0; pool-=g.c; g.c-=d; g.off+=d; rest-=d; });
+        left-=take;
+      });
+    });
+    return rows.filter(x=>!x.cut).map(x=>{ const t={...x.t}; delete t.discountOn; if(x.off){ t.amount=x.c/unit; t._off=x.off/unit; } return t; });
+  }
   // combine same-name items into one "NAME * N" row with the summed amount
   function mergeScanDuplicates(items){
     const groups=new Map();
@@ -8475,13 +8529,13 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
       const qty=m?Number(m[2])||1:1;
       const key=name.toLowerCase();
       const g=groups.get(key);
-      if(g&&name){ g.qty+=qty; g.item.amount=Math.round(((Number(g.item.amount)||0)+(Number(t.amount)||0))*100)/100; }
+      if(g&&name){ g.qty+=qty; g.item.amount=Math.round(((Number(g.item.amount)||0)+(Number(t.amount)||0))*100)/100; if(t._off) g.item._off=Math.round(((g.item._off||0)+t._off)*100)/100; }
       else groups.set(name?key:Symbol(),{item:{...t},name,qty});
     });
     return [...groups.values()].map(g=>{ g.item.itemName=g.qty>1?`${g.name} * ${g.qty}`:g.name; return g.item; });
   }
 
-  const scanSub=t=>`<span>${escapeHtml(t._catId?catName(t._catId):'')}</span><span>${(t._usedByIds||[]).map(id=>escapeHtml(personName(id))).join(', ')||(_zh()?'付款人':'Payer')}</span>`;
+  const scanSub=t=>`${t._off?`<span>${_zh()?'已減':'Saved'} ${fmt(t._off,scanSharedCurrency)}</span>`:''}<span>${escapeHtml(t._catId?catName(t._catId):'')}</span><span>${(t._usedByIds||[]).map(id=>escapeHtml(personName(id))).join(', ')||(_zh()?'付款人':'Payer')}</span>`;
   function renderScanConfirm(){
     const people=visiblePeople(), z=_zh(), line=' style="border-top:.5px solid var(--sep)"';
     const lbl=(icon,text)=>`<label class="form-label">${ic(icon)}${text}</label>`, head=(icon,text,extra='')=>`<div class="form-row"><label class="form-label wide">${ic(icon)}${text}</label>${extra}</div>`;
@@ -8543,9 +8597,12 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
     const per={};
     sel.forEach(t=>{ const u=(t._usedByIds&&t._usedByIds.length)?t._usedByIds:(payer?[payer]:[]); const a=(Number(t.amount)||0)/(u.length||1); u.forEach(pid=>{ per[pid]=(per[pid]||0)+a; }); });
     const split=Object.entries(per).filter(([,v])=>v>0.0001).map(([pid,v])=>`<span>${escapeHtml(personName(pid))} <b>${fmt(v,cur)}</b></span>`).join('');
+    // the printed total is the check on what the AI read (small cash rounding allowed)
+    const all=scanResults.reduce((a,t)=>a+(Number(t.amount)||0),0);
+    const gap=scanReceiptTotal&&Math.abs(all-scanReceiptTotal)>(DECIMAL[cur]===0?1:.051)?`<div class="scan-gap">${ic('alert')}<span>${z?`收據總數係 ${fmt(scanReceiptTotal,cur)}，項目加埋係 ${fmt(all,cur)}，請核對`:`The receipt says ${fmt(scanReceiptTotal,cur)} but the items add up to ${fmt(all,cur)}. Please check.`}</span></div>`:'';
     el.innerHTML=`<div class="eyebrow-row"><span class="eyebrow">Total</span><span class="eyebrow">${z?`${sel.length}/${scanResults.length} 項`:`${sel.length} of ${scanResults.length} items`}</span></div>
       <div style="line-height:1.1" id="scan-amt-show">${cur} ${fmt(total,cur)}</div>
-      <div class="scan-total-split">${Object.keys(per).length>1?split:''}</div>`;
+      <div class="scan-total-split">${Object.keys(per).length>1?split:''}</div>${gap}`;
     const ok=document.querySelector('#scan-confirm-actions .ok'); if(ok&&!ok.disabled) ok.textContent=z?`儲存 ${sel.length} 項`:`Save ${sel.length} item${sel.length===1?'':'s'}`;
   }
 
@@ -8568,7 +8625,11 @@ Rules: time: the purchase time printed on the receipt in 24-hour HH:MM, "" if no
     if(btn){ btn.disabled=true; btn.innerHTML=ic('sparkles','lead')+'Completing…'; }
     try{
       const items=scanResults.map((t,i)=>({index:i,name:t.itemName||''}));
-      const prompt=`Expand abbreviated or incomplete merchant/item names from a receipt into full human-readable names. Keep names that are already complete. Selling units: leave out words that only say how the item is priced or sold, such as "per kg", "/kg", "per 100g", "each", "ea", "每公斤", "每個" (e.g. "Bananas Cavendish per kg"→"Bananas Cavendish", "AVOCADO HASS EA"→"Avocado Hass"), but keep real sizes and pack counts such as "1L", "500g", "12pk". Language: keep each English/Chinese name in the language(s) it already has, never translate or add a missing English/Chinese version; if a name already has both, keep both once with Chinese first, then English, as "中文 English" (reorder it if English comes first); if a name is in any other language (e.g. Japanese), put an English translation in front as "English 原文", and if it already starts with an English translation keep it as is. Remove any leading "[Shop Name]" prefix; keep any trailing quantity suffix like " * 4" unchanged. Return ONLY a JSON array, no markdown, with an entry for every item. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is. [{"index":0,"name":"Full Name"}]
+      const prompt=`Tidy these item names from a receipt${scanSharedShop?` (shop: ${scanSharedShop})`:''}. Return ONLY a JSON array, no markdown, with one entry for every item, however long the list is: [{"index":0,"name":"Full Name"}]
+- Keep names that are already clear. Expand abbreviations only when you are confident from the shop and context (CHIC→Chicken, FETTU→Fettuccine); otherwise keep the printed letters. Never invent details. Use normal capitalisation, not ALL CAPS.
+- Drop leading markers such as * % #, any leading "[Shop Name]", and words that only say how it is priced or sold: "PERKG", "per kg", "/kg", "each", "ea", "每公斤", "每個".
+- Keep brands, real sizes and pack counts ("1L", "500g", "12pk"), and a trailing quantity such as " * 4".
+- Language: never translate or add a missing English or Chinese version. If a name has both, write "中文 English" once. For any other language put an English translation first ("English 原文"); if it is already there, keep it.
 Items: ${JSON.stringify(items)}`;
       const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
         method:'POST',headers:{'Content-Type':'application/json'},
