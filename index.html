@@ -98,12 +98,13 @@
   --glass-shadow:0 0 0 1px rgba(var(--ov),0.05);
   --card-shadow:0 0 0 1px rgba(var(--ov),0.05);
   --text: #f4f4f5;
-  --text-2: #8a8a90;
-  --text-3: #6f6f77;
+  --text-2: #a3a3aa;
+  --text-3: #8f8f97;
   --accent: #3ddc97;
   --accent-2: #3ddc97;
   --accent-light:rgba(61,220,151,0.12);
   --on-accent: #0b1f16;
+  --accent-ink: var(--accent); /* the accent as small text */
   --red: #ff5f57;
   --red-light:rgba(255,95,87,0.14);
   --green: #4ade80;
@@ -571,7 +572,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .empty-icon{font-size:46px;margin-bottom:4px;color:var(--text-3);display:flex}
 .empty-icon .ic{stroke-width:1.5}
 .lbl-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.4px;font-weight:600;background:rgba(var(--ov),0.090);color:var(--text-2)}
-.lbl-badge.blue{background:var(--accent-light);color:var(--accent)}
+.lbl-badge.blue{background:var(--accent-light);color:var(--accent-ink)}
 .lbl-badge.green{background:var(--green-light);color:var(--green)}
 .lbl-badge.orange{background:var(--orange-light);color:var(--orange)}
 .lbl-badge.purple{background:rgba(191,90,242,.12);color:var(--purple)}
@@ -633,7 +634,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 
 
 /* Light "pass" cards on black (reference style) */
-.light-scope,.tx-card.expanded,.tx-card.whiten,.tx-expand{--text:#111113;--text-2:#5d5d63;--text-3:#8e8e94;--sep:rgba(0,0,0,.09);--surface-solid:var(--light-card);--accent-light:rgba(0,0,0,.06);--red-light:rgba(214,48,40,.10);--red:#d63028;--purple:#7c4dcc;--orange:#b7791f;--green:#15803d;color:var(--text)}
+.light-scope,.tx-card.expanded,.tx-card.whiten,.tx-expand{--text:#111113;--text-2:#5d5d63;--text-3:#66666c;--sep:rgba(0,0,0,.09);--surface-solid:var(--light-card);--accent-light:rgba(0,0,0,.06);--red-light:rgba(214,48,40,.10);--red:#b3261e;--purple:#7c4dcc;--orange:#b7791f;--green:#15803d;color:var(--text)}
 .tx-card.expanded,.tx-card.whiten{background:var(--light-card);border-left-color:transparent}
 .tx-expand{background:var(--light-card);border-top:1px dashed rgba(0,0,0,.14)}
 .tx-expand .lbl-badge{background:rgba(0,0,0,.07);color:#3a3a3f}
@@ -690,13 +691,13 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-svg .t-area{fill:url(#trendFill)}
 .trend-svg .t-pt{fill:var(--bg);stroke:var(--accent);stroke-width:2}
 .trend-svg .t-hit{fill:transparent;cursor:pointer}
-.trend-svg .t-sel-bar{fill:rgba(61,220,151,.08)}
+.trend-svg .t-sel-bar{fill:var(--accent);fill-opacity:.1}
 .trend-svg .t-sel-pt{fill:var(--accent);stroke:var(--bg);stroke-width:2}
 .trend-svg .t-lbl{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-3);letter-spacing:.5px}
 .trend-svg .t-lbl.sel{fill:var(--text)}
 .trend-svg .t-yr{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-2);letter-spacing:.8px}
 .trend-svg .t-val{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-2)}
-.trend-svg .t-val.sel{fill:var(--accent);font-weight:700}
+.trend-svg .t-val.sel{fill:var(--accent-ink);font-weight:700}
 .trend-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:.5px solid var(--sep)}
 .trend-sel .m{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-2)}
 .trend-sel .v{font-size:var(--fs-figure);font-weight:800;letter-spacing:-.6px;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -754,7 +755,7 @@ input,textarea,select{caret-color:var(--accent)}
 .due-head{display:flex;align-items:center;justify-content:space-between;min-height:22px;margin-bottom:8px;font-size:var(--fs-small);font-weight:600;color:var(--text-2)}
 .due-n{font-weight:500;color:var(--text-2)}
 button.due-n{position:relative;display:flex;align-items:center;gap:2px;height:22px;padding:0;border:none;background:none;font-size:var(--fs-small)}
-button.due-n::after{content:'';position:absolute;inset:-10px -12px}
+button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .due-n .ic{width:12px;height:12px;stroke-width:2.4}
 .due-top{display:flex;align-items:center;gap:10px}
 .due-ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
@@ -786,8 +787,7 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 .due-pn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .repeat-hint{font-size:var(--fs-small);color:var(--text-2);padding:0 16px 12px;line-height:1.5}
 .repeat-hint:empty{display:none}
-.chip.ask{border:1px dashed var(--orange);color:var(--orange);background:transparent}
-.chip.ask.sel,#d-paidby-chips .chip.ask.sel{background:var(--orange);color:#1b1200;border-color:var(--orange)}
+.chip.ask:not(.sel){box-shadow:inset 0 0 0 1px rgba(var(--ov),.14);background:transparent}
 .rec-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--sep)}
 .rec-row:last-child{border-bottom:none}
 .rec-main{flex:1;min-width:0}
@@ -922,10 +922,10 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
   --bg:#f8f4ea;--surface:#fffdf7;--surface-solid:#fffdf7;--surface-2:#f1ebdd;--surface-3:#e8dfcb;
   --glass:rgba(255,253,247,.85);--glass-border:rgba(60,45,10,.07);--glass-shadow:0 1px 2px rgba(60,45,10,.05);
   --card-shadow:0 0 0 1px rgba(60,45,10,.1);
-  --text:#221d12;--text-2:#6b6250;--text-3:#a39a86;
+  --text:#221d12;--text-2:#5a5241;--text-3:#736a57;--accent-ink:#7a5c0d;
   --accent:#d4a537;--accent-2:#d4a537;--accent-light:rgba(212,165,55,.16);--on-accent:#2a1f00;
-  --red:#e5484d;--red-light:rgba(229,72,77,.10);--green:#16a34a;--green-light:rgba(22,163,74,.12);
-  --orange:#d97706;--orange-light:rgba(217,119,6,.12);--purple:#7c3aed;
+  --red:#c4282e;--red-light:rgba(229,72,77,.10);--green:#0e7434;--green-light:rgba(22,163,74,.12);
+  --orange:#8f4b00;--orange-light:rgba(217,119,6,.12);--purple:#7c3aed;
   --sep:rgba(60,45,10,.09);--border:rgba(60,45,10,.09);--card:#fffdf7;--light-card:#fffdf7;
   --ov:40,30,8;--glass-rgb:252,249,241;color-scheme:light;
 }
@@ -1125,7 +1125,7 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 /* iPhone zooms the page when a field under 16px is focused, so the text stays 16px and is drawn at 3/4 size: 12px */
 .search-input{font-size:16px!important;font-weight:500;letter-spacing:.1px;min-width:0;padding:0;--gone:32px;margin-right:calc((var(--gone) - 100%)/3);transform:scale(.75);transform-origin:0 50%}
 .search-input:not(:placeholder-shown){--gone:64px}
-.search-input::placeholder{color:rgba(var(--ov),.45)}
+.search-input::placeholder{color:var(--text-2);opacity:1}
 .search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .search-btn{border:0;padding:0;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:rgba(var(--ov),.78);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.4,.5,1)}
 .search-btn:active{transform:scale(.9)}
@@ -1207,6 +1207,19 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .bp-total small{font-size:var(--fs-small);font-weight:700;color:var(--text-2);letter-spacing:.04em;margin-right:4px}
 .person-bal-sub .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
+/* fingertip-sized (44px) touch areas; nothing looks bigger */
+:is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div){position:relative}
+:is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div)::before{content:'';position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.chip-wrap{row-gap:11px!important}
+.fchips{row-gap:13px!important}
+.trip-row{min-height:44px}
+.person-avatar{color:var(--text)!important}
+:root[data-theme="light"] .trend-12 .n{color:var(--text)!important}
+.key-field :is(input,textarea)::placeholder{color:var(--text-2)!important;opacity:1}
+.trip-over{display:block;font-size:var(--fs-micro);font-weight:500;color:var(--red);line-height:1.3}
+.empty-hint{padding:18px 24px;text-align:center;font-size:var(--fs-body);line-height:1.6;color:var(--text-2)}
+.empty-hint b{display:block;color:var(--text);font-weight:600}
+.empty-hint button,.empty .summary-toggle-btn{margin-top:10px;font-size:var(--fs-small);padding:6px 12px}
 #sheet-new-ledger{z-index:210} /* opens over the ledger list in Settings */
 #sheet-recurring-edit{z-index:240}
 #sheet-numpad.for-rec{z-index:245}
@@ -1310,14 +1323,15 @@ body.trip #page-summary>.page-scroll{padding-top:14px}
 .ui-dialog-btn{flex:1;height:46px;border-radius:14px;font-size:var(--fs-body);font-weight:700}
 .ui-dialog-btn.cancel{background:var(--surface-2);color:var(--text-2)}
 .ui-dialog-btn.ok{background:var(--accent);color:var(--on-accent)}
-.ui-dialog-btn.ok.danger{background:var(--red);color:#fff}
+.ui-dialog-btn.ok.danger{background:var(--red);color:#2b0605}
+:root[data-theme="light"] .ui-dialog-btn.ok.danger{color:#fff}
 /* ── settings segmented ── */
 
 /* ledger switcher: bookmark tab sticking out from the right screen edge */
 .nav .ledger-chip.ledger-tab{height:40px;max-width:170px;margin-right:-16px;padding:0 18px 0 14px!important;border-radius:12px 0 0 12px!important;border:none!important;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:700!important;gap:6px!important;box-shadow:-3px 3px 10px rgba(0,0,0,.28)!important;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .nav .ledger-chip.ledger-tab .ic{color:var(--on-accent)!important;font-size:15px}
 .nav .ledger-chip.ledger-tab:active{transform:translateX(-4px)}
-:root[data-theme="light"] .nav .ledger-chip.ledger-tab{background:#9a7417!important;color:#fff!important;border:none!important;box-shadow:-2px 2px 8px rgba(0,0,0,.14)!important}
+:root[data-theme="light"] .nav .ledger-chip.ledger-tab{background:#8a6812!important;color:#fff!important;border:none!important;box-shadow:-2px 2px 8px rgba(0,0,0,.14)!important}
 :root[data-theme="light"] .nav .ledger-chip.ledger-tab .ic{color:#fff!important}
 
 /* Month / Trend and Past / Upcoming switches: pinned under the header (60px) + 12px, each shown with its own page */
@@ -1467,14 +1481,14 @@ body::after{content:'';display:block;height:1px}
 .led-ic .ic{width:17px;height:17px}
 .led-row.cur .led-ic{background:var(--accent-light);color:var(--accent)}
 .led-row.cur .ent-name{font-weight:700}
-.led-badge{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.6px;padding:4px 8px;border-radius:7px;background:var(--accent-light);color:var(--accent);white-space:nowrap}
+.led-badge{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.6px;padding:4px 8px;border-radius:7px;background:var(--accent-light);color:var(--accent-ink);white-space:nowrap}
 
 /* Settings tab: slightly more compact */
 #settings-body .sec-label{margin:14px 0 6px 4px}
 #settings-body .card{margin-bottom:8px;border-radius:16px}
 #settings-body .settings-row{padding:10px 14px;gap:10px;min-height:0}
 #settings-body .settings-lbl{font-size:var(--fs-body)}
-#settings-body .row-ic{width:28px;height:28px;border-radius:8px;font-size:15px}
+#settings-body .row-ic{width:28px;height:28px;border-radius:8px;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
 #settings-body .ent-row{padding:7px 8px 7px 14px;gap:10px}
 #settings-body .ent-ic{width:30px!important;height:30px!important;font-size:14px!important;border-radius:9px!important}
 #settings-body .ent-name{font-size:var(--fs-body)}
@@ -1510,7 +1524,7 @@ body::after{content:'';display:block;height:1px}
 .rcx-sub span+span::before{content:'·';margin-right:6px;color:var(--text-3)}
 .rcx-freq{color:var(--text)}
 .rcx-when{font-size:var(--fs-small);color:var(--text-3);margin-top:2px}
-.rcx-when.on{color:var(--accent)}
+.rcx-when.on{color:var(--accent-ink)}
 .rcx-amt{font-family:var(--num);font-size:var(--fs-body);font-weight:700;white-space:nowrap;text-align:right}
 .rcx-amt small{font-size:var(--fs-small);font-weight:600;color:var(--text-3);margin-right:3px}
 
@@ -1520,7 +1534,7 @@ body::after{content:'';display:block;height:1px}
 .rcx-chev{width:16px;height:16px;color:var(--text-3);flex-shrink:0;margin-right:4px;transition:transform .25s cubic-bezier(.32,.72,0,1)}
 .rcx-wrap.open .rcx-chev{transform:rotate(180deg)}
 .rcx-wrap.open{background:var(--light-card)}
-.rcx-wrap.open,.rcx-wrap.open *{--text:#111113;--text-2:#5d5d63;--text-3:#8e8e94;--sep:rgba(0,0,0,.09)}
+.rcx-wrap.open,.rcx-wrap.open *{--text:#111113;--text-2:#5d5d63;--text-3:#66666c;--sep:rgba(0,0,0,.09)}
 .rcx-wrap.open .rcx{opacity:1}
 .rcx-wrap.open .rec-name,.rcx-wrap.open .rcx-amt,.rcx-wrap.open .rcx-freq{color:#111113!important}
 .rcx-wrap.open .rcx-sub{color:#5d5d63}
@@ -1534,7 +1548,7 @@ body::after{content:'';display:block;height:1px}
 .rcx-btns .tx-btn{flex:1;justify-content:center}
 .rcx-btns .tx-btn-edit{background:var(--accent);color:var(--on-accent)}
 .rcx-btns .tx-btn-dup{background:rgba(0,0,0,.07);color:#3a3a3f}
-.rcx-btns .tx-btn-del{background:rgba(214,48,40,.1);color:#d63028}
+.rcx-btns .tx-btn-del{background:rgba(214,48,40,.1);color:var(--red)}
 .rcx-btns .ic{width:15px;height:15px}
 
 /* ── number pad: big plain figures, round glass keys ── */
@@ -1626,12 +1640,12 @@ body::after{content:'';display:block;height:1px}
 /* selected-month comparison */
 .ts-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .ts-chg,.ts-cnt{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-small);font-weight:600;padding:3px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
-.ts-chg em{font-style:normal;font-weight:500;opacity:.8;margin-right:3px}
+.ts-chg em{font-style:normal;font-weight:500;margin-right:3px}
 .ts-chg.up{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .ts-chg.down{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
 .ts-cnt{background:rgba(var(--ov),.06);color:var(--text-2);font-weight:500}
 /* By-category chips */
-.tc-cats{padding:2px 16px 12px!important;gap:6px!important;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tc-cats{padding:6px 16px 12px!important;margin-top:-4px;gap:6px!important;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .tc-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:var(--fs-body);font-weight:500;color:var(--text-2);
   background:rgba(var(--ov),.05);border:1px solid rgba(var(--ov),.07);transition:background .2s,color .2s,border-color .2s}
 .tc-chip .ic{width:14px;height:14px;color:var(--cc)}
@@ -1714,7 +1728,7 @@ body::after{content:'';display:block;height:1px}
 .sheet-inner:has(> .rcx-sum){overflow:visible!important;border-radius:0!important}
 /* recurring: an opened row stays in the page's own (dark) colours */
 :root:not([data-theme="light"]) .rcx-wrap.open{background:rgba(var(--ov),.04)}
-:root:not([data-theme="light"]) .rcx-wrap.open,:root:not([data-theme="light"]) .rcx-wrap.open *{--text:#f4f4f5;--text-2:#8a8a90;--text-3:#5c5c63;--sep:rgba(255,255,255,.08)}
+:root:not([data-theme="light"]) .rcx-wrap.open,:root:not([data-theme="light"]) .rcx-wrap.open *{--text:#f4f4f5;--text-2:#a3a3aa;--text-3:#8f8f97;--sep:rgba(255,255,255,.08)}
 :root:not([data-theme="light"]) .rcx-wrap.open .rec-name,:root:not([data-theme="light"]) .rcx-wrap.open .rcx-amt,:root:not([data-theme="light"]) .rcx-wrap.open .rcx-freq{color:var(--text)!important}
 :root:not([data-theme="light"]) .rcx-wrap.open .rcx-sub{color:var(--text-2)}
 .rcx-dl{border-bottom-color:rgba(var(--ov),.08)}
@@ -1935,7 +1949,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
       <div class="npk op" ontouchstart="npTouch(this,'op')" onclick="npOp('+')">+</div>
     </div>
     <div class="numpad-actions">
-      <button class="numpad-action cancel" onclick="closeSheet('sheet-numpad')">Cancel</button>
+      <button class="numpad-action cancel" onclick="askClose('sheet-numpad')">Cancel</button>
       <button class="numpad-action ok" onclick="npConfirm()">Continue →</button>
     </div>
   </div>
@@ -2086,7 +2100,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-inner pass" id="bud-amt-box"><div class="eyebrow-row"><span class="eyebrow" data-zh="總預算">Total budget</span></div><div style="line-height:1.1" id="bud-amt-show"></div></div>
     <div class="sheet-inner" id="bud-list"></div>
     <div class="detail-actions">
-      <button onclick="closeSheet('sheet-budget')" class="numpad-action cancel">Cancel</button>
+      <button onclick="askClose('sheet-budget')" class="numpad-action cancel">Cancel</button>
       <button onclick="saveBudgets()" class="numpad-action ok">Save</button>
     </div>
   </div>
@@ -2140,7 +2154,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="key-hd"><span class="key-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span class="sheet-title">AI</span></div>
     <label class="key-field"><span>Gemini API key</span>
       <input id="gemini-key-input" type="text" spellcheck="false" autocomplete="off" placeholder="AIza…" oninput="setGeminiKey(this.value)"></label>
-    <button class="key-btn" onclick="closeSheet('sheet-gemini')">Done</button>
+    <button class="key-btn" onclick="askClose('sheet-gemini')">Done</button>
   </div>
 </div>
 
@@ -2207,7 +2221,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="icon-grid" id="cat-style-icons"></div>
     <div class="color-palette" id="cat-style-palette"></div>
     <div style="padding:12px;display:flex;gap:8px">
-      <button class="numpad-action cancel" onclick="closeSheet('sheet-category-style')">Cancel</button>
+      <button class="numpad-action cancel" onclick="askClose('sheet-category-style')">Cancel</button>
       <button class="numpad-action ok" onclick="saveCategoryStyle()">Save</button>
     </div>
     <div style="height:8px"></div>
@@ -2221,7 +2235,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title" id="rec-edit-title">Edit recurring</div>
     <div id="rec-edit-body"></div>
     <div class="detail-actions">
-      <button onclick="closeSheet('sheet-recurring-edit')" class="numpad-action cancel" style="flex:1">Cancel</button>
+      <button onclick="askClose('sheet-recurring-edit')" class="numpad-action cancel" style="flex:1">Cancel</button>
       <button onclick="saveRecurringEdit()" class="numpad-action ok" style="flex:2">Save</button>
     </div>
   </div>
@@ -2258,7 +2272,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title">Scan receipt</div>
     <div id="scan-confirm-body" style="padding:0 16px;overflow-y:auto;max-height:65vh"></div>
     <div style="padding:12px;display:flex;gap:8px" id="scan-confirm-actions">
-      <button onclick="closeSheet('sheet-scan-confirm')" style="flex:1;padding:13px;border-radius:var(--radius-sm);background:rgba(var(--ov),0.077);color:var(--text-2);font-size:var(--fs-body);font-weight:600">Cancel</button>
+      <button onclick="askClose('sheet-scan-confirm')" style="flex:1;padding:13px;border-radius:var(--radius-sm);background:rgba(var(--ov),0.077);color:var(--text-2);font-size:var(--fs-body);font-weight:600">Cancel</button>
       <button onclick="saveScanResults()" style="flex:2;padding:13px;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);font-size:var(--fs-body);font-weight:700">Save selected</button>
     </div>
     <div style="height:8px"></div>
@@ -3488,6 +3502,8 @@ function tripDates(count){
   const f=d=>{ const x=new Date(d+'T00:00:00'); return x.toLocaleDateString(_zh()?'zh-HK':'en-AU',{day:'numeric',month:'short'}); }, a=days[0], b=days[days.length-1];
   return !a?'':a===b?f(a):`${f(a)} – ${f(b)}`;
 }
+// A page with nothing in it says what to do next
+function emptyHint(title,hint){ return `<div class="card empty-hint"><b>${title}</b>${isLedgerArchived()?'':hint}</div>`; }
 function renderTrip(body){
   const st=tripScope(), total=summaryMemberUsedTotal(st), z=_zh(), bud=currentLedger().budgets||{};
   const budOf=c=>Number(bud[c])||0, whole=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -3502,10 +3518,11 @@ function renderTrip(body){
     <div class="hero-sub"><span class="trip-dates">${tripDates(st.count)}</span><span class="hero-tag">${Math.max(0,st.count)} records</span></div>
   </div>`;
   html+=`<div class="summary-tools"><div style="display:flex;gap:5px">${isLedgerArchived()?'':`<button class="summary-toggle-btn" onclick="openBudgetSheet()" style="font-size:var(--fs-small);padding:4px 9px">${z?'預算':'Budget'}</button>`}<button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
+  if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'撳右下角 ＋ 記低第一筆<br>或者撳「預算」先定上限':'Tap ＋ to add the first one,<br>or tap Budget to set limits');
   if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
   else if(ids.length) html+=`<div class="card">${ids.map(c=>{
     const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
-    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} ${catName(c)}</div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>/ ${whole(b)}</small>`:''}</div></div>`;
+    return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} <span>${catName(c)}${over?`<small class="trip-over">${z?'超出':'Over'} ${fmtBase(v-b)}</small>`:''}</span></div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>/ ${whole(b)}</small>`:''}</div></div>`;
   }).join('')}</div>`;
   body.innerHTML=html;
   flipHeroNum(body,`${currentLedgerId()}|trip`);
@@ -4067,6 +4084,8 @@ function openSheet(id){
     const sheet=ov?.querySelector('.sheet');
     if(sheet) sheet.scrollTop=0;
     ov?.querySelectorAll('.glass-seg').forEach(c=>segThumb(c,false)); // it can't be measured while the sheet is hidden
+    if(GUARDED.includes(id)) ov._base=formState(id);
+    if(id==='sheet-detail'){ flowData._seen=true; if(editTxId) flowData._base??=detailState(); }
   });
 }
 // Sheets slide back down before hiding (the overlay is display:none once closed, so animate first)
@@ -4084,8 +4103,31 @@ function closeSheet(id){
     ov._closing=false; ov.classList.remove('open','morph');
   };
 }
+// ── Closing a form with unsaved changes asks first (saving calls closeSheet directly) ──
+const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style','sheet-firebase','sheet-gemini','sheet-stock'];
+function formState(id){
+  const ov=document.getElementById(id);
+  return JSON.stringify([[...ov.querySelectorAll('input,textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value),
+    [...ov.querySelectorAll('.sel,.active,.selected')].map(e=>e.getAttribute('onclick')||e.textContent),ov.querySelector('#rec-amt-show')?.textContent]);
+}
+const detailState=()=>formState('sheet-detail')+npAmount()+npCur;
+const detailDirty=()=>editTxId?flowData._base!=null&&detailState()!==flowData._base:!!flowData._seen;
+function sheetDirty(id){
+  const ov=document.getElementById(id);
+  if(id==='sheet-detail') return detailDirty();
+  if(id==='sheet-numpad') return !npForRec&&(npHasOp()||detailDirty());
+  if(ov._dirty) return ov._dirty();
+  return GUARDED.includes(id)&&ov._base!=null&&formState(id)!==ov._base;
+}
+const askDiscard=()=>uiDialog({title:_zh()?'未儲存':'Not saved',message:_zh()?'閂咗就會失去已填嘅內容。':'Closing now loses what you’ve entered.',ok:_zh()?'放棄':'Discard',cancel:_zh()?'繼續編輯':'Keep editing',danger:true});
+window.askClose=async function(id){ if(!sheetDirty(id)||await askDiscard()) closeSheet(id); };
 document.querySelectorAll('.overlay').forEach(ov=>{
-  ov.addEventListener('click',e=>{ if(e.target===ov) closeSheet(ov.id); });
+  ov.addEventListener('click',e=>{ if(e.target===ov) askClose(ov.id); });
+});
+// Tapping anywhere on a field's row starts typing in it
+document.addEventListener('click',e=>{
+  const row=e.target.closest?.('.form-row,.search-inner'); if(!row||e.target.closest('input,textarea,button,select,[onclick]')) return;
+  const f=row.querySelectorAll('input:not([type=checkbox]):not([type=file]),textarea'); if(f.length===1&&!row.querySelector('.pick-btn')&&!f[0].readOnly&&f[0].type!=='hidden') f[0].focus();
 });
 
 function showToast(msg,dur=3800){
@@ -4435,7 +4477,7 @@ function handleNumpadKeyboard(e){
   if(k==='+'||k==='-'||k==='*'||k==='/'||k==='x'||k==='X'){ e.preventDefault(); window.npOp(k==='x'||k==='X'?'*':k); return; }
   if(k==='='){ e.preventDefault(); const v=npAmount(); npVal=String(v); updateNpDisplay(); return; }
   if(k==='Enter'){ e.preventDefault(); window.npConfirm(); return; }
-  if(k==='Escape'){ e.preventDefault(); closeSheet('sheet-numpad'); return; }
+  if(k==='Escape'){ e.preventDefault(); askClose('sheet-numpad'); return; }
 }
 document.addEventListener('keydown', handleNumpadKeyboard);
 document.addEventListener('keydown', function(e){
@@ -5431,7 +5473,7 @@ function renderHistory(keepPage=false){
     if(filterActive && filterLoadInFlight){
       body.innerHTML=`<div class="empty"><div class="empty-icon">${ic('hourglass')}</div>Loading records</div>`;
     }else{
-      body.innerHTML=`<div class="empty"><div class="empty-icon">${ic(isFuture?'calendar':'clipboard')}</div>${isFuture?'No upcoming transactions':'No records found'}</div>`;
+      body.innerHTML=`<div class="empty"><div class="empty-icon">${ic(isFuture?'calendar':'clipboard')}</div>${isFuture?'No upcoming transactions':'No records found'}${isFuture?'':filterActive||filterRecent||document.getElementById('tx-search')?.value?`<button class="summary-toggle-btn" onclick="clearFilters()">${_zh()?'清除搜尋同篩選':'Clear search and filters'}</button>`:isLedgerArchived()?'':`<span>${_zh()?'撳右下角 ＋ 新增一筆':'Tap ＋ to add one'}</span>`}</div>`;
     }
     return;
   }
@@ -5829,6 +5871,8 @@ function renderSummary(){
       html+=`</div>`;
     }
   }
+
+  else if(!count) html+=emptyHint(_zh()?'呢個月未有支出':'No spending this month',_zh()?'撳右下角 ＋ 新增一筆':'Tap ＋ to add one');
 
   body.innerHTML=html;
   flipHeroNum(body,`${currentLedgerId()}|${statsMode}|${label}|${summaryExcludeRent}`);
@@ -6406,7 +6450,7 @@ function lineChart(id, months, series, opts={}){
     if(s.points!==false) s.vals.forEach((v,i)=>{
       const sel=months[i].key===trendSel;
       svg+=`<circle cx="${xOf(i)}" cy="${yOf(v)}" r="${sel?5:3.2}" fill="${sel?s.color:'var(--bg)'}" stroke="${sel?'var(--bg)':s.color}" stroke-width="2"/>`;
-      if(s.labels&&Number(v)>0) svg+=`<text class="t-val${sel?' sel':''}" x="${xOf(i)}" y="${yOf(v)-11}" text-anchor="middle" ${sel?`style="fill:${s.color}"`:''}>${shortNum(v)}</text>`;
+      if(s.labels&&Number(v)>0) svg+=`<text class="t-val${sel?' sel':''}" x="${xOf(i)}" y="${yOf(v)-11}" text-anchor="middle" ${sel?`style="fill:color-mix(in srgb,${s.color} 50%,var(--text))"`:''}>${shortNum(v)}</text>`;
     });
   });
   if(proj&&months.length>1){
@@ -6415,7 +6459,7 @@ function lineChart(id, months, series, opts={}){
     svg+=`<g class="t-proj"><path d="M${x0},${y0} L${x1},${y1}" fill="none" stroke="${base.color}" stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round" opacity=".9"/>
       <line x1="${x1}" x2="${x1}" y1="${yc}" y2="${y1}" stroke="${base.color}" stroke-width="1" stroke-dasharray="2 4" opacity=".5"/>
       <circle cx="${x1}" cy="${y1}" r="4" fill="var(--bg)" stroke="${base.color}" stroke-width="1.6" stroke-dasharray="2 2"/>
-      <text class="t-val" x="${x1}" y="${y1-10}" text-anchor="middle" style="fill:${base.color}">~${shortNum(proj.val)}</text></g>`;
+      <text class="t-val" x="${x1}" y="${y1-10}" text-anchor="middle" style="fill:color-mix(in srgb,${base.color} 50%,var(--text))">~${shortNum(proj.val)}</text></g>`;
   }
   months.forEach((x,i)=>{
     const sel=x.key===trendSel;
@@ -7021,8 +7065,9 @@ window.openAssetSheet=function(pid,id){
   const d=orig?JSON.parse(JSON.stringify(orig)):{id:'as-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:'bank',name:'',amount:'',currency:baseCur(),holdings:[]};
   if(!Array.isArray(d.holdings)) d.holdings=[];
   if(!d.currency) d.currency=baseCur();
-  const {ov,close}=pickerShell(`<div class="asset-sheet"><div class="sheet-title" style="padding:0 4px 12px">${_zh()?(orig?'編輯資產':'新增資產'):(orig?'Edit asset':'Add asset')} · ${escapeHtml(personName(pid))}</div><div class="asset-form"></div></div>`);
-  const box=ov.querySelector('.asset-form');
+  const {ov,close,ask}=pickerShell(`<div class="asset-sheet"><div class="sheet-title" style="padding:0 4px 12px">${_zh()?(orig?'編輯資產':'新增資產'):(orig?'Edit asset':'Add asset')} · ${escapeHtml(personName(pid))}</div><div class="asset-form"></div></div>`);
+  const box=ov.querySelector('.asset-form'), kept=()=>JSON.stringify(d,(k,v)=>k[0]==='_'?undefined:v), before=kept();
+  ov._dirty=()=>kept()!==before;
   const holdTotal=()=>d.holdings.reduce((s,h)=>s+holdingBase(h),0);
   const liveText=h=>{ if(isCash(hSym(h))){ const c=hSym(h), u=Number(h.units); return `${_zh()?'現金':'Cash'} · ${c}${c!==baseCur()?` · 1 ${c} = ${baseCur()} ${fxNow(c).toFixed(4)}`:''}${u?` · ${fmtBase(holdingBase(h))}`:''}`; } const q=h.symbol?quoteFor(h.symbol):null, u=Number(h.units); return q?`${escapeHtml(q.name)} · ${_zh()?'收市價':'close'} ${q.closeDate?fmtDateShort(q.closeDate)+' ':''}${q.currency} ${fmt(q.price,q.currency)}${u?` × ${u} = ${fmtBase(holdingBase(h))}`:''}`:(h.symbol?(h._looking?'Looking up…':'Price not loaded yet — it will update automatically'):''); };
   const draw=()=>{
@@ -7075,7 +7120,7 @@ window.openAssetSheet=function(pid,id){
     if(c.dataset.del!=null){ d.holdings.splice(+c.dataset.del,1); draw(); return; }
     if(c.hasAttribute('data-addh')){ d.holdings.push({id:'h-'+Date.now().toString(36),symbol:'',units:'',value:''}); draw(); box.querySelector(`[data-h="${d.holdings.length-1}"][data-k="symbol"]`)?.focus(); return; }
     const act=c.dataset.act; const list=assetList(pid).slice();
-    if(act==='cancel'){ close(); return; }
+    if(act==='cancel'){ ask(); return; }
     if(act==='del'){ if(!await uiConfirm('This asset will be removed.',{ok:'Delete',danger:true,title:_zh()?`刪除「${d.name||'資產'}」？`:`Delete ${d.name||'asset'}?`})) return; if(await saveAssetList(pid,list.filter(a=>a.id!==d.id))) close(); return; }
     if(!String(d.name||'').trim()) return showToast('Enter a name');
     const holdings=d.type==='investment'?d.holdings.map(x=>({...x,symbol:normSym(x.symbol||x.name)})).filter(x=>x.symbol).map(x=>{ const q=quoteFor(x.symbol);
@@ -7225,7 +7270,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.55</div>
+      <div>v1.9.56</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
@@ -7916,8 +7961,9 @@ function pickerShell(html){
   document.body.appendChild(ov);
   requestAnimationFrame(()=>ov.classList.add('open'));
   const close=()=>{ ov.classList.remove('open'); setTimeout(()=>ov.remove(),260); };
-  ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
-  return {ov,close};
+  const ask=async()=>{ if(!ov._dirty?.()||await askDiscard()) close(); };
+  ov.addEventListener('click',e=>{ if(e.target===ov) ask(); });
+  return {ov,close,ask};
 }
 function openDatePicker(inp){
   const zh=window.UI_LANG==='zh';
@@ -8289,6 +8335,7 @@ Object.assign(window, {
 
   // ── SCAN RECEIPT ──────────────────────────────
   let scanResults=[];
+  { const ov=document.getElementById('sheet-scan-confirm'); ov._dirty=()=>scanResults.length>0&&!!ov.querySelector('#scan-confirm-body input'); }
   let scanSharedDate=isoDate(); let scanSharedTime=''; let scanSharedShop='';
   let scanSharedPaidById='';
   let scanSharedCurrency=baseCur();
@@ -8605,6 +8652,7 @@ Items: ${JSON.stringify(items)}`;
   // BANK STATEMENT RECONCILIATION
   // ════════════════════════════════════════════════
   let bankItems=[];
+  document.getElementById('sheet-bank-stmt')._dirty=()=>bankItems.length>0;
   let bankView='review'; // 'review' | 'input'
   let bankHideMatched=false;
   let bankFilterName='';
@@ -9045,7 +9093,7 @@ Return ONLY a JSON array: [{"index":0,"category":"CategoryName"}]`;
 
   window.bankStmtBack=function(){
     if(bankView==='input'){ renderBankStmtReview(); }
-    else{ closeSheet('sheet-bank-stmt'); }
+    else askClose('sheet-bank-stmt');
   };
 
   window.bankStmtNext=async function(){
