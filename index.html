@@ -1185,6 +1185,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .bp-total small{font-size:var(--fs-small);font-weight:700;color:var(--text-2);letter-spacing:.04em;margin-right:4px}
 .person-bal-sub .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
+.upd-btn{min-height:44px;padding:0 18px;background:none;border:none;color:var(--accent-ink);font-size:var(--fs-body)}
 /* ── receipt review ── */
 .scan-gap{display:flex;gap:6px;margin-top:10px;font-size:var(--fs-small);line-height:1.45;color:#8a4b00}
 .scan-gap .ic{flex-shrink:0;margin-top:1px}
@@ -2332,6 +2333,30 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <!-- Firebase SDK -->
+<script>
+/* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
+   app comes back to the front. Kept outside the main script so it still works if that one fails to start.
+   APP_VER must match CACHE in sw.js. */
+window.APP_VER='v1.9.60';
+(function(){
+  if(location.protocol==='file:') return;
+  var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
+  var busy=function(){ var a=document.activeElement; return !!document.querySelector('.overlay.open,.overlay.show,.ui-dialog-ov,#add-menu')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  var newest=function(){ return fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ var m=t.match(/ledger-shell-(v[\d.]+)/); if(!m) throw new Error('no version'); return m[1]; }); };
+  var load=function(v){
+    try{ var pg=document.querySelector('.page.active'); sessionStorage.setItem(KEY,JSON.stringify({v:v,at:Date.now()}));
+      if(pg) sessionStorage.setItem('ret-tab',JSON.stringify({tab:pg.id.replace('page-',''),y:pg.scrollTop||0})); }catch(e){}
+    location.reload();
+  };
+  // the page file can lag behind sw.js for a moment after a release: never reload twice in a row for one version
+  var tried=function(v){ try{ var t=JSON.parse(sessionStorage.getItem(KEY)||'null'); return !!t&&t.v===v&&Date.now()-t.at<120000; }catch(e){ return true; } };
+  var check=function(){ if(document.hidden||Date.now()-last<20000) return; last=Date.now();
+    newest().then(function(v){ if(v!==APP_VER&&!busy()&&!tried(v)) load(v); }).catch(function(){}); };
+  window.checkUpdate=function(){ newest().then(function(v){ if(v===APP_VER) say(z()?'已經係最新版本':'You have the latest version'); else load(v); }).catch(function(){ say(z()?'檢查唔到更新，請睇下網絡':'Couldn’t check for updates. Check your connection.'); }); };
+  document.addEventListener('visibilitychange',check); window.addEventListener('pageshow',check);
+  window.addEventListener('load',function(){ try{ var t=JSON.parse(sessionStorage.getItem(KEY)||'null'); if(t&&t.v===APP_VER){ sessionStorage.removeItem(KEY); setTimeout(function(){ say((z()?'已更新到 ':'Updated to ')+APP_VER); },900); } }catch(e){} });
+})();
+</script>
 <script type="module">
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
@@ -4133,6 +4158,7 @@ function showToast(msg,dur=3800){
   if(/^(Saved|Added|Updated|Deleted|Renamed|Removed|Imported|Applied)\b/.test(msg)) t.insertAdjacentHTML('afterbegin',ic('check'));
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),dur);
 }
+window.showToast=showToast; // for the update check, which lives outside this script
 function setMsg(m){ document.getElementById('loading-msg').textContent=m||'Loading…'; }
 function showApp(){ document.getElementById('loading-screen').classList.add('gone'); document.getElementById('app').style.display=''; }
 
@@ -7267,7 +7293,8 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.59</div>
+      <div>${APP_VER}</div>
+      <button class="upd-btn" onclick="checkUpdate()">${_zh()?'檢查更新':'Check for updates'}</button>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
@@ -8073,7 +8100,7 @@ document.querySelectorAll('#sheet-detail .form-label[data-ic]').forEach(l=>{ if(
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 if('serviceWorker' in navigator && location.protocol!=='file:'){
-  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW register failed',e)); });
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>console.warn('SW register failed',e)); });
 }
 
 // ════════════════════════════════════════════════
