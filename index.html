@@ -1117,21 +1117,24 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 .search-wrap{display:flex;align-items:center;gap:10px;padding:10px 16px}
 .search-inner,.search-side{background:rgba(var(--ov),.07)!important;
   box-shadow:inset 0 0 0 1px rgba(var(--ov),.08)!important}
-.search-inner{flex:1;min-width:0;height:40px;padding:0 6px!important;gap:9px;border-radius:999px!important;transition:box-shadow .2s}
+.search-inner{flex:1;min-width:0;height:34px;padding:0 5px!important;gap:8px;border-radius:999px!important;transition:box-shadow .2s}
 .search-inner:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)!important}
-.search-orb{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;
+.search-orb{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;
   background:var(--accent)}
-.search-inner .search-orb svg{width:14px;height:14px;color:var(--on-accent,#0b0b0c)}
-.search-input{font-size:16px!important;font-weight:500;letter-spacing:.1px;min-width:0}
+.search-inner .search-orb svg{width:12px;height:12px;color:var(--on-accent,#0b0b0c)}
+/* iPhone zooms the page when a field under 16px is focused, so the text stays 16px and is drawn at 3/4 size: 12px */
+.search-input{font-size:16px!important;font-weight:500;letter-spacing:.1px;min-width:0;padding:0;--gone:32px;margin-right:calc((var(--gone) - 100%)/3);transform:scale(.75);transform-origin:0 50%}
+.search-input:not(:placeholder-shown){--gone:64px}
 .search-input::placeholder{color:rgba(var(--ov),.45)}
 .search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .search-btn{border:0;padding:0;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:rgba(var(--ov),.78);cursor:pointer;transition:transform .18s cubic-bezier(.34,1.4,.5,1)}
 .search-btn:active{transform:scale(.9)}
-.search-btn svg{width:18px;height:18px}
-.search-inner .search-btn svg{width:14px;height:14px;color:inherit}
-.search-clear{width:28px;height:28px;background:rgba(var(--ov),.09)}
+.search-btn svg{width:15px;height:15px}
+.search-inner .search-btn svg{width:12px;height:12px;color:inherit}
+.search-clear{width:24px;height:24px;background:rgba(var(--ov),.09)}
 .search-input:placeholder-shown~.search-clear{display:none}
-.search-side{width:40px;height:40px}
+.search-side{position:relative;width:34px;height:34px}
+.search-side::before{content:'';position:absolute;inset:-5px}
 .toggle-switch{width:56px;height:30px}
 #app .toggle-track,.toggle-track{background:rgba(var(--ov),.18)}
 .toggle-switch .toggle-track::after,.toggle-switch input:checked+.toggle-track::after{width:34px;height:24px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.3,1.4,.5,1),background-color .14s}
@@ -1266,7 +1269,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .nav-btn.has-filter{position:relative}
 .nav-btn.has-filter::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .search-side.has-filter{position:relative}
-.search-side.has-filter::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.search-side.has-filter::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 
 /* duplicate warning */
 .dup-list{margin:10px 0;display:flex;flex-direction:column;gap:6px}
@@ -7089,7 +7092,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.49</div>
+      <div>v1.9.50</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
