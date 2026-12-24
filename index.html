@@ -253,9 +253,6 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 
 /* Amount input */
 .amount-display{text-align:center;padding:16px 20px 12px;margin:0 16px 12px;border-radius:20px;background:var(--surface-solid);box-shadow:var(--card-shadow)}
-.amount-cur-pick{display:flex;justify-content:center;gap:6px;margin:0 16px 12px;padding:5px;border-radius:16px;background:rgba(var(--ov),0.065)}
-.cur-pill{flex:1;min-width:0;padding:8px 6px;border-radius:12px;font-size:var(--fs-body);font-weight:700;background:transparent;color:var(--text-2);cursor:pointer;transition:all .12s;text-align:center}
-.cur-pill.active{background:var(--surface-solid);color:var(--accent);box-shadow:var(--card-shadow)}
 .amount-number{font-size:52px;font-weight:700;letter-spacing:-.5px;color:var(--text);min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1}
 .amount-number.has-val{font-weight:400;color:var(--text)}
 .amount-fx{font-size:var(--fs-body);color:var(--text-2);min-height:18px}
@@ -660,7 +657,6 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-cat-avatar{box-shadow:none}
 .npk{background:var(--surface-2);box-shadow:none}
 .npk:active,.npk.pressed{background:var(--accent);color:var(--on-accent)}
-.cur-pill.active{background:var(--surface-3);color:var(--accent);box-shadow:none}
 .numpad-action.ok,.btn-primary{box-shadow:none}
 .fab{box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .toggle::after,.toggle-track::after{background:#f4f4f5}
@@ -708,9 +704,6 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-go{border-radius:999px;padding:9px 14px;font-size:var(--fs-body);font-weight:700;background:var(--accent);color:var(--on-accent);white-space:nowrap}
 /* add-expense sheet */
 .numpad-sheet .sheet-title,#detail-title{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-2)}
-.amount-cur-pick{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06)}
-.cur-pill{font-family:var(--mono);letter-spacing:.6px;font-size:var(--fs-body)}
-.cur-pill.active{background:var(--accent);color:var(--on-accent)}
 .amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:22px;text-align:left;padding:14px 18px 16px}
 .pass .np-top{display:flex;justify-content:space-between;align-items:center}
 .pass .eyebrow{color:#111113}
@@ -855,17 +848,24 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 #sheet-detail .chip-wrap{gap:8px;padding:10px 16px 14px!important}
 #sheet-detail #d-cat-chips{padding:14px!important}
 /* every choice and both bottom buttons are capsules */
-#sheet-detail :is(.chip,.numpad-action){border-radius:999px}
-#sheet-detail .chip{padding:8px 14px}
-#sheet-detail .numpad-action{height:46px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action){border-radius:999px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip{padding:8px 14px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .numpad-action{height:46px}
 /* a capsule swells and lights up the moment it's touched, then springs back (pressFeedback, in the script) */
-#sheet-detail :is(.chip,.numpad-action){transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .16s,color .16s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#sheet-detail :is(.chip,.numpad-action){font-weight:400}
-#sheet-detail :is(.chip,.numpad-action).press{transition-duration:.07s;opacity:1}
-#sheet-detail .chip.press{transform:scale(1.1);box-shadow:inset 0 0 0 1.5px var(--accent),0 4px 14px rgba(0,0,0,.22)}
-#sheet-detail .chip:not(.sel,.ask).press{color:var(--text)}
-#sheet-detail .numpad-action:active{opacity:1;transform:none}
-#sheet-detail .numpad-action.press{transform:scale(1.035)}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action){transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .16s,color .16s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action){font-weight:400}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip,.numpad-action).press{transition-duration:.07s;opacity:1}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.press{transform:scale(1.1);box-shadow:inset 0 0 0 1.5px var(--accent),0 4px 14px rgba(0,0,0,.22)}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip:not(.sel,.ask).press{color:var(--text)}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .numpad-action:active{opacity:1;transform:none}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .numpad-action.press{transform:scale(1.035)}
+/* the selection is a drop of liquid that runs under the capsules to the new choice (chipFlow, in the script) */
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip-wrap,.fchips){position:relative;isolation:isolate}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) :is(.chip-wrap,.fchips)>.chip{position:relative;z-index:1}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing{background:rgba(var(--ov),.077)!important;color:var(--text-2)!important;border-color:transparent!important}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit) .chip.flowing .ic{color:inherit!important}
+.chip-flow{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.chip-flow :is(path,circle){stroke:rgba(255,255,255,.38);stroke-width:1}
 #sheet-detail #type-toggle-wrap{margin-bottom:14px}
 #sheet-detail .repeat-sub{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
 #sheet-detail .repeat-sub input{flex:1;min-width:0;background:var(--surface-2);border:1px solid rgba(var(--ov),.06);border-radius:10px;padding:9px 12px;color:var(--text);text-align:right;font-family:var(--num)}
@@ -1044,6 +1044,15 @@ button.due-n::after{content:'';position:absolute;inset:-10px -12px}
 .deck>i{position:absolute;will-change:transform;background:var(--gl-tint);backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur)}
 /* inside a sheet nothing passes behind the slider, and the blur would leak square corners */
 .glass-seg .deck>i{backdrop-filter:none;-webkit-backdrop-filter:none}
+.glass-seg{touch-action:pan-y!important}
+/* sizes of the glass sliders that aren't full-width switches */
+.glass-seg:is(.set-seg,.fseg,.asset-cur-seg){margin:0!important}
+.glass-seg.set-seg{width:132px;flex-shrink:0}
+.glass-seg.set-seg.seg3{width:min(186px,50vw)}
+.glass-seg.set-seg>.seg-btn{padding:7px 0}
+.glass-seg.asset-cur-seg{margin:2px 0 12px!important}
+.glass-seg.amount-cur-pick{margin:0 20px 16px!important}
+.glass-seg:is(.asset-cur-seg,.amount-cur-pick)>.seg-btn{font-family:var(--num);letter-spacing:.04em}
 /* what's on the glass */
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
@@ -1195,7 +1204,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 #sheet-recurring-edit .form-label.wide{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2)}
 #sheet-recurring-edit .form-row:has(.form-label.wide){padding:14px 16px 2px;min-height:0}
 #sheet-recurring-edit .chip-wrap{gap:8px;padding:10px 16px 14px}
-#sheet-recurring-edit .chip{padding:8px 13px;border-radius:12px}
 #sheet-recurring-edit .form-row span[style*="var(--num)"]{flex-shrink:0;padding-right:2px}
 
 /* transfer cards: same look as expense cards */
@@ -1228,9 +1236,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .fchip.sel{background:var(--accent)!important;color:var(--on-accent)!important}
 .fchip .ic{font-size:14px;color:var(--c,currentColor)}
 .fchip.sel .ic{color:var(--on-accent)}
-.fseg{display:flex;background:rgba(var(--ov),.06);border-radius:999px;padding:3px}
-.fseg button{flex:1;padding:8px 0;border-radius:999px;font-size:var(--fs-body);font-weight:700;color:var(--text-2);transition:background .2s,color .2s}
-.fseg button.on{background:var(--accent);color:var(--on-accent)}
 .frange{display:flex;align-items:center;gap:8px;margin-top:12px}
 .frange label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-small);color:var(--text-2);background:rgba(var(--ov),.05);border-radius:12px;padding:8px 10px}
 .frange label .pick-btn{justify-content:space-between;font-size:var(--fs-body);min-height:22px}
@@ -1276,9 +1281,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .ui-dialog-btn.ok{background:var(--accent);color:var(--on-accent)}
 .ui-dialog-btn.ok.danger{background:var(--red);color:#fff}
 /* ── settings segmented ── */
-.set-seg{display:flex;gap:4px;background:var(--surface-2);border-radius:12px;padding:3px}
-.set-seg button{padding:7px 12px;border-radius:9px;font-size:var(--fs-body);font-weight:600;color:var(--text-2)}
-.set-seg button.on{background:var(--accent);color:var(--on-accent)}
 
 /* ledger switcher: bookmark tab sticking out from the right screen edge */
 .nav .ledger-chip.ledger-tab{height:40px;max-width:170px;margin-right:-16px;padding:0 18px 0 14px!important;border-radius:12px 0 0 12px!important;border:none!important;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:700!important;gap:6px!important;box-shadow:-3px 3px 10px rgba(0,0,0,.28)!important;transition:transform .2s cubic-bezier(.32,.72,0,1)}
@@ -1306,9 +1308,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .fab{position:absolute!important;z-index:50!important}
 .pin>.seg-thumb{pointer-events:none}
 
-/* sliders on flat cards (language, theme, currency): nothing behind them to bend, so a sunken track and a plain capsule */
-.set-seg,.asset-cur-seg,.amount-cur-pick{background:rgba(var(--ov),.08)!important;border:none!important;box-shadow:none!important}
-.ss-thumb,.acs-thumb,.cur-thumb{background:var(--accent)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),0 1px 5px rgba(0,0,0,.20)}
 
 /* hero number vertical odometer */
 .hero-num.rolling{line-height:1}
@@ -1514,11 +1513,6 @@ body::after{content:'';display:block;height:1px}
 #sheet-numpad .np-expr{font-family:var(--num);font-size:var(--fs-body);line-height:20px;height:20px;color:var(--text-2);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;display:block;height:70px;min-height:0;line-height:70px;color:var(--text);white-space:nowrap} /* block, not flex: the auto-shrink can't see text spilling off the left of a flex box */
 #sheet-numpad .amount-number.small{font-size:46px}
-#sheet-numpad .amount-cur-pick{margin:0 20px 16px;padding:4px}
-#sheet-numpad .cur-pill{padding:9px 4px}
-#sheet-numpad .cur-pill.active{color:var(--gl-on)!important}
-#sheet-numpad .cur-thumb{top:4px;bottom:4px;background:var(--gl-pill)!important;box-shadow:inset 0 0 0 .5px rgba(var(--ov),.22)!important}
-:root[data-theme="light"] #sheet-numpad .cur-thumb{background:#fff!important;box-shadow:0 1px 4px rgba(60,45,10,.18)!important}
 #sheet-numpad .numpad{gap:10px 12px;padding:0 20px 14px}
 #sheet-numpad .npk{--k:rgba(var(--ov),.085);position:relative;height:60px;border-radius:999px;border:none!important;background:var(--k)!important;color:var(--text);
   font:400 29px/1 -apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;font-variant-numeric:tabular-nums;
@@ -1649,15 +1643,6 @@ body::after{content:'';display:block;height:1px}
 .bp-val{min-width:54px!important;font-size:var(--fs-body)!important}
 
 /* settings language/theme: capsule, equal width, liquid thumb */
-.set-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;width:124px;flex-shrink:0;border-radius:999px;padding:3px}
-.set-seg button{position:relative;z-index:1;border-radius:999px;padding:7px 0;text-align:center;transition:color .25s}
-.set-seg button.on{background:transparent;color:var(--on-accent)}
-.ss-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--accent);z-index:0;pointer-events:none}
-.set-seg[data-i="1"] .ss-thumb{left:50%}
-.set-seg.seg3{grid-template-columns:1fr 1fr 1fr;width:min(180px,50vw)}
-.set-seg.seg3 .ss-thumb{width:calc((100% - 6px)/3)}
-.set-seg.seg3[data-i="1"] .ss-thumb{left:calc(3px + (100% - 6px)/3)}
-.set-seg.seg3[data-i="2"] .ss-thumb{left:calc(3px + (100% - 6px)*2/3)}
 
 /* tab bar: end tabs sit concentric with the bar's rounded ends (equal gap around the active circle) */
 .tab-bar{justify-content:space-between}
@@ -1690,11 +1675,6 @@ body::after{content:'';display:block;height:1px}
 #sheet-detail .utility-period-inputs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0}
 #sheet-detail .utility-period-inputs .pick-btn{flex:0 1 auto;padding:0 10px}
 
-/* numpad currency picker: capsule with a liquid thumb */
-.amount-cur-pick{position:relative;border-radius:999px!important}
-.cur-pill{position:relative;z-index:1;border-radius:999px!important;transition:color .25s!important}
-.cur-pill.active{background:transparent!important;box-shadow:none!important;color:var(--on-accent)!important}
-.cur-thumb{position:absolute;top:5px;bottom:5px;left:5px;width:0;border-radius:999px;background:var(--accent);z-index:0;pointer-events:none}
 
 /* numpad: no FX conversion line */
 #np-fx{display:none!important}
@@ -1768,11 +1748,6 @@ body::after{content:'';display:block;height:1px}
 @media (min-width:1200px){ :root{--col:820px} }
 
 /* assets: inline currency switch with a sliding highlight; amounts roll like the summary total */
-.asset-cur-seg{position:relative;display:flex;gap:2px;padding:4px;margin:2px 0 12px;border-radius:999px;background:var(--surface-solid);box-shadow:inset 0 0 0 1px rgba(var(--ov),.06);overflow-x:auto;scrollbar-width:none}
-.asset-cur-seg::-webkit-scrollbar{display:none}
-.asset-cur-seg button{position:relative;z-index:1;flex:1 1 0;min-width:48px;padding:8px 10px;border-radius:999px;font-family:var(--num);font-size:var(--fs-body);font-weight:700;letter-spacing:.04em;color:var(--text-2);transition:color .25s}
-.asset-cur-seg button.on{color:var(--on-accent)}
-.acs-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:999px;background:var(--accent);z-index:0;pointer-events:none;transform-origin:50% 50%}
 .asset-prices{margin:-6px 4px 10px!important}
 .od-num.rolling{line-height:1}
 .od-num.rolling .fd-static{display:inline-block;height:1em;line-height:1;vertical-align:top}
@@ -1909,7 +1884,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
       <div class="amount-number" id="np-display">0</div>
       <div class="amount-fx" id="np-fx"></div>
     </div>
-    <div class="cur-pill-wrap amount-cur-pick" id="cur-pills"></div>
+    <div class="seg-ctrl glass-seg amount-cur-pick" id="cur-pills"></div>
     <div class="numpad">
       <div class="npk" ontouchstart="npTouch(this,'7')" onclick="npKey('7')">7</div>
       <div class="npk" ontouchstart="npTouch(this,'8')" onclick="npKey('8')">8</div>
@@ -2197,8 +2172,8 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title">Edit recurring</div>
     <div id="rec-edit-body"></div>
     <div class="detail-actions">
-      <button onclick="closeSheet('sheet-recurring-edit')" class="ui-dialog-btn cancel" style="flex:1">Cancel</button>
-      <button onclick="saveRecurringEdit()" class="ui-dialog-btn ok" style="flex:2">Save</button>
+      <button onclick="closeSheet('sheet-recurring-edit')" class="numpad-action cancel" style="flex:1">Cancel</button>
+      <button onclick="saveRecurringEdit()" class="numpad-action ok" style="flex:2">Save</button>
     </div>
   </div>
 </div>
@@ -2220,8 +2195,8 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title">Filter</div>
     <div id="filter-body"></div>
     <div class="detail-actions">
-      <button onclick="filterReset()" class="ui-dialog-btn cancel" style="flex:1">Reset</button>
-      <button onclick="applyFilters()" class="ui-dialog-btn ok" style="flex:2" id="filter-apply-btn">Show results</button>
+      <button onclick="filterReset()" class="numpad-action cancel" style="flex:1">Reset</button>
+      <button onclick="applyFilters()" class="numpad-action ok" style="flex:2" id="filter-apply-btn">Show results</button>
     </div>
   </div>
 </div>
@@ -4183,28 +4158,16 @@ function refreshNumpad(){
   const ledger=cfg.ledgers.find(l=>l.id===cfg.currentLedgerId);
   const curs=[ledger?.baseCurrency||'AUD','HKD','JPY','NTD','AUD','USD'].filter((c,i,a)=>a.indexOf(c)===i).slice(0,5);
   const wrap=document.getElementById('cur-pills');
-  wrap.innerHTML='<span class="cur-thumb"></span>'+curs.map(c=>`
-    <div class="cur-pill${c===npCur?' active':''}" onclick="selectNpCur('${c}')">${c}</div>`).join('');
-  placeCurThumb(false);
+  wrap.querySelectorAll('.seg-btn').forEach(b=>b.remove()); // keep the glass layers, swap only the options
+  wrap.insertAdjacentHTML('beforeend',curs.map(c=>`<button class="seg-btn${c===npCur?' active':''}" data-c="${c}" onclick="selectNpCur('${c}')">${c}</button>`).join(''));
+  segThumb(wrap,false);
   updateNpDisplay();
-}
-// currency capsule: a thumb that stretches like liquid from the old currency to the new one
-function placeCurThumb(animate,fromEl){
-  const wrap=document.getElementById('cur-pills'); const th=wrap?.querySelector('.cur-thumb'); const act=wrap?.querySelector('.cur-pill.active');
-  if(!th||!act) return;
-  const x1=act.offsetLeft, w1=act.offsetWidth;
-  th.getAnimations?.().forEach(a=>a.cancel());
-  th.style.left=x1+'px'; th.style.width=w1+'px';
-  if(!w1){ requestAnimationFrame(()=>placeCurThumb(false)); return; }
-  if(!animate||!fromEl||!th.animate||_reduceMotion()) return;
-  const x0=fromEl.offsetLeft, w0=fromEl.offsetWidth, l=Math.min(x0,x1), r=Math.max(x0+w0,x1+w1);
-  th.animate([{left:x0+'px',width:w0+'px'},{left:l+'px',width:(r-l)+'px',offset:.45},{left:x1+'px',width:w1+'px'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});
 }
 window.selectNpCur=function(c){
   if(c===npCur) return;
-  const wrap=document.getElementById('cur-pills'), prev=wrap.querySelector('.cur-pill.active');
-  const from=prev?{offsetLeft:prev.offsetLeft,offsetWidth:prev.offsetWidth}:null;
-  npCur=c; refreshNumpad(); placeCurThumb(true,from); updateFxForCurrentInput();
+  npCur=c; const wrap=document.getElementById('cur-pills');
+  wrap.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.c===c)); segThumb(wrap);
+  updateNpDisplay(); updateFxForCurrentInput();
 };
 
 function npTouch(el,k){ el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),120); }
@@ -4520,22 +4483,69 @@ function renderDetailChips(){
   }
 }
 
-// Transaction form: capsules react on touch. A tap redraws the chips, so the spring-back plays on the redrawn one.
-(function pressFeedback(){
-  const sel='#sheet-detail :is(.chip,.numpad-action)';
+// Forms (transaction, filter, recurring): capsules react on touch, and when one choice replaces another the
+// selection runs over to it like a drop of liquid. A tap redraws the chips, so both play on the redrawn ones.
+(function chipFeedback(){
+  const FORMS='#sheet-detail,#sheet-filter,#sheet-recurring-edit', WRAPS='.chip-wrap,.fchips', sel=`:is(${FORMS}) :is(.chip,.numpad-action)`;
+  const act=c=>c.getAttribute('onclick'), chips=w=>[...w.children].filter(c=>c.classList.contains('chip')), chosen=w=>chips(w).filter(c=>c.classList.contains('sel'));
   let on=null;
   const off=()=>{ on?.classList.remove('press'); on=null; };
+  const pop=(el,big)=>el?.animate?.([{transform:`scale(${big})`},{transform:`scale(${1-(big-1)*.35})`,offset:.45},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
   document.addEventListener('pointerdown',e=>{ off(); const el=e.target.closest?.(sel); if(el&&!e.button){ on=el; el.classList.add('press'); } },{passive:true});
   ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,off,{passive:true}));
   document.addEventListener('click',e=>{
     const el=e.target.closest?.(sel); if(!el||_reduceMotion()) return;
-    const wrap=el.parentElement, act=el.getAttribute('onclick'), big=el.classList.contains('chip')?1.1:1.035;
+    if(!el.classList.contains('chip')) return void pop(el,1.035);
+    const form=el.closest(FORMS), wrap=el.closest(WRAPS), at=[...form.querySelectorAll(WRAPS)].indexOf(wrap), a=act(el), old=wrap?chosen(wrap).map(act):[];
     requestAnimationFrame(()=>{
-      const now=el.isConnected?el:[...wrap.children].find(c=>c.getAttribute('onclick')===act);
-      now?.animate?.([{transform:`scale(${big})`},{transform:`scale(${1-(big-1)*.35})`,offset:.45},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
+      const w=form.querySelectorAll(WRAPS)[at]; if(!w) return;
+      const now=chips(w).find(c=>act(c)===a), sels=chosen(w), from=old.length===1&&chips(w).find(c=>act(c)===old[0]);
+      if(from&&sels.length===1&&sels[0]===now&&from!==now) chipFlow(w,from,now,()=>pop(now,1.07)); else pop(now,1.1);
     });
   },{capture:true});
 })();
+// Draws the drop as an outline sliding along a curve from one capsule to the other. The front leaves first and stays
+// full while the back catches up and narrows, like a drop running down glass; a small bubble trails behind.
+function chipFlow(wrap,from,to,done){
+  const seg=c=>{ const h=c.offsetHeight, y=c.offsetTop+h/2, x=c.offsetLeft; return {h,y,ends:[x+h/2,x+Math.max(h/2+.1,c.offsetWidth-h/2)]}; };
+  const A=seg(from), B=seg(to);
+  // leave from and arrive at whichever ends are closest
+  let i=0,j=0,best=1e9;
+  for(const p of [0,1]) for(const q of [0,1]){ const d=Math.hypot(A.ends[p]-B.ends[q],A.y-B.y); if(d<best){ best=d; i=p; j=q; } }
+  const a0=A.ends[1-i], a1=A.ends[i], b0=B.ends[j], b1=B.ends[1-j], k=Math.min(46,best*.5);
+  const d=`M${a0} ${A.y}L${a1} ${A.y}C${a1+Math.sign(a1-a0)*k} ${A.y} ${b0-Math.sign(b1-b0)*k} ${B.y} ${b0} ${B.y}L${b1} ${B.y}`;
+  const color=getComputedStyle(to).backgroundColor;
+  wrap.querySelector('.chip-flow')?.remove();
+  wrap.insertAdjacentHTML('afterbegin',`<svg class="chip-flow" aria-hidden="true"><path d="${d}" style="visibility:hidden"/><circle/><path/></svg>`);
+  const svg=wrap.firstElementChild, [line,drop,body]=svg.children, L=line.getTotalLength(), LA=Math.abs(a1-a0), LB=Math.abs(b1-b0);
+  drop.style.fill=body.style.fill=color;
+  to.classList.add('flowing');
+  const clamp=v=>Math.max(0,Math.min(1,v)), ease=v=>{ v=clamp(v); return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2; };
+  // outline around the stretch s0–s1 of the line, r0 wide at the back and r1 at the front
+  const blob=(s0,s1,r0,r1)=>{
+    const N=16, up=[], dn=[], len=Math.max(.5,s1-s0);
+    for(let n=0;n<=N;n++){
+      const u=n/N, p=line.getPointAtLength(s0+len*u), q=line.getPointAtLength(Math.min(L,s0+len*u+.6)), o=line.getPointAtLength(Math.max(0,s0+len*u-.6));
+      const dx=q.x-o.x, dy=q.y-o.y, m=Math.hypot(dx,dy)||1, r=r0+(r1-r0)*(u*u*(3-2*u));
+      up.push(`${(p.x-dy/m*r).toFixed(1)} ${(p.y+dx/m*r).toFixed(1)}`); dn.unshift(`${(p.x+dy/m*r).toFixed(1)} ${(p.y-dx/m*r).toFixed(1)}`);
+    }
+    return `M${up.join('L')}A${r1} ${r1} 0 0 0 ${dn[0]}L${dn.slice(1).join('L')}A${r0} ${r0} 0 0 0 ${up[0]}Z`;
+  };
+  const dur=Math.min(680,430+best*.7), t0=performance.now();
+  let landed=false;
+  const land=()=>{ if(!landed){ landed=true; to.classList.remove('flowing'); done?.(); } };
+  const frame=now=>{
+    if(!svg.isConnected||!to.isConnected) return; // redrawn meanwhile
+    const t=clamp((now-t0)/dur), head=LA+(L-LA)*ease(t/.84), tail=(L-LB)*ease((t-.07)/.83), r=(A.h+(B.h-A.h)*t)/2, m=Math.sin(Math.PI*clamp(t/.9));
+    body.setAttribute('d',blob(tail,head,r*(1-.55*m),r*(1-.1*m)));
+    const lag=line.getPointAtLength((L-LB)*ease((t-.2)/.72));
+    drop.setAttribute('cx',lag.x); drop.setAttribute('cy',lag.y); drop.setAttribute('r',Math.max(0,r*.36*Math.sin(Math.PI*clamp((t-.12)/.8))));
+    if(t>=.84) land();
+    if(t<1) requestAnimationFrame(frame);
+    else { svg.style.transition='opacity .12s'; svg.style.opacity=0; setTimeout(()=>svg.remove(),140); }
+  };
+  frame(t0); requestAnimationFrame(frame);
+}
 function selectDetailChip(ctx,id){
   if(ctx==='cat') flowData.categoryId=id;
   if(ctx==='paidby') flowData.paidById=id;
@@ -4967,7 +4977,7 @@ function renderFilterSheet(){
   const pct=v=>Math.max(0,Math.min(100,v/ceil*100));
   body.innerHTML=`
     <div class="fsec"><div class="fsec-h">Type</div>
-      <div class="fseg">${[['','All'],['expense','Expense'],['transfer','Transfer']].map(([v,l])=>`<button class="${f.type===v?'on':''}" onclick="fdSet('type','${v}')">${l}</button>`).join('')}</div></div>
+      <div class="seg-ctrl glass-seg fseg">${[['','All'],['expense','Expense'],['transfer','Transfer']].map(([v,l])=>`<button class="seg-btn${f.type===v?' active':''}" data-v="${v}" onclick="fdType('${v}')">${l}</button>`).join('')}</div></div>
     <div class="fsec"><div class="fsec-h">Date</div>
       <div class="fchips">${[['','All time'],['this-month','This month'],['last-month','Last month'],['last-3','Last 3 months'],['this-year','This year'],['custom','Custom']].map(([v,l])=>fchip(l,f.datePreset===v,`fdPreset('${v}')`)).join('')}</div>
       ${f.datePreset==='custom'?`<div class="frange"><label>From<input type="date" value="${f.dateFrom}" oninput="fdSet('dateFrom',this.value,true)"></label><span>→</span><label>To<input type="date" value="${f.dateTo}" oninput="fdSet('dateTo',this.value,true)"></label></div>`:''}</div>
@@ -4984,12 +4994,19 @@ function renderFilterSheet(){
       <div class="fchips">${fchip('Everyone',!f.personId,`fdSet('personId','')`)}${visiblePeople().map(p=>fchip(escapeHtml(p.name),f.personId===p.id,`fdSet('personId','${p.id}')`)).join('')}</div></div>
     <div class="fsec"><div class="fsec-h">Currency</div>
       <div class="fchips">${fchip('All',!f.currency,`fdSet('currency','')`)}${curs.map(c=>fchip(c,f.currency===c,`fdSet('currency','${c}')`,'style="font-family:var(--num)"')).join('')}</div></div>`;
+  segThumb(body.querySelector('.fseg'),false);
   updateFilterCount();
 }
 function updateFilterCount(){
   const n=countWith(fd), btn=document.getElementById('filter-apply-btn');
   if(btn) btn.textContent=n===1?'Show 1 record':`Show ${n.toLocaleString('en-US')} records`;
 }
+window.fdType=function(v){ // the slider stays in place so its capsule can glide
+  if(!fd) return; fd.type=v;
+  const seg=document.querySelector('#filter-body .fseg');
+  seg?.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); segThumb(seg);
+  updateFilterCount();
+};
 window.fdSet=function(k,v,quiet){ if(!fd) return; fd[k]=v; if(k==='dateFrom'||k==='dateTo') fd.datePreset='custom'; if(quiet) updateFilterCount(); else renderFilterSheet(); };
 window.fdPreset=function(k){ if(!fd) return; fd.datePreset=k; if(k!=='custom'){ const [a,b]=datePresetRange(k); fd.dateFrom=a; fd.dateTo=b; } renderFilterSheet(); };
 window.fdAmt=function(which,v,ceil){
@@ -6798,27 +6815,12 @@ const ASSET_VIEW_CURS=['AUD','HKD','USD'];
 const aCur=()=>ASSET_VIEW_CURS.includes(assetDispCur)?assetDispCur:(ASSET_VIEW_CURS.includes(baseCur())?baseCur():'AUD');
 const fmtA=v=>{ const x=v/fxNow(aCur()); return fmt(Math.abs(x)<0.005?0:x,aCur()); };
 function assetNumEls(){ return [...document.querySelectorAll('#settle-body .asset-total,#settle-body .asset-amt')]; }
-function placeAssetThumb(animate){
-  const seg=document.querySelector('#settle-body .asset-cur-seg'); if(!seg) return;
-  const on=seg.querySelector('button.on'), th=seg.querySelector('.acs-thumb'); if(!on||!th) return;
-  const x1=on.offsetLeft-4, w1=on.offsetWidth;
-  const x0=th._x??x1, w0=th._w??w1;
-  th.style.width=w1+'px'; th.style.transform=`translateX(${x1}px)`;
-  th._x=x1; th._w=w1;
-  if(!animate||x0===x1||_reduceMotion()||!th.animate) return;
-  const L=Math.min(x0,x1), span=Math.max(x0+w0,x1+w1)-L, dir=x1>x0?1:-1;
-  th.animate([
-    {transform:`translateX(${x0}px)`,width:w0+'px'},
-    {transform:`translateX(${L}px)`,width:span+'px',offset:.4},
-    {transform:`translateX(${x1+dir*2}px)`,width:w1+'px',offset:.75},
-    {transform:`translateX(${x1}px)`,width:w1+'px'}
-  ],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});
-}
+function placeAssetThumb(animate){ segThumb(document.querySelector('#settle-body .asset-cur-seg'),animate); }
 window.setAssetCur=function(c){
   if(c===aCur()) return;
   const before=assetNumEls().map(e=>e.textContent);
   const seg=document.querySelector('#settle-body .asset-cur-seg');
-  seg?.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  seg?.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.c===c));
   placeAssetThumb(true);
   assetDispCur=c; try{ localStorage.setItem('asset-cur',c); }catch(err){}
   const repaint=()=>{
@@ -6846,7 +6848,7 @@ function renderAssetsSection(){
   // when prices were last fetched (by any device)
   const lastAt=Math.max(Number(assetData.pricesAt)||0,...syms.map(x=>Number(assetData.prices?.[x]?.at)||0));
   if(syms.length&&lastAt) h+=`<div class="asset-prices"><span>${_zh()?'最後更新':'Last updated'} ${new Date(lastAt).toLocaleString(window.UI_LANG==='zh'?'zh-HK':'en-AU',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`;
-  h+=`<div class="asset-cur-seg" role="tablist"><span class="acs-thumb"></span>${ASSET_VIEW_CURS.map(c=>`<button class="${aCur()===c?'on':''}" data-c="${c}" onclick="setAssetCur('${c}')">${c}</button>`).join('')}</div>`;
+  h+=`<div class="seg-ctrl glass-seg asset-cur-seg" role="tablist">${ASSET_VIEW_CURS.map(c=>`<button class="seg-btn${aCur()===c?' active':''}" data-c="${c}" onclick="setAssetCur('${c}')">${c}</button>`).join('')}</div>`;
   people.forEach(pid=>{
     const list=assetList(pid), total=list.reduce((s,a)=>s+assetValue(a),0);
     h+=`<div class="card asset-card">
@@ -6963,17 +6965,14 @@ window.openAssetSheet=function(pid,id){
   });
 };
 
-// capsule switch: the thumb stretches across like liquid, settles on the new option, then the change applies
+// glass switch whose change redraws the page: let the capsule glide over first, then apply
 window.segGo=function(btn,fn){
-  const seg=btn.parentElement, th=seg.querySelector('.ss-thumb'), btns=[...seg.querySelectorAll('button')], to=btns.indexOf(btn), from=+seg.dataset.i;
-  if(to===from||seg._busy) return;
-  btns.forEach(b=>b.classList.toggle('on',b===btn));
-  if(!th?.animate||_reduceMotion()){ seg.dataset.i=to; fn(); return; }
-  seg._busy=true;
-  const w=th.offsetWidth, x0=th.offsetLeft, x1=x0+(to-from)*w;
-  seg.dataset.i=to;
-  th.animate([{left:x0+'px',width:w+'px'},{left:Math.min(x0,x1)+'px',width:(Math.abs(x1-x0)+w)+'px',offset:.45},{left:x1+'px',width:w+'px'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'})
-    .onfinish=()=>{ seg._busy=false; fn(); };
+  const seg=btn.parentElement;
+  if(btn.classList.contains('active')||seg._busy) return;
+  seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b===btn));
+  segThumb(seg);
+  if(_reduceMotion()) return fn();
+  seg._busy=true; setTimeout(()=>{ seg._busy=false; fn(); },480);
 };
 window.setUiLang=function(l){ try{ localStorage.setItem('ui-lang',l); sessionStorage.setItem('ret-tab',JSON.stringify({tab:'settings',y:document.getElementById('page-settings')?.scrollTop||0})); }catch(e){} location.reload(); };
 window.setUiTheme=function(t){ try{ localStorage.setItem('ui-theme',t); }catch(e){} window.UI_THEME=t;
@@ -7016,12 +7015,12 @@ function renderSettings(){
       <div class="settings-row">
         <span class="row-ic blue">${ic('book')}</span>
         <span class="settings-lbl" style="flex:1">Language</span>
-        <div class="set-seg" data-i="${window.UI_LANG==='zh'?1:0}"><span class="ss-thumb"></span><button class="${window.UI_LANG!=='zh'?'on':''}" onclick="segGo(this,()=>setUiLang('en'))">EN</button><button class="${window.UI_LANG==='zh'?'on':''}" onclick="segGo(this,()=>setUiLang('zh'))">中文</button></div>
+        <div class="seg-ctrl glass-seg set-seg"><button class="seg-btn${window.UI_LANG!=='zh'?' active':''}" onclick="segGo(this,()=>setUiLang('en'))">EN</button><button class="seg-btn${window.UI_LANG==='zh'?' active':''}" onclick="segGo(this,()=>setUiLang('zh'))">中文</button></div>
       </div>
       <div class="settings-row" style="border-top:.5px solid var(--sep)">
         <span class="row-ic purple">${ic('sparkles')}</span>
         <span class="settings-lbl" style="flex:1">Theme</span>
-        <div class="set-seg seg3" data-i="${({dark:0,light:1,auto:2})[window.UI_THEME||'dark']??0}"><span class="ss-thumb"></span>${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([v,l])=>`<button class="${(window.UI_THEME||'dark')===v?'on':''}" onclick="segGo(this,()=>setUiTheme('${v}'))">${l}</button>`).join('')}</div>
+        <div class="seg-ctrl glass-seg set-seg seg3">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([v,l])=>`<button class="seg-btn${(window.UI_THEME||'dark')===v?' active':''}" onclick="segGo(this,()=>setUiTheme('${v}'))">${l}</button>`).join('')}</div>
       </div>
     </div>
 
@@ -7096,10 +7095,11 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.41</div>
+      <div>v1.9.42</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
+  body.querySelectorAll('.glass-seg').forEach(c=>segThumb(c,false));
   renderLedgersManage();
 }
 // Drag rows by their handle ([data-drag]) to reorder; onDrop gets the new order of data-id values
