@@ -4045,11 +4045,12 @@ window.selectBox=function(groupId,value){
 let editingLedgerId=null;
 function renderLedgerList(){
   const activeId=currentLedgerId();
-  const rows=(cfg.ledgers||[]).map(l=>`
+  // archived ledgers stay out of the switcher; Settings → Ledgers brings them back
+  const rows=(cfg.ledgers||[]).filter(l=>l&&l.id&&!l.archived).map(l=>`
     <div class="settings-row" onclick="switchLedger('${l.id}')" style="cursor:pointer">
       <span class="settings-lbl" style="font-weight:${l.id===activeId?800:500}">${escapeHtml(l.name)}</span>
       <span style="font-size:var(--fs-small);color:var(--text-3)">${l.baseCurrency}</span>
-      ${l.archived?'<span class="lbl-badge orange">Archived</span>':(l.id===activeId?'<span class="lbl-badge blue">Current</span>':'')}
+      ${l.id===activeId?'<span class="lbl-badge blue">Current</span>':''}
       <span class="settings-arrow">›</span>
     </div>`).join('');
   document.getElementById('ledger-list').innerHTML=rows || `<div class="settings-row"><span class="settings-lbl" style="color:var(--text-2)">No ledgers yet</span></div>`;
@@ -7105,7 +7106,7 @@ function renderSettings(){
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
-      <div>v1.9.51</div>
+      <div>v1.9.52</div>
       <div>Last updated: 2026-12-24</div>
     </div>
   `;
