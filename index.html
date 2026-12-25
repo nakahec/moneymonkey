@@ -2377,7 +2377,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.74';
+window.APP_VER='v1.9.75';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -8338,69 +8338,102 @@ Object.assign(window, {
       if(Math.abs(owed.v)<0.005) hi--;
     }
 
-    const f=v=>fmt(v,bc);
-    const esc=escapeHtml;
-    const nice=d=>d?new Date(d+'T00:00:00').toLocaleDateString(window.UI_LANG==='zh'?'zh-HK':'en-AU',{day:'numeric',month:'short',year:'numeric'}):'—';
-    const short=d=>d?new Date(d+'T00:00:00').toLocaleDateString(window.UI_LANG==='zh'?'zh-HK':'en-AU',{day:'2-digit',month:'short'}):'';
-    // totals by person
+    const f=v=>fmt(v,bc), esc=escapeHtml, z=_zh(), T=(a,b)=>z?a:b, loc=z?'zh-HK':'en-AU';
+    const nice=d=>d?new Date(d+'T00:00:00').toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'}):'';
+    const short=d=>d?new Date(d+'T00:00:00').toLocaleDateString(loc,{day:'2-digit',month:'short'}):'';
+    const from=dateFrom||all[0]?.date||'', to=dateTo||all[all.length-1]?.date||'';
+    const period=from||to?`${nice(from)} – ${nice(to)}`:'—';
+    const years=from.slice(0,4)!==to.slice(0,4); // a period over two years shows the year in every date
     const people=cfg.people.filter(p=>{ const d=personStats[p.id]; return d&&(Math.abs(d.paid)>0.005||Math.abs(d.used)>0.005); });
     const personRows=people.map(p=>{ const d=personStats[p.id], net=Math.round((d.paid-d.used)*100)/100;
       return `<tr><td>${esc(p.name)}</td><td class="r">${f(d.paid)}</td><td class="r">${f(d.used)}</td><td class="r b">${net>0?'+':''}${f(net)}</td></tr>`; }).join('');
-    const sumPaid=people.reduce((a,p)=>a+personStats[p.id].paid,0), sumUsed=people.reduce((a,p)=>a+personStats[p.id].used,0);
-    // entries (expenses and transfers), oldest first
-    const entryRows=all.map(t=>{
-      const amt=`${f(t.baseAmount)}${t.currency!==bc?`<span class="fx"> ${t.currency} ${fmt(t.amount,t.currency)}</span>`:''}`;
-      if(t.type==='transfer') return `<tr class="tr"><td>${short(t.date)}</td><td>${_zh()?'轉帳':'Transfer'}${t.remark?' · '+esc(t.remark):''}</td><td>${esc(personName(t.fromPersonId))}</td><td>${esc(personName(t.toPersonId))}</td><td class="r">${amt}</td></tr>`;
-      return `<tr><td>${short(t.date)}</td><td>${esc(t.itemName||'—')}</td><td>${esc(personName(t.paidByPersonId))}</td><td>${esc((t.usedByPersonIds||[]).map(personName).join(', '))}</td><td class="r">${amt}</td></tr>`;
-    }).join('')||'<tr><td colspan="5" class="none">No records in this period</td></tr>';
+    const nExp=all.filter(t=>t.type==='expense').length, nTr=all.filter(t=>t.type==='transfer').length;
+    // entries, oldest first, with the spending total so far beside each (transfers don't add to it); the date is shown once a day
+    let run=0, day='';
+    const rows=all.map(t=>{
+      const tr=t.type==='transfer'; if(t.type==='expense') run+=t.baseAmount;
+      const date=years?nice(t.date):short(t.date), first=t.date!==day; day=t.date;
+      const note=t.currency!==bc?`<small>${t.currency} ${fmt(t.amount,t.currency)}</small>`:'';
+      const name=tr?T('轉帳','Transfer')+(t.remark?' · '+esc(t.remark):''):esc(t.itemName||'—');
+      const by=esc(personName(tr?t.fromPersonId:t.paidByPersonId)), who=tr?'→ '+esc(personName(t.toPersonId)):esc((t.usedByPersonIds||[]).map(personName).join(', '));
+      const html=d=>`<tr class="${d?'day':''}"><td>${d?date:''}</td><td>${name}${note}</td><td>${by}</td><td>${who}</td><td class="r">${f(t.baseAmount)}</td><td class="r run">${tr?'':f(run)}</td></tr>`;
+      return {html:html(first), top:html(true), run};
+    });
 
-    const html=`<div class="rp">
-<style>
-.rp,.rp *{box-sizing:border-box;margin:0;padding:0}
-.rp{width:794px;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang HK','Noto Sans TC',sans-serif;font-size:10.5px;line-height:1.35;padding:28px 34px 24px}
-.rp-hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #111;padding-bottom:6px}
-.rp-hd b{font-size:16px;letter-spacing:-.2px}
-.rp-hd span{color:#555}
-.rp h2{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#555;font-weight:700;margin:14px 0 4px}
-.rp table{width:100%;border-collapse:collapse}
-.rp th{font-size:8.5px;letter-spacing:.6px;text-transform:uppercase;color:#666;font-weight:700;text-align:left;padding:3px 5px;border-bottom:1px solid #111}
-.rp td{padding:3px 5px;border-bottom:.5px solid #ddd;vertical-align:top}
-.rp tr{break-inside:avoid;page-break-inside:avoid}
-.rp .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rp .b{font-weight:700}
-.rp .tot td{border-top:1px solid #111;border-bottom:none;font-weight:700}
-.rp .fx{color:#777;font-size:9px}
-.rp .tr td{color:#666;font-style:italic}
-.rp .none{text-align:center;color:#777;padding:8px}
-.rp-ppl{width:62%!important}
-.rp-ent td:nth-child(1){width:52px;white-space:nowrap;color:#555}
-.rp-ent td:nth-child(3){width:70px}
-.rp-ent td:nth-child(4){width:150px}
-.rp-ft{margin-top:10px;font-size:8.5px;color:#888;display:flex;justify-content:space-between}
-</style>
-<div class="rp-hd"><b>${esc(ledger.name||'Ledger')}</b><span>${esc(nice(dateFrom))} – ${esc(nice(dateTo))} · ${bc}</span></div>
-<h2>Total by person</h2>
-<table class="rp-ppl"><tr><th>Person</th><th class="r">Paid</th><th class="r">Used</th><th class="r">Net</th></tr>${personRows}<tr class="tot"><td>Total</td><td class="r">${f(sumPaid)}</td><td class="r">${f(sumUsed)}</td><td></td></tr></table>
-<h2>${_zh()?'記錄':'Entries'} · ${all.length}</h2>
-<table class="rp-ent"><tr><th>Date</th><th>Item</th><th>Paid by</th><th>Used by</th><th class="r">Amount</th></tr>${entryRows}<tr class="tot"><td colspan="4">Total spending</td><td class="r">${f(totalExp)}</td></tr></table>
-<div class="rp-ft"><span>${esc(ledger.name||'')}</span><span>${_zh()?'產生於':'Generated'} ${esc(new Date().toLocaleString(window.UI_LANG==='zh'?'zh-HK':'en-AU'))}</span></div>
-</div>`;
+    const css=`.st,.st *{box-sizing:border-box;margin:0;padding:0;font-variant-numeric:normal;font-kerning:none}
+.st{position:relative;width:100%;height:1120px;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang HK','Noto Sans TC',sans-serif;font-size:11px;line-height:1.4;padding:38px 44px 0;overflow:hidden}
+.st-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2.5px solid #111;padding-bottom:12px}
+.st-hd h1{font-size:23px;line-height:1.2;font-weight:700;letter-spacing:-.3px;overflow-wrap:anywhere}
+.st-hd p{font-size:11px;color:#555;margin-top:3px}
+.st-hd table{width:auto;flex-shrink:0;border-collapse:collapse;font-size:10.5px}
+.st-hd td{padding:1.5px 0;white-space:nowrap;text-align:right;font-weight:600}
+.st-hd td:first-child{color:#666;font-weight:400;text-align:left;padding-right:18px}
+.st-bd{height:954px;overflow:hidden}
+.st-sum{display:flex;border:1px solid #111;margin-top:20px}
+.st-sum div{flex:1;padding:11px 14px;border-left:1px solid #ccc}
+.st-sum div:first-child{flex:1.7;border-left:0;background:#111;color:#fff}
+.st-sum span{display:block;font-size:10px;color:#666}
+.st-sum div:first-child span{color:#ccc}
+.st-sum b{display:block;font-size:19px;line-height:1.35}
+.st h2{font-size:12.5px;font-weight:700;margin:22px 0 7px}
+.st .tb{width:100%;border-collapse:collapse}
+.st .tb th{background:#ececec;border-top:1px solid #111;border-bottom:1px solid #111;font-size:10px;font-weight:700;text-align:left;padding:5px 7px}
+.st .tb td{padding:5px 7px;vertical-align:top;overflow-wrap:anywhere}
+.st .ppl td,.st .ent .day td{border-top:.75px solid #d5d5d5}
+.st .tb tr:nth-child(2) td{border-top:0}
+.st .ent{table-layout:fixed;margin-top:20px}
+.st h2+.ent{margin-top:0}
+.st .tb .r{text-align:right;white-space:nowrap}
+.st .b{font-weight:700}
+.st small{display:block;font-size:9.5px;color:#666}
+.st .run{color:#555}
+.st .bf td{color:#555;font-style:italic}
+.st .tot td{border-top:1px solid #111!important;border-bottom:2.5px double #111;font-weight:700;color:#111}
+.st .none{text-align:center;color:#666;padding:20px}
+.st-ft{position:absolute;left:44px;right:44px;bottom:24px;border-top:.75px solid #999;padding-top:7px;font-size:9.5px;color:#666;display:flex;justify-content:space-between}`;
+    const holder=document.createElement('div');
+    holder.style.cssText='position:fixed;left:-10000px;top:0;width:793px;background:#fff;z-index:-1';
+    holder.innerHTML=`<style>${css}</style>`; document.body.appendChild(holder);
+    const pages=[]; let body, ent;
+    const addPage=()=>{
+      const pg=document.createElement('div'); pg.className='st';
+      pg.innerHTML=`<div class="st-hd"><div><h1>${esc(ledger.name||'Ledger')}</h1><p>${T('支出結單','Expense statement')}</p></div><table><tr><td>${T('結單期間','Period')}</td><td>${period}</td></tr><tr><td>${T('貨幣','Currency')}</td><td>${bc}</td></tr><tr><td>${T('頁數','Page')}</td><td class="pn">00 / 00</td></tr></table></div><div class="st-bd"></div><div class="st-ft"><span>${esc(ledger.name||'')}</span><span>${T('產生於','Generated')} ${esc(new Date().toLocaleString(loc,{dateStyle:'medium',timeStyle:'short'}))}</span></div>`;
+      holder.appendChild(pg); pages.push(pg); body=pg.querySelector('.st-bd');
+      body.style.height=(1066-body.offsetTop)+'px'; // a long ledger name makes the header taller
+    };
+    const addTable=()=>{
+      body.insertAdjacentHTML('beforeend',`<table class="tb ent"><colgroup><col style="width:${years?94:70}px"><col><col style="width:84px"><col style="width:122px"><col style="width:86px"><col style="width:90px"></colgroup><tbody><tr><th>${T('日期','Date')}</th><th>${T('項目','Description')}</th><th>${T('付款人','Paid by')}</th><th>${T('使用者','Used by')}</th><th class="r">${T('金額','Amount')}</th><th class="r">${T('累計支出','Total to date')}</th></tr></tbody></table>`);
+      ent=body.lastElementChild.tBodies[0];
+    };
+    const over=()=>body.scrollHeight>body.clientHeight;
+    addPage();
+    body.innerHTML=`<div class="st-sum"><div><span>${T('總支出','Total spending')} (${bc})</span><b>${f(totalExp)}</b></div><div><span>${T('支出筆數','Expenses')}</span><b>${nExp}</b></div><div><span>${T('轉帳筆數','Transfers')}</span><b>${nTr}</b></div></div>${people.length?`<h2>${T('按人總計','Total by person')}</h2><table class="tb ppl"><tr><th>${T('姓名','Name')}</th><th class="r">${T('已付','Paid')}</th><th class="r">${T('已用','Used')}</th><th class="r">${T('淨額','Net')}</th></tr>${personRows}</table>`:''}<h2>${T('交易明細','Transactions')}</h2>`;
+    addTable();
+    const put=(html,top,carried)=>{
+      ent.insertAdjacentHTML('beforeend',html);
+      if(!over()) return;
+      ent.lastElementChild.remove(); addPage(); addTable();
+      ent.insertAdjacentHTML('beforeend',`<tr class="bf"><td></td><td colspan="4">${T('承上頁','Brought forward')}</td><td class="r">${f(carried)}</td></tr>`+top);
+    };
+    rows.forEach((r,i)=>put(r.html,r.top,rows[i-1]?.run||0));
+    if(!rows.length) put(`<tr><td colspan="6" class="none">${T('這段時間沒有記錄','No records in this period')}</td></tr>`,'',0);
+    const tot=`<tr class="tot"><td colspan="4">${T('總支出','Total spending')}</td><td class="r" colspan="2">${bc} ${f(totalExp)}</td></tr>`;
+    put(tot,tot,totalExp);
+    pages.forEach((pg,i)=>{ pg.querySelector('.pn').textContent=`${i+1} / ${pages.length}`; });
 
     // Build a real PDF file (no print dialog): render offscreen, convert with html2pdf, then share or download
     showToast('Creating PDF…');
     try{
       await loadPdfMaker();
-      const holder=document.createElement('div');
-      holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';
-      holder.innerHTML=html; document.body.appendChild(holder);
       const name=`${String(ledger.name||'Ledger').replace(/[\\/:*?"<>|]+/g,'-')} ${dateFrom||''}${dateTo?' to '+dateTo:''}.pdf`.replace(/\s+/g,' ').trim();
-      const blob=await window.html2pdf().set({
-        margin:[6,0,8,0], filename:name, image:{type:'jpeg',quality:0.95},
+      // one picture per page, so a long statement never becomes a picture too tall for the phone
+      let job=window.html2pdf().set({
+        margin:0, filename:name, image:{type:'jpeg',quality:0.95},
         html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794},
-        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-        pagebreak:{mode:['css','legacy'],avoid:['.rp tr']}
-      }).from(holder.firstElementChild).outputPdf('blob');
-      holder.remove();
+        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+      }).from(pages[0]).toPdf();
+      for(const pg of pages.slice(1)) job=job.get('pdf').then(pdf=>{ pdf.addPage(); }).from(pg).toContainer().toCanvas().toPdf();
+      const blob=await job.outputPdf('blob');
       closeSheet('sheet-pdf-export');
       const file=new File([blob],name,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -8411,6 +8444,7 @@ Object.assign(window, {
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       showToast('PDF saved');
     }catch(e){ console.error('PDF export',e); showToast('Couldn’t create the PDF: '+(e?.message||e)); }
+    finally{ holder.remove(); }
   };
 
   // ── SCAN RECEIPT ──────────────────────────────
