@@ -77,7 +77,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.9.11">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=1.9.11">
@@ -1875,6 +1879,17 @@ body::after{content:'';display:block;height:1px}
 .gate-in.wait{gap:16px;padding:0;position:relative} /* same picture as #loading-screen, which it takes over from */
 .gate-in.wait .gate-logo{width:64px;height:64px;margin-bottom:8px}
 .gate-in.wait #gate-msg{position:absolute;top:100%;left:0;right:0;margin-top:16px;text-align:center}
+.sk{display:block;border-radius:6px;background:rgba(var(--ov),.09);animation:sk 1.4s ease-in-out infinite}
+.hero-light .sk{background:rgba(0,0,0,.1)}
+.hero-num .sk{margin-left:auto}
+.sk-row{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.sk-row+.sk-row{border-top:1px solid var(--sep)}
+.sk-row span{flex:1}
+.sk-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0}
+.sk-note{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 12px;font-size:var(--fs-body);color:var(--text-2)}
+.sk-note .btn-sm{flex-shrink:0}
+@keyframes sk{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 .gate-in .gate-note{font-size:var(--fs-small)}
 .gate-in .numpad-action,.gate-in .numpad-action.ok{flex:none!important;width:100%}
 .gate-in .numpad-action:disabled{opacity:.5}
@@ -2438,14 +2453,13 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 </div>
 
 <!-- Excel parser -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <!-- Firebase SDK -->
 <script>
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.86';
+window.APP_VER='v1.9.87';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -2466,19 +2480,17 @@ window.APP_VER='v1.9.86';
 })();
 </script>
 <script type="module">
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
-import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
-import {
-  getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc,
-  getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction,
-  deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence
-} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import {
-  initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged,
-  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, updateProfile, signOut
-} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+// Firebase is fetched after the page is on screen; until then these are empty and db is null
+let initializeApp, getApps,
+  initializeAppCheck, ReCaptchaEnterpriseProvider,
+  getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction, deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence,
+  initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, updateProfile, signOut;
+const loadSdk=()=>Promise.all([
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js').then(m=>({ initializeApp, getApps }=m)),
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js').then(m=>({ initializeAppCheck, ReCaptchaEnterpriseProvider }=m)),
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(m=>({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction, deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence }=m)),
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js').then(m=>({ initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, updateProfile, signOut }=m))
+]);
 
 // ════════════════════════════════════════════════
 // CONSTANTS
@@ -2502,7 +2514,12 @@ const SHARED_LEDGER_BASE_CURRENCY = 'AUD';
 // reCAPTCHA Enterprise site key for App Check (public by design; it only works on the domains listed on the key)
 const RECAPTCHA_SITE_KEY = '6LctiFAuAAAAAPqeV-k1FiZh1xo6cKifTyg5q1Xg';
 const AI_MODEL = 'gemini-3.5-flash-lite';
-let ai=null; // Firebase AI Logic, set in initFb
+let ai=null, fbApp=null, getGenerativeModel=null; // Firebase AI Logic, fetched last or when a scan needs it
+async function aiReady(){
+  if(ai) return;
+  const m=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js'); getGenerativeModel=m.getGenerativeModel;
+  ai=m.getAI(fbApp,{backend:new m.GoogleAIBackend()});
+}
 
 
 // ════════════════════════════════════════════════
@@ -2720,6 +2737,7 @@ window.uiConfirm=uiConfirm; window.uiPrompt=uiPrompt;
 // Every AI call goes through Firebase AI Logic, so no Gemini key is kept in the app.
 async function askGemini(parts){
   if(!navigator.onLine) throw new Error('You’re offline — this needs an internet connection');
+  await aiReady();
   return (await getGenerativeModel(ai,{model:AI_MODEL,generationConfig:{temperature:0}},{timeout:120000}).generateContent(parts)).response;
 }
 function geminiText(j){
@@ -3241,8 +3259,9 @@ function subscribeToMeta(){
   const lid=currentLedgerId();
   metaUnsub = onSnapshot(metaDoc(lid), snap=>{
     if(lid!==currentLedgerId()) return;
-    if(!snap.exists()){ if(!snap.metadata.fromCache) dataHere('meta',lid); else if(booting) showGate('offline'); return; }
-    metaCache[lid]=snap.data()||{};
+    if(!snap.exists()){ if(!snap.metadata.fromCache){ dataHere('meta',lid); renderAll(); } else if(!basicsHere()) setLoadNote('offline'); return; }
+    if(!basicsHere()) window._barsAnim=true;
+    metaCache[lid]=snap.data()||{}; rememberMeta(lid,metaCache[lid]); dataHere('meta',lid);
     const wasReady=bundlesReady(lid);
     applyRemoteMeta(metaCache[lid]);
     if(!wasReady&&bundlesReady(lid)) subscribeToTx();
@@ -3252,12 +3271,12 @@ function subscribeToMeta(){
     renderHistoryStay();
     renderSettle();
     clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
-    dataHere('meta',lid);
     askWhoAmI();
   }, err=>{ console.error('Meta listener error:',err); dataFailed(lid); });
 }
 
 async function initFb(config){
+  await loadSdk();
   try{
     let app;
     const existing=getApps();
@@ -3268,7 +3287,7 @@ async function initFb(config){
       if(location.hostname==='localhost') self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;
       initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),isTokenAutoRefreshEnabled:true});
     }
-    ai=getAI(app,{backend:new GoogleAIBackend()});
+    fbApp=app;
     // keep a copy of the data on the phone so the app works offline; writes queue and sync later
     try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
     catch(e){ db=getFirestore(app); }
@@ -3382,7 +3401,7 @@ async function rulesActive(){
 
 async function onUser(u){
   if(!u){
-    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null; booting=true; arrived.clear();
+    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null; arrived.clear(); clearTimeout(_slowT); clearTimeout(_detailT); _detailsOn=assetsHere=false;
     if(!ls.get(PENDING_JOIN)) return showGate('login');
     showGate('load'); // opened from an invitation link: go in as a guest, then ask for a name
     try{ await signInAnonymously(auth); }catch(e){ console.warn('guest',e); showGate('login'); gateMsg(authError(e)); }
@@ -3393,10 +3412,12 @@ async function onUser(u){
   setMe(u);
   cfg.uid=me.uid; saveCfg();
   setSyncDot(navigator.onLine?'pending':'offline');
+  // the ledger open last time: ask for it now instead of after the list of ledgers
+  const l=cfg.ledgers.find(x=>x.id===cfg.currentLedgerId); if(l&&(l.id!==SHARED_LEDGER_ID||l.migratedAt)) openLedger();
   listenAll();
 }
 function setMe(u){ const g=u.providerData?.[0]||{}, email=u.email||g.email||''; me={uid:u.uid,guest:u.isAnonymous,named:!!(u.displayName||g.displayName||email),email,name:u.displayName||g.displayName||email.split('@')[0]||(_zh()?'訪客':'Guest')}; }
-function listenAll(){ subscribeToUser(); subscribeToLedgers(); subscribeToAssets(); subscribeToKeys(); syncFxRates(); }
+function listenAll(){ subscribeToLedgers(); subscribeToUser(); _detailsOn=false; clearTimeout(_detailT); _detailT=setTimeout(loadDetails,3000); }
 function subscribeToUser(){
   if(userUnsub) userUnsub();
   userUnsub=onSnapshot(myRef(),s=>{ const d=s.data()||{}; ledgerOrder=Array.isArray(d.order)?d.order:[]; if(cfg.ledgers.length){ cfg.ledgers=inMyOrder(cfg.ledgers); saveCfg(); renderSettings(); } },e=>console.warn('user',e));
@@ -3419,7 +3440,10 @@ function subscribeToLedgers(){
   },e=>{ console.warn('ledgers',e); if(denied(e)) noLedgers(); else setSyncDot('err'); });
 }
 function applyLedgers(list,sure){
-  if(sure){ const ids=new Set(list.map(l=>l.id)); cfg.ledgers.filter(l=>!ids.has(l.id)).forEach(l=>forgetLedger(l.id)); }
+  if(sure){ // forget every ledger this account can no longer open, whatever is still kept on the phone
+    const ids=new Set(list.map(l=>l.id)), kept=Object.keys(localStorage).map(k=>[META_CACHE,TX_LOCAL_CACHE_PREFIX].filter(p=>k.startsWith(p)).map(p=>k.slice(p.length))[0]).filter(Boolean);
+    new Set([...cfg.ledgers.map(l=>l.id),...kept]).forEach(id=>{ if(!ids.has(id)) forgetLedger(id); });
+  }
   cfg.ledgers=list;
   if(!list.length){ openedLedger=null; saveCfg(); return noLedgers(); }
   const shared=list.find(l=>l.id===SHARED_LEDGER_ID);
@@ -3443,7 +3467,7 @@ async function noLedgers(){
 }
 function openLedger(){
   openedLedger=currentLedgerId();
-  applyRemoteMeta(metaCache[openedLedger]||{}); // names straight away if it was open before
+  applyRemoteMeta(lastMeta(openedLedger)||{}); watchLoad(); // totals and names from last time
   subscribeToMeta(); subscribeToTx();
 }
 
@@ -3540,7 +3564,7 @@ function saveLedger(l){
 const SCAN_LIMITS=[[60e3,5],[3600e3,20]];
 async function takeScan(){
   const z=_zh();
-  if(!db||!me){ showToast('Connect Firebase first'); return false; }
+  if(!db||!me){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return false; }
   if(!navigator.onLine){ showToast('You’re offline — this needs an internet connection'); return false; }
   try{
     const wait=await runTransaction(db,async t=>{
@@ -3674,10 +3698,12 @@ window.askInvite=async function(){
 };
 
 // ── Signing out leaves nothing of the account on the phone ──
-function forgetLedger(id){ try{ localStorage.removeItem(txCacheKey(id)); }catch(e){} localFullLedgerIds.delete(id); delete metaCache[id]; ls.set(CLEAR_FS,'1'); }
+function forgetLedger(id){
+  if(openedLedger===id){ [metaUnsub,unsub].forEach(f=>f&&f()); metaUnsub=unsub=openedLedger=null; txs=[]; } // or a late answer would write it back
+  ls.set(META_CACHE+id,null); arrived.delete('meta'+id); arrived.delete('tx'+id); try{ localStorage.removeItem(txCacheKey(id)); }catch(e){} localFullLedgerIds.delete(id); delete metaCache[id]; ls.set(CLEAR_FS,'1'); }
 function forgetLocal(){
-  Object.keys(localStorage).filter(k=>k.startsWith(TX_LOCAL_CACHE_PREFIX)).forEach(k=>localStorage.removeItem(k));
-  localFullLedgerIds.clear(); metaCache={}; txs=[]; assetData={people:{},prices:{}};
+  Object.keys(localStorage).filter(k=>k.startsWith(TX_LOCAL_CACHE_PREFIX)||k.startsWith(META_CACHE)).forEach(k=>localStorage.removeItem(k));
+  localFullLedgerIds.clear(); metaCache={}; arrived.clear(); txs=[]; assetData={people:{},prices:{}};
   cfg.ledgers=[]; cfg.currentLedgerId=null; cfg.uid=null; delete cfg.stockApiKey; cfg.bundlesReady={}; saveCfg();
 }
 window.signOutNow=async function(){
@@ -3698,7 +3724,7 @@ window.accountActions=function(){
 };
 
 // ── Full-screen page shown until there is a ledger to open ──
-let gateMode='';
+let gateMode='', _gateT=0;
 const AUTH_OFF=/operation-not-allowed|configuration-not-found|admin-restricted/;
 function authError(e){
   const z=_zh(), c=String(e?.code||'').replace('auth/','');
@@ -3709,21 +3735,41 @@ function authError(e){
     'unauthorized-domain':z?'Firebase 未允許這個網址登入':'Firebase doesn’t allow sign-in from this address'})[c]
     ||(AUTH_OFF.test(c)?(z?'Firebase 未開啟這種登入方式':'This way of signing in is off in Firebase'):(z?`未能登入（${c||'不明'}）`:`Couldn’t sign in (${c||'unknown'})`));
 }
-// After opening the app or signing in, the loading page stays until the ledger's totals and records are here, so it never shows 0.00 first
-let booting=true, _slowT=0; const arrived=new Set();
+// Opening the app: first the page itself, then totals, members and categories ("meta"), then the records ("tx") and the rest.
+// Totals and records from last time are shown straight away; grey blocks stand in for anything not known yet.
+const META_CACHE='splits-meta-v1:', arrived=new Set();
+let loadNote='', _slowT=0, _detailT=0, _detailsOn=false;
+function rememberMeta(lid,d){ ls.set(META_CACHE+lid,JSON.stringify({people:d.people||[],categories:d.categories||[],recurring:d.recurring||[],stats:d.stats||{},bundlesReady:d.bundlesReady||{}})); }
+function lastMeta(lid){ if(!metaCache[lid]){ try{ const d=JSON.parse(ls.get(META_CACHE+lid)); if(d) metaCache[lid]=d; }catch(e){} } return metaCache[lid]; }
+const basicsHere=()=>!!metaCache[currentLedgerId()]||arrived.has('meta'+currentLedgerId());
+const recordsHere=()=>arrived.has('tx'+currentLedgerId())||txs.length>0;
+function setLoadNote(v){ if(loadNote===v) return; loadNote=v; if(!basicsHere()||!recordsHere()) renderAll(); }
+function watchLoad(){ clearTimeout(_slowT); loadNote=''; _slowT=setTimeout(()=>{ if(!basicsHere()||!recordsHere()) setLoadNote(navigator.onLine?'slow':'offline'); },10000); }
 function dataHere(part,lid){
-  if(!booting||lid!==currentLedgerId()) return;
-  arrived.add(part+lid); if(!arrived.has('meta'+lid)||!arrived.has('tx'+lid)) return;
-  booting=false;
-  if(gateMode==='load'||gateMode==='offline'||gateMode==='retry'){ hideGate(); window._barsAnim=true; renderAll(); if(!ls.get(PENDING_JOIN)) askWhoAmI(); }
+  const fresh=!arrived.has(part+lid); arrived.add(part+lid);
+  if(part==='tx') loadDetails();
+  if(lid!==currentLedgerId()||!fresh) return;
+  loadNote=''; if(basicsHere()&&recordsHere()) clearTimeout(_slowT);
 }
-function dataFailed(lid){ if(booting&&lid===currentLedgerId()&&gateMode==='load') showGate('retry'); }
-function hideGate(){ if(booting) return showGate('load'); clearTimeout(_slowT); gateMode=''; document.getElementById('gate').classList.remove('on'); }
+function dataFailed(lid){ if(lid===currentLedgerId()) setLoadNote('failed'); }
+// last: assets, prices, exchange rates and the AI, once this month's records are in (or after 3 seconds)
+function loadDetails(){
+  clearTimeout(_detailT); if(_detailsOn||!db||!me) return; _detailsOn=true;
+  subscribeToAssets(); subscribeToKeys(); syncFxRates(); setTimeout(()=>aiReady().catch(()=>{}),1500);
+}
+function skeleton(kind){
+  const z=_zh(), bar=(w,h=10)=>`<i class="sk" style="width:${w};height:${h}px"></i>`, row=(a,b)=>`<div class="sk-row"><i class="sk sk-dot"></i><span>${bar(a)}</span>${bar(b)}</div>`;
+  const text={slow:z?'網絡較慢，仍在載入。':'The connection is slow. Still loading.',failed:z?'未能載入，資料沒有遺失。':'Couldn’t load. Nothing was lost.',offline:z?'離線中，這部裝置未有這本帳簿的資料。':'You’re offline, and this device has no copy of this ledger yet.'}[loadNote];
+  const rows=[['34%','52px'],['46%','44px'],['28%','60px'],['40%','48px']].map(x=>row(...x)).join('');
+  return `<div class="sk-box" role="status" aria-label="${z?'載入中':'Loading'}">${text?`<div class="sk-note"><span>${text}</span><button class="btn-secondary btn-sm" onclick="location.reload()">${z?'重新載入':'Reload'}</button></div>`:''}
+    ${kind==='summary'?`<div class="card hero-light"><div class="hero-top">${bar('56px')}${bar('28px')}</div><div class="hero-num">${bar('46%',34)}</div><div class="hero-sub"><span></span>${bar('64px',18)}</div></div>`:''}<div class="card">${rows}</div></div>`;
+}
+function hideGate(){ gateMode=''; document.getElementById('gate').classList.remove('on'); }
 function showGate(mode){
   const g=document.getElementById('gate'), z=_zh(); if(gateMode===mode&&g.classList.contains('on')) return;
   gateMode=mode; showApp(); g.classList.add('on');
-  clearTimeout(_slowT);
-  if(mode==='load'&&!_migrating) _slowT=setTimeout(()=>{ gateMsg(_zh()?'網絡較慢，仍在載入。':'The connection is slow. Still loading.'); document.getElementById('gate-msg').insertAdjacentHTML('beforeend',`<br><button class="gate-link" onclick="location.reload()">${_zh()?'重新載入':'Reload'}</button>`); },10000);
+  clearTimeout(_gateT);
+  if(mode==='load'&&!_migrating) _gateT=setTimeout(()=>{ if(gateMode!=='load') return; gateMsg(_zh()?'網絡較慢，仍在載入。':'The connection is slow. Still loading.'); document.getElementById('gate-msg').insertAdjacentHTML('beforeend',`<br><button class="gate-link" onclick="location.reload()">${_zh()?'重新載入':'Reload'}</button>`); },10000);
   const field=(id,label,attrs)=>`<label class="key-field"><span>${label}</span><input id="${id}" ${attrs}></label>`;
   const page=(title,text,rest)=>`<img src="logo.svg" alt="" class="gate-logo"><h1>${title}</h1>${text?`<p>${text}</p>`:''}${rest}<div id="gate-msg" class="key-status" role="alert"></div>`;
   const out=`<button class="gate-link" type="button" onclick="signOutNow()">${z?'登出':'Sign out'} · ${me?.guest?(z?'訪客':'Guest'):escapeHtml(me?.email||'')}</button>`, spin=`<div class="loader"></div>`;
@@ -3807,29 +3853,34 @@ function subscribeToTx(){
     txs=sortTxList(list);
     // Persist merged list to local cache (not marked complete — only the 100 newest were fetched)
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
+    dataHere('tx',ledgerId);
     renderAll();
     setSyncDot('ok');
-    dataHere('tx',ledgerId);
   }, err=>{ console.error(err); setSyncDot('err'); dataFailed(ledgerId); });
 }
 
 function subscribeToBundles(ledgerId){
   const now=new Date(), keys=[-2,-1,0,1,2].map(k=>{ const d=new Date(now.getFullYear(),now.getMonth()+k,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });
   const curKey=keys[2], healed=new Set();
-  const unsubs=keys.map(key=>onSnapshot(bundleRef(ledgerId,key),snap=>{
+  const unsubs=[], answered=new Set(); let othersT=0;
+  // this month first; the months around it follow once it is here
+  const otherMonths=()=>{ clearTimeout(othersT); if(othersT===null) return; othersT=null; keys.filter(k=>k!==curKey).forEach(listen); };
+  const listen=key=>unsubs.push(onSnapshot(bundleRef(ledgerId,key),snap=>{
     if(ledgerId!==currentLedgerId()) return;
     // replace this month's records with the bundle's (covers adds, edits and deletes from any device)
     const fresh=snap.exists()?bundleList(snap,ledgerId):[];
     txs=sortTxList(mergeTxLists((txs||[]).filter(t=>monthKeyOf(t.date)!==key),fresh));
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
+    answered.add(key); if(fresh.length||answered.size===keys.length) dataHere('tx',ledgerId); // a new month may be empty: wait for the others before saying so
+    if(key===curKey) otherMonths();
     renderAll(); setSyncDot('ok');
-    if(key===curKey||!navigator.onLine) dataHere('tx',ledgerId);
     // self-check: if this month's count disagrees with the stats (e.g. a device on an older app version added a record), rebuild just this month
     // records saved by older versions lost their "Added" time in the bundle: rebuild that month from the records once
     const broken=fresh.some(t=>t._created?._methodName||t._updated?._methodName);
-    if(!healed.has(key)&&(key===curKey||broken)){ healed.add(key); healBundleMonth(ledgerId,key,fresh,broken); }
+    if(!healed.has(key)&&arrived.has('meta'+ledgerId)&&(key===curKey||broken)){ healed.add(key); healBundleMonth(ledgerId,key,fresh,broken); }
   },err=>{ console.error(err); setSyncDot('err'); dataFailed(ledgerId); }));
-  unsub=()=>unsubs.forEach(f=>f());
+  listen(curKey); othersT=setTimeout(otherMonths,1500);
+  unsub=()=>{ clearTimeout(othersT); othersT=null; unsubs.forEach(f=>f()); };
 }
 async function healBundleMonth(lid,key,fresh,broken=false){
   try{
@@ -4391,7 +4442,8 @@ async function rebuildBundles(lid,all){
   return Object.keys(byMonth).length;
 }
 async function fbAdd(data){
-  if(!db){showToast('Connect Firebase first');return false;}
+  for(let i=0;!db&&navigator.onLine&&i<50;i++) await new Promise(f=>setTimeout(f,100)); // a record saved right after opening
+  if(!db){showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');return false;}
   if(isLedgerArchived()){ showToast('This ledger is archived — you can’t add transactions'); return false; }
   const ledgerId=currentLedgerId();
   const saved=stripUndefined({...data,ledgerId});
@@ -4450,7 +4502,7 @@ async function fbDel(id){
   renderHistoryStay();
 }
 async function rebuildLedgerStats(mode){
-  if(!db){ showToast('Connect Firebase first'); return; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
   const isRebuild=mode==='stats';
   if(!await uiConfirm(isRebuild?'This reads every record in this ledger once and recalculates the totals.':'This reads every record in this ledger, caches it on this device and rebuilds the summary.',{ok:isRebuild?'Rebuild':'Load all',title:isRebuild?'Rebuild stats?':'Load all records?'})) return;
   showToast(isRebuild?'Rebuilding stats…':'Loading all records…');
@@ -4668,7 +4720,7 @@ window.openFirebaseSheet=function(){
 // Optional Twelve Data key (free at twelvedata.com) — backup source for closing prices when Yahoo can't be reached
 window.setStockApiKey=function(){ const el=document.getElementById('stock-key-input'); if(el) el.value=stockKey; openSheet('sheet-stock'); };
 window.saveStockKey=function(){
-  if(!db||!me) return showToast('Connect Firebase first');
+  if(!db||!me) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
   stockKey=String(document.getElementById('stock-key-input')?.value||'').trim(); delete cfg.stockApiKey; saveCfg();
   setDoc(keysDoc(),{twelveData:stockKey},{merge:true}).catch(e=>{ console.error('keys',e); showToast('Couldn’t save'); });
   closeSheet('sheet-stock'); renderSettings();
@@ -4853,7 +4905,7 @@ window.createLedger=async function(){
     showToast('Ledger updated');
   } else {
     const ok=document.querySelector('#sheet-new-ledger .ok'); if(ok.disabled) return;
-    if(!db||!me) return showToast('Connect Firebase first');
+    if(!db||!me) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
     if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
     ok.disabled=true;
     try{ const id=await addLedger({name,baseCurrency:bc,type}); cfg.currentLedgerId=id; if(cfg.ledgers.some(l=>l.id===id)) switchLedger(id); else saveCfg(); showToast('Ledger created'); }
@@ -6066,7 +6118,8 @@ function renderHistory(keepPage=false){
   }
   const body=document.getElementById('tx-body');
   if(!list.length){
-    if(filterActive && filterLoadInFlight){
+    if(!recordsHere()||(isFuture&&!basicsHere())) body.innerHTML=skeleton('list');
+    else if(filterActive && filterLoadInFlight){
       body.innerHTML=`<div class="empty"><div class="empty-icon">${ic('hourglass')}</div>Loading records</div>`;
     }else{
       body.innerHTML=`<div class="empty"><div class="empty-icon">${ic(isFuture?'calendar':'clipboard')}</div>${isFuture?'No upcoming transactions':'No records found'}${isFuture?'':filterActive||filterRecent||document.getElementById('tx-search')?.value?`<button class="summary-toggle-btn" onclick="clearFilters()">${_zh()?'清除搜尋及篩選':'Clear search and filters'}</button>`:isLedgerArchived()?'':`<span>${_zh()?'按右下角 ＋ 新增一筆':'Tap ＋ to add one'}</span>`}</div>`;
@@ -6401,7 +6454,7 @@ function renderSummary(){
   document.querySelector('.tab-bar')._hold?.();
   { const b=document.getElementById('summary-body'); if(b){ b.classList.toggle('bars-anim',!!window._barsAnim); } window._barsAnim=false; }
   applyLedgerType();
-  if(isTravelLedger()){ renderTrip(document.getElementById('summary-body')); return; }
+  if(isTravelLedger()&&basicsHere()){ renderTrip(document.getElementById('summary-body')); return; }
   const bc=baseCur();
   let label;
   if(statsMode==='month'){
@@ -6411,6 +6464,7 @@ function renderSummary(){
     label=String(statsYear);
   }
   document.getElementById('period-label').textContent=label;
+  if(!basicsHere()){ document.getElementById('summary-body').innerHTML=skeleton('summary'); return; }
   const scope=displayScopeForCurrentPeriod();
   const totalBase=summaryMemberUsedTotal(scope);
   const count=Math.max(0,Number(scope.count||0));
@@ -7395,6 +7449,7 @@ function minSettlements(balances){
   return out.sort((x,y)=>y.amount-x.amount);
 }
 function renderSettle(){
+  if(!basicsHere()){ document.getElementById('settle-body').innerHTML=skeleton('list'); return; }
   const bc=baseCur();
   const scope=allScopeForCurrentLedger();
   const balances={};
@@ -7434,7 +7489,7 @@ function renderSettle(){
   }
   // assets are personal, not per-ledger: show them only on the first ledger in the list
   const firstLedgerId=(cfg.ledgers||[])[0]?.id||SHARED_LEDGER_ID;
-  if(currentLedgerId()===firstLedgerId) html+=renderAssetsSection();
+  if(currentLedgerId()===firstLedgerId) html+=assetsHere?renderAssetsSection():`<div class="sec-label">${_zh()?'資產':'Assets'}</div>`+skeleton('list');
   body.innerHTML=html;
   requestAnimationFrame(()=>placeAssetThumb(false));
 }
@@ -7450,7 +7505,7 @@ const ASSET_TYPES=[
   {id:'investment',label:'Investment',zh:'投資',icon:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>'},
   {id:'other',label:'Other',zh:'其他',icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'}
 ];
-let assetData={people:{},prices:{}}, assetsUnsub=null, _priceTimer=null, _priceBusy=false;
+let assetData={people:{},prices:{}}, assetsHere=false, assetsUnsub=null, _priceTimer=null, _priceBusy=false;
 function assetsDoc(){ return doc(db,'users',me.uid,'data','assets'); }
 // the Twelve Data key is kept in the account, not on the phone: only this account can read it, on all of its devices
 let stockKey='', keysUnsub=null;
@@ -7472,12 +7527,13 @@ function subscribeToAssets(){
   if(!db||!me) return;
   let first=true;
   assetsUnsub=onSnapshot(assetsDoc(),snap=>{
+    assetsHere=true;
     assetData=snap.exists()?(snap.data()||{}):{};
     assetData.people={me:Array.isArray(assetData.items)?assetData.items:[]};
     if(!assetData.prices) assetData.prices={};
     renderSettle();
     if(first){ first=false; refreshAssetPrices(false); }
-  },err=>console.warn('assets',err));
+  },err=>{ console.warn('assets',err); assetsHere=true; renderSettle(); });
   // prices are refreshed once a day; check hourly while the app is open
   clearInterval(_priceTimer);
   _priceTimer=setInterval(()=>{ if(document.visibilityState==='visible') refreshAssetPrices(false); },60*60*1000);
@@ -7626,7 +7682,7 @@ function renderAssetsSection(){
   return h;
 }
 async function saveAssetList(pid,list){
-  if(!db){ showToast('Connect Firebase first'); return false; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return false; }
   assetData.people[pid]=list; renderSettle();
   try{ await setDoc(assetsDoc(),{items:stripUndefined(list),updatedAt:serverTimestamp()},{merge:true}); return true; }
   catch(e){ console.error('save assets',e); showToast('Couldn’t save: '+(e?.code||e?.message||e)); return false; }
@@ -7805,13 +7861,13 @@ function renderSettings(){
       <div class="settings-row" onclick="openEntitySheet('person')" style="cursor:pointer;border-top:.5px solid var(--sep)">
         <span class="row-ic blue">${ic('users')}</span>
         <span class="settings-lbl" style="flex:1">People</span>
-        <span class="settings-val">${cfg.people.length}</span>
+        <span class="settings-val">${basicsHere()?cfg.people.length:''}</span>
         <span class="settings-arrow">›</span>
       </div>
       <div class="settings-row" onclick="openEntitySheet('category')" style="cursor:pointer;border-top:.5px solid var(--sep)">
         <span class="row-ic purple">${ic('tag')}</span>
         <span class="settings-lbl" style="flex:1">Categories</span>
-        <span class="settings-val">${cfg.categories.length}</span>
+        <span class="settings-val">${basicsHere()?cfg.categories.length:''}</span>
         <span class="settings-arrow">›</span>
       </div>
     </div>
@@ -7941,7 +7997,7 @@ window.togglePersonVisibility=async function(id, visible){
 };
 
 window.forceReloadSharedMeta=async function(){
-  if(!db){ showToast('Connect Firebase first'); return; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
   await syncSharedMeta();
   renderSettings(); renderEntityList(); renderDetailChips(); renderSummary(); renderHistory(); renderSettle();
   showToast('Reloaded people and categories');
@@ -8040,7 +8096,7 @@ window.addEntity=async function(){
   const input=document.getElementById('entity-input');
   const name=String(input.value||'').trim().replace(/\s+/g,' ');
   if(!name) return;
-  if(!db){ showToast('Connect Firebase first'); return; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
   try{
     await mutateEntityList(type, (list)=>{
       if(list.some(e=>normalizeEntityName(e.name)===normalizeEntityName(name))){
@@ -8067,7 +8123,7 @@ window.addEntity=async function(){
 };
 window.startRename=async function(type,id){
   type=normalizeEntityType(type);
-  if(!db){ showToast('Connect Firebase first'); return; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
   const current=entityLocalArray(type).find(e=>e.id===id);
   if(!current) return;
   // categories are bilingual: in English mode Rename changes the English name, in Chinese mode the Chinese name
@@ -8130,7 +8186,7 @@ window.startCategoryStyle=function(id){
   openSheet('sheet-category-style');
 };
 window.saveCategoryStyle=async function(){
-  if(!db){ showToast('Connect Firebase first'); return; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
   const id=categoryStyleId;
   const nextIcon=ICONS[categoryStyleIcon]?categoryStyleIcon:'tag';
   const nextColor=String(categoryStyleColor||randomCategoryColor()).trim();
@@ -8146,7 +8202,7 @@ window.saveCategoryStyle=async function(){
 };
 window.removeEntity=async function(type,id){
   type=normalizeEntityType(type);
-  if(!db){ showToast('Connect Firebase first'); return; }
+  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
   const current=entityLocalArray(type).find(e=>e.id===id);
   if(!current) return;
   if(!await uiConfirm('Old transactions keep its ID but may show “?”.',{ok:'Remove',danger:true,title:`Remove “${current.name}”?`})) return;
@@ -8244,7 +8300,7 @@ function downloadCsvFile(filename, csv){
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
 }
 window.exportCurrentLedgerCsv=async function(){
-  if(!db) return showToast('Connect Firebase first');
+  if(!db) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
   if(!await uiConfirm('Export reads every transaction in this ledger once. Continue?',{ok:'Export'})) return;
   setSyncDot('pending');
   try{
@@ -8257,7 +8313,7 @@ window.exportCurrentLedgerCsv=async function(){
   }catch(e){ console.error(e); setSyncDot('err'); showToast('Export failed'); }
 };
 window.exportAllLedgersCsv=async function(){
-  if(!db) return showToast('Connect Firebase first');
+  if(!db) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
   const ledgers=(cfg.ledgers||[]).filter(l=>l&&l.id);
   if(!ledgers.length) return showToast('No ledgers to export');
   if(!await uiConfirm(`This downloads one CSV for each of ${ledgers.length} ledgers and reads all transactions once. Continue?`,{ok:'Export'})) return;
@@ -8391,7 +8447,7 @@ function normalizeImportRow(row){
   };
 }
 async function importRows(rows){
-  if(!db) return showToast('Connect Firebase first');
+  if(!db) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
   if(isLedgerArchived()) return showToast('This ledger is archived — you can’t import');
   // Import must use the latest Firebase people/categories so names match existing shared IDs.
   await syncSharedMeta();
@@ -8422,11 +8478,18 @@ async function importRows(rows){
 window.openImportExcel=function(){
   document.getElementById('excel-import-input')?.click();
 };
+let _xlsx=null;
+function loadXlsx(){
+  if(window.XLSX) return Promise.resolve();
+  return _xlsx||(_xlsx=new Promise((ok,no)=>{ const e=document.createElement('script'); e.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; e.onload=ok;
+    e.onerror=()=>{ e.remove(); _xlsx=null; no(new Error(_zh()?'未能載入匯入工具，請檢查網絡':'Couldn’t load the import tool. Check your connection.')); }; document.head.appendChild(e); }));
+}
 window.handleExcelImport=async function(input){
   const file=input.files?.[0];
   input.value='';
   if(!file) return;
   try{
+    await loadXlsx();
     const buf=await file.arrayBuffer();
     let rows=[];
     if(file.name.toLowerCase().endsWith('.csv')){
@@ -8792,20 +8855,23 @@ Object.assign(window, {
   document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
   npCur=baseCur();
 
-  // the copy on this phone; the loading page covers it until Firebase (or its offline copy) has answered
+  // show the page with what this phone remembers; Firebase is fetched afterwards
   const cached=loadTxLocalCache(currentLedgerId());
   if(cached.length) txs=cached;
   window._barsAnim=true;
   const link=INVITE_HASH.test(location.hash)&&location.hash;
   window.addEventListener('hashchange',()=>{ if(INVITE_HASH.test(location.hash)) location.reload(); });
   if(link){ history.replaceState(null,'',location.pathname+location.search); const err=takeInvite(link); if(err) setTimeout(()=>showToast(err),600); }
-  if(!cfg.fbConfig) showGate('connect'); else showGate('load');
+  if(!cfg.uid||!cfg.ledgers.length) showGate('load'); else { applyRemoteMeta(lastMeta(currentLedgerId())||{}); watchLoad(); showApp(); }
   renderAll();
   requestAnimationFrame(()=>{ moveTabIndicator(false); moveSegThumb(false); });
 
   // Connect Firebase in background
   if(cfg.fbConfig){
-    initFb(cfg.fbConfig).then(ok=>{ if(!ok) showGate('connect'); }).catch(e=>{ console.error('Init error:',e); setSyncDot('err'); showGate('retry'); });
+    const failed=g=>{ setSyncDot('err'); if(gateMode==='load') showGate(navigator.onLine?g:'offline'); else setLoadNote(navigator.onLine?'failed':'offline'); };
+    // after a frame, so the page is painted before the Firebase files are run
+    requestAnimationFrame(()=>setTimeout(()=>initFb(cfg.fbConfig).then(ok=>{ if(!ok) failed('connect'); }).catch(e=>{ console.error('Init error:',e); failed('retry'); }),0));
+    window.addEventListener('online',()=>{ if(!db) location.reload(); });
   } else {
     setSyncDot('err');
   }
@@ -9064,7 +9130,7 @@ Object.assign(window, {
     ov.classList.remove('open'); setTimeout(()=>ov.remove(),220);
   };
   window.openScanReceipt=function(mode){
-    if(!ai){ showToast('Connect Firebase first'); return; }
+    if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
     const inp=document.getElementById(mode==='camera'?'scan-camera-input':'scan-photo-input');
     inp.value='';
     scanSharedCurrency=baseCur();
@@ -9319,7 +9385,7 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
   window.setScanCurrency=function(c){ scanSharedCurrency=c; markScanDuplicates(false); renderScanConfirm(); };
 
   window.aiCompleteItemNames=async function(){
-    if(!ai){ showToast('Connect Firebase first'); return; }
+    if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
     const btn=document.getElementById('scan-complete-btn');
     if(btn){ btn.disabled=true; btn.innerHTML=ic('sparkles','lead')+'Completing…'; }
     try{
@@ -9532,7 +9598,7 @@ Items: ${JSON.stringify(items)}`;
       if(isCsvFile(file)){
         parsed=parseBankCsv(await file.text(), bc);
       } else {
-      if(!ai) throw new Error('Firebase not connected');
+      if(!db) throw new Error('Firebase not connected');
       if(!await takeScan()) return closeSheet('sheet-bank-stmt');
       const b64=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=e=>res(e.target.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
       const prompt=`Bank statement parser. Return ONLY a JSON array, no markdown, no explanation. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is.
@@ -9836,7 +9902,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
   };
 
   async function prefillBankCategories(toAdd){
-    if(!ai||!cfg.categories.length) return;
+    if(!db||!cfg.categories.length) return;
     const catNames=cfg.categories.map(c=>c.name).join(', ');
     const items=toAdd.map((item,idx)=>({index:idx,name:item._itemName||item.description}));
     const prompt=`You are categorizing bank transactions. Available categories: ${catNames}.
