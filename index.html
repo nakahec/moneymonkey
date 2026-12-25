@@ -609,7 +609,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .btn-primary,.btn-secondary,.btn-danger{border:none;outline:none;cursor:pointer;touch-action:manipulation;transition:transform .05s,opacity .05s}
 .btn-primary:active,.btn-secondary:active,.btn-danger:active{transform:scale(.98);opacity:.86}
 .btn-primary{background:var(--accent);color:var(--on-accent);font-weight:800}
-.btn-secondary{background:var(--accent-light);color:var(--accent);font-weight:800}
+.btn-secondary{background:var(--accent-light);color:var(--accent-ink);font-weight:800}
 .btn-danger{background:var(--red-light);color:var(--red);font-weight:800}
 .color-palette{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 16px}
 .color-dot{height:40px;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:pointer;position:relative;transition:transform .06s}
@@ -1862,6 +1862,39 @@ body::after{content:'';display:block;height:1px}
 :is(.tx-btn,.trend-go,.btn-sm){position:relative;height:var(--btn-sm);padding:0 14px;border-radius:var(--radius-sm);font-size:var(--fs-small);font-weight:400;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 :is(#app,.overlay,body) :is(.nav-btn,.period-btn,.cat-summary-nav-btn,.pk-nav,.search-side){position:relative;width:var(--btn-sm);height:var(--btn-sm);flex-shrink:0;border-radius:50%}
 :is(.btn-sm,.pk-nav)::before{content:'';position:absolute;inset:-5px}
+/* ── Log in / join page, and who can use a ledger ── */
+#gate{position:fixed;inset:0;z-index:190;background:var(--bg);display:none;overflow-y:auto}
+#gate.on{display:flex}
+.gate-in{width:min(360px,calc(100% - 40px));margin:auto;padding:calc(var(--safe-t) + 24px) 0 calc(var(--safe-b) + 24px);display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.gate-logo{width:56px;height:56px;border-radius:16px;align-self:center}
+.gate-in h1{margin:0;text-align:center;font-size:var(--fs-title);font-weight:700}
+.gate-in p{margin:0;text-align:center;font-size:var(--fs-body);line-height:1.6;color:var(--text-2)}
+.gate-in form{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.gate-in .loader{align-self:center}
+.gate-in .numpad-action,.gate-in .numpad-action.ok{flex:none!important;width:100%}
+.gate-in .numpad-action:disabled{opacity:.5}
+.gate-link{align-self:center;min-height:44px;padding:0 12px;font-size:var(--fs-body);color:var(--accent-ink);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gate-in .key-status:empty{min-height:0;margin:0}
+#gate-msg .gate-link{display:inline-flex;align-items:center}
+.gate-link+.gate-link{margin-top:-12px}
+.gate-steps{margin:0;padding:0;list-style:none;counter-reset:s;background:var(--surface-solid);border-radius:var(--radius);box-shadow:var(--card-shadow)}
+.gate-steps li{counter-increment:s;display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:var(--fs-body);line-height:1.5}
+.gate-steps li+li{border-top:1px solid var(--sep)}
+.gate-steps li::before{content:counter(s);flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-light);color:var(--accent-ink);font-size:var(--fs-small);font-weight:700}
+.gate-steps .btn-sm{margin-left:auto;flex-shrink:0;text-decoration:none}
+.acc-lbl{padding:0 24px 8px;font-size:var(--fs-small);color:var(--text-2)}
+#sheet-access{z-index:215}
+#sheet-access .person-avatar{background:var(--accent-light);color:var(--accent-ink)}
+.acc-code{padding:14px 16px!important}
+.acc-top{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-small);color:var(--text-2)}
+#nl-access .row-ic{width:28px;height:28px;border-radius:50%;background:rgba(var(--ov),.07);color:var(--text-2);display:flex;align-items:center;justify-content:center}
+#nl-access .row-ic .ic{width:16px;height:16px}
+.acc-num{font-family:var(--num);font-size:24px;font-weight:700;letter-spacing:2px;padding:8px 0 12px}
+.acc-acts{display:flex;gap:8px}
+.btn-secondary.acc-del{background:var(--red-light);color:var(--red)}
+.acc-foot{display:flex;gap:8px;padding:4px 16px calc(12px + var(--safe-b))}
+.numpad-action.ok.acc-leave{background:var(--red);color:#2b0605}
+.acc-join{padding:0 16px 12px}
 .skins{display:flex;margin-right:-8px}
 .skin{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .skin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(var(--ov),.22)}
@@ -1878,6 +1911,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 </head>
 <body>
 
+<div id="gate"></div>
 <div id="loading-screen">
   <img src="logo.svg" alt="" style="width:64px;height:64px;margin-bottom:8px;border-radius:16px">
   <div class="loader"></div>
@@ -2197,10 +2231,20 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         <button class="seg-btn" data-v="USD" onclick="setLedgerCur('USD')">USD</button>
       </div>
     </div>
+    <div class="sheet-inner" id="nl-access"><div class="settings-row" role="button" onclick="openAccess(editingLedgerIdNow())"><span class="row-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6"/></svg></span><span class="settings-lbl" style="flex:1" data-zh="共用帳簿">Share this ledger</span><span class="settings-val" id="nl-access-n"></span><span class="settings-arrow">›</span></div></div>
     <div style="padding:12px">
       <button onclick="createLedger()" class="numpad-action ok" style="width:100%">Save ledger</button>
     </div>
     <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- Who can use a ledger, and invitations -->
+<div class="overlay" id="sheet-access">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="access-title" data-raw></div>
+    <div id="access-body"></div>
   </div>
 </div>
 
@@ -2244,6 +2288,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-handle"></div>
     <div class="sheet-title">Ledgers</div>
     <div class="sheet-inner ent-list" id="ledger-sort"></div>
+    <div class="acc-join"><button class="btn-secondary btn-sm" onclick="askInvite()" data-zh="輸入邀請碼">Enter an invitation code</button></div>
     <div style="padding:0 16px 12px;display:flex;gap:8px">
       <button onclick="closeSheet('sheet-ledgers')" class="numpad-action cancel" style="background:rgba(var(--ov),0.077);color:var(--text-2);border:none">Close</button>
       <button onclick="closeSheet('sheet-ledgers');openNewLedgerSheet()" class="numpad-action ok" style="background:var(--accent);color:var(--on-accent);border:none">＋ New ledger</button>
@@ -2405,7 +2450,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.79';
+window.APP_VER='v1.9.80';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -2430,9 +2475,13 @@ import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12
 import {
   getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc,
-  getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction,
-  deleteField, FieldPath, documentId, increment
+  getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction,
+  deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import {
+  initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
 // ════════════════════════════════════════════════
 // CONSTANTS
@@ -2447,7 +2496,7 @@ function randomCategoryColor(){ return CATEGORY_COLORS[Math.floor(Math.random()*
 function stableCategoryColor(id,name){ return CATEGORY_COLORS[hashString(id||name)%CATEGORY_COLORS.length]; }
 function cleanEmoji(v){ return String(v||'').trim().slice(0,4); }
 
-// Force every device/user to read and write the same Firestore ledger.
+// The first ledger, from before there were accounts; it keeps its old id.
 const SHARED_LEDGER_ID = 'shared-ledger';
 const SHARED_LEDGER_NAME = '共同帳簿';
 let recurringRules=[];
@@ -2477,31 +2526,10 @@ function saveCfg(){
   localStorage.setItem(CFG_KEY, JSON.stringify(localCopy));
   applyLedgerType();
 }
-function saveCurrentLedgerState(){
-  saveCfg();
-  if(db) saveSharedMeta().catch(console.error);
-}
-
-// Initialize required ledger only. Do not auto-create people/categories.
 function seedDefaults(){
-  cfg.people = Array.isArray(cfg.people) ? cfg.people : [];
-  cfg.categories = Array.isArray(cfg.categories) ? cfg.categories : [];
-
-  // Keep all local ledgers instead of replacing them. Ensure the original shared ledger exists.
-  cfg.ledgers = Array.isArray(cfg.ledgers) ? cfg.ledgers.filter(l=>l&&l.id) : [];
-  if(!cfg.ledgers.some(l=>l.id===SHARED_LEDGER_ID)){
-    cfg.ledgers.unshift({
-      id: SHARED_LEDGER_ID,
-      name: SHARED_LEDGER_NAME,
-      baseCurrency: SHARED_LEDGER_BASE_CURRENCY,
-      archived: false,
-      archivedAt: null
-    });
-  }
-  if(!cfg.currentLedgerId || !cfg.ledgers.some(l=>l.id===cfg.currentLedgerId)){
-    cfg.currentLedgerId = SHARED_LEDGER_ID;
-  }
-  saveCfg();
+  cfg.people=Array.isArray(cfg.people)?cfg.people:[];
+  cfg.categories=Array.isArray(cfg.categories)?cfg.categories:[];
+  cfg.ledgers=Array.isArray(cfg.ledgers)?cfg.ledgers.filter(l=>l&&l.id):[];
 }
 // ════════════════════════════════════════════════
 // UUID + FMT HELPERS
@@ -2738,15 +2766,15 @@ async function fetchFxYahoo(currency,date){
 
 // ── Exchange rates ──────────────────────────────────────────────
 // Rates are stored as "1 unit of X = n AUD" per date (cfg.fxRates[date][X]) and cross-computed for other bases.
-// They're shared through Firestore (ledgers/shared-ledger/meta/fx), topped up by any device,
+// They're kept in Firestore (users/{uid}/data/fx), topped up by any of this account's devices,
 // so phones rarely need to call a rate service — and never wait long when they do.
 const FX_ANCHOR=SHARED_LEDGER_BASE_CURRENCY; // AUD
-const fxDoc=()=>doc(db,'ledgers',SHARED_LEDGER_ID,'meta','fx');
+const fxDoc=()=>doc(db,'users',me.uid,'data','fx');
 let _fxPending={}, _fxPushT=null;
 function queueFxShare(date,cur,rate){
   ((_fxPending[date]||(_fxPending[date]={})))[cur]=Number(rate);
   clearTimeout(_fxPushT);
-  _fxPushT=setTimeout(()=>{ if(!db) return; const rates=_fxPending; _fxPending={}; setDoc(fxDoc(),{rates,updatedAt:serverTimestamp()},{merge:true}).catch(e=>console.warn('fx share',e)); },1500);
+  _fxPushT=setTimeout(()=>{ if(!db||!me) return; const rates=_fxPending; _fxPending={}; setDoc(fxDoc(),{rates,updatedAt:serverTimestamp()},{merge:true}).catch(e=>console.warn('fx share',e)); },1500);
 }
 // nearest stored AUD rate on or before `date`, at most `maxDays` earlier (covers weekends/holidays)
 function nearRawFx(cur,date,maxDays=5){
@@ -2810,7 +2838,7 @@ async function ensureFxRateForDate(currency,date,{force=false,quiet=true,maxWait
 }
 // Load the shared rate table once (1 read), then make sure today's rates exist (one call for all currencies)
 async function syncFxRates(){
-  if(!db) return;
+  if(!db||!me) return;
   try{
     const snap=await getDoc(fxDoc());
     const rates=snap.exists()?(snap.data().rates||{}):{};
@@ -2980,7 +3008,7 @@ function removeLocalTx(id, ledgerId=currentLedgerId()){
 
 function ledgerCol(){ return collection(db,'ledgers',currentLedgerId(),'transactions'); }
 function ledgerDoc(txId){ return doc(db,'ledgers',currentLedgerId(),'transactions',txId); }
-function sharedMetaDoc(){ return doc(db,'ledgers',SHARED_LEDGER_ID,'meta','config'); }
+function sharedMetaDoc(){ return metaDoc(currentLedgerId()); } // this ledger's people, categories, recurring expenses and totals
 
 function normalizeEntityType(type){
   return (type === 'person' || type === 'people') ? 'person' : 'category';
@@ -3058,14 +3086,6 @@ function findCategoryByName(name){
 
 // Firebase wins, so a rename / archive / currency change made on another phone shows up here
 // (and isn't overwritten by this phone's old copy). Ledgers that only exist locally are kept.
-function mergeById(localItems=[], remoteItems=[]){
-  const map=new Map();
-  [...remoteItems,...localItems].forEach(item=>{
-    if(item?.id) map.set(item.id,{...item,...(map.get(item.id)||{})});
-  });
-  return [...map.values()];
-}
-
 function stripUndefined(value){
   if(Array.isArray(value)) return value.map(stripUndefined).filter(v=>v!==undefined);
   // only rebuild plain objects: Firestore values such as serverTimestamp(), Timestamp and Date must stay as they are,
@@ -3116,69 +3136,21 @@ function cleanMetaCategories(categories=[]){
     });
   }).filter(c=>c.name);
 }
-async function saveSharedMeta(){
-  if(!db) return;
-  // IMPORTANT: people/categories are managed only by the dedicated entity functions below.
-  // This function intentionally does NOT write people/categories, so ledger/stats saves
-  // cannot accidentally overwrite names with stale local memory.
-  cfg.ledgers = cleanMetaLedgers(cfg.ledgers||[]);
-  if(!cfg.ledgers.some(l=>l.id===SHARED_LEDGER_ID)){
-    cfg.ledgers.unshift({id:SHARED_LEDGER_ID,name:SHARED_LEDGER_NAME,baseCurrency:SHARED_LEDGER_BASE_CURRENCY,archived:false,archivedAt:null});
-  }
-  const currentLedger = cfg.ledgers.find(l=>l.id===SHARED_LEDGER_ID) || {
-    id: SHARED_LEDGER_ID,
-    name: SHARED_LEDGER_NAME,
-    baseCurrency: SHARED_LEDGER_BASE_CURRENCY,
-    archived: false,
-    archivedAt: null
-  };
-  const payload = stripUndefined({
-    ledgers: cfg.ledgers,
-    // Stats are saved by persistStats() with updateDoc so stale nested category/person
-    // fields are fully replaced, not recursively merged.
-    // Keep legacy field for older deployed builds.
-    ledger: currentLedger,
-    updatedAt: serverTimestamp()
-  });
-  await setDoc(sharedMetaDoc(), payload, {merge:true});
-}
-
 function applyRemoteMeta(data={}){
-  if(data.bundlesReady&&typeof data.bundlesReady==='object') cfg.bundlesReady=data.bundlesReady;
-  // Firebase meta/config is the only source of truth for people/categories.
+  const lid=currentLedgerId();
+  cfg.bundlesReady={...(cfg.bundlesReady||{}),...(data.bundlesReady||{})};
+  // Firebase is the only source of truth for people/categories.
   cfg.people = cleanMetaPeople(Array.isArray(data.people) ? data.people : []);
   cfg.categories = cleanMetaCategories(Array.isArray(data.categories) ? data.categories : []);
-  ledgerStats = data.stats || {};
+  ledgerStats = {...ledgerStats,[lid]:data.stats?.[lid]||makeEmptyStats()};
   recurringRules = Array.isArray(data.recurring) ? data.recurring.filter(r=>r&&r.id) : [];
-
-  let remoteLedgers = Array.isArray(data.ledgers) ? data.ledgers.filter(l=>l&&l.id) : [];
-  if(!remoteLedgers.length && data.ledger?.id) remoteLedgers=[data.ledger];
-  cfg.ledgers = mergeById(cfg.ledgers||[], remoteLedgers);
-  if(!cfg.ledgers.some(l=>l.id===SHARED_LEDGER_ID)){
-    cfg.ledgers.unshift({id:SHARED_LEDGER_ID,name:SHARED_LEDGER_NAME,baseCurrency:SHARED_LEDGER_BASE_CURRENCY,archived:false,archivedAt:null});
-  }
-  if(!cfg.currentLedgerId || !cfg.ledgers.some(l=>l.id===cfg.currentLedgerId)) cfg.currentLedgerId=SHARED_LEDGER_ID;
   saveCfg();
 }
 
 async function syncSharedMeta(){
-  if(!db) return;
-  const ref=sharedMetaDoc();
-  const snap=await getDoc(ref);
-  if(snap.exists()){
-    applyRemoteMeta(snap.data()||{});
-  } else {
-    cfg.people = [];
-    cfg.categories = [];
-    await setDoc(ref, stripUndefined({
-      people: [],
-      categories: [],
-      ledgers: cleanMetaLedgers(cfg.ledgers||[]),
-      stats: ledgerStats||{},
-      ledger: currentLedger(),
-      updatedAt: serverTimestamp()
-    }), {merge:true});
-  }
+  if(!db||!openedLedger) return;
+  const snap=await getDoc(sharedMetaDoc());
+  if(snap.exists()) applyRemoteMeta(snap.data()||{});
 }
 
 async function loadEntityStateFromFirebase(){
@@ -3245,18 +3217,20 @@ function repaintAfterEntityChange(){
 function subscribeToMeta(){
   if(metaUnsub) metaUnsub();
   if(!db) return;
-  subscribeToAssets();
-  metaUnsub = onSnapshot(sharedMetaDoc(), snap=>{
-    if(snap.exists()){
-      applyRemoteMeta(snap.data()||{});
-      renderSettings();
-      renderDetailChips();
-      renderSummary();
-      renderHistoryStay();
-      renderSettle();
-      document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
-      clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
-    }
+  const lid=currentLedgerId();
+  metaUnsub = onSnapshot(metaDoc(lid), snap=>{
+    if(!snap.exists()||lid!==currentLedgerId()) return;
+    metaCache[lid]=snap.data()||{};
+    const wasReady=bundlesReady(lid);
+    applyRemoteMeta(metaCache[lid]);
+    if(!wasReady&&bundlesReady(lid)) subscribeToTx();
+    renderSettings();
+    renderDetailChips();
+    renderSummary();
+    renderHistoryStay();
+    renderSettle();
+    clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
+    askWhoAmI();
   }, err=>{ console.error('Meta listener error:',err); });
 }
 
@@ -3269,12 +3243,11 @@ async function initFb(config){
     // keep a copy of the data on the phone so the app works offline; writes queue and sync later
     try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
     catch(e){ db=getFirestore(app); }
+    if(ls.get(CLEAR_FS)){ ls.set(CLEAR_FS,null); await clearIndexedDbPersistence(db).catch(e=>console.warn('clear',e)); } // data of a signed-out account or a ledger left behind
     setSyncDot(navigator.onLine?'pending':'offline');
-    try{ await syncSharedMeta(); }catch(e){ console.warn('Meta sync deferred (offline?)',e); }
-    subscribeToMeta();
-    syncFxRates();
-    setSyncDot(navigator.onLine?'ok':'offline');
-    subscribeToTx();
+    try{ auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}); }catch(e){ auth=getAuth(app); }
+    auth.languageCode=_zh()?'zh-HK':'en';
+    await new Promise(done=>onAuthStateChanged(auth,u=>{ done(); onUser(u).catch(e=>console.error('user',e)); }));
     return true;
   }catch(e){
     console.error('Firebase error:',e);
@@ -3282,6 +3255,456 @@ async function initFb(config){
     return false;
   }
 }
+
+// ════════════════════════════════════════════════
+// ACCOUNTS & ACCESS — who is signed in, which ledgers they can open, invitations
+//   ledgers/{id}            name, currency… + ownerUid, memberUids[], members{uid:{name,personId}}
+//   ledgers/{id}/meta/main  this ledger's own people, categories, recurring expenses and totals
+//   users/{uid}/data/*      private to one account: assets, exchange rates
+//   invites/{code}          one use, 7 days
+// The Firestore rules (accessRules) enforce all of this on the server; the app only shows the result.
+// ════════════════════════════════════════════════
+let auth=null, me=null, ledgersUnsub=null, userUnsub=null, ledgerOrder=[], openedLedger=null, metaCache={}, _regName='', _migrating=false, _asked=false;
+const PENDING_JOIN='pending-join', CLAIM='claim-uid', CLEAR_FS='fs-clear';
+const LEDGER_SETTINGS=['name','baseCurrency','type','budgets','archived','archivedAt'];
+const ledgerRef=lid=>doc(db,'ledgers',lid);
+const myRef=()=>doc(db,'users',me.uid);
+const metaDoc=lid=>doc(db,'ledgers',lid,'meta','main');
+const ls={get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } },set:(k,v)=>{ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} }};
+const randomId=(n,abc)=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>abc[b%abc.length]).join('');
+const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 letters and digits that can't be mistaken for each other
+const showCode=c=>c.slice(0,5)+'-'+c.slice(5);
+const denied=e=>e?.code==='permission-denied';
+const isOwner=l=>!!me&&l?.ownerUid===me.uid;
+const myEntry=(l=currentLedger())=>(me&&l?.members?.[me.uid])||null;
+const consoleUrl=path=>`https://console.firebase.google.com/project/${encodeURIComponent(cfg.fbConfig?.projectId||'')}/${path}`;
+
+function accessRules(owner){ return `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function ledger(l) { return get(/databases/$(database)/documents/ledgers/$(l)).data; }
+
+    // your own settings and assets
+    match /users/{u}/{rest=**} {
+      allow read, write: if signedIn() && me() == u;
+    }
+
+    // a ledger: who can open it, plus its name and settings
+    match /ledgers/{l} {
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      function changed() { return now().diff(was()).affectedKeys(); }
+      function onlyMyEntry() { return now().members.diff(was().members).affectedKeys().hasOnly([me()]); }
+      function isIn() { return me() in was().memberUids; }
+      function editSettings() {
+        return isIn() && changed().hasOnly(['name', 'baseCurrency', 'type', 'budgets', 'archived', 'archivedAt', 'migratedAt', 'updatedAt']);
+      }
+      function editMyEntry() {
+        return isIn() && changed().hasOnly(['members']) && onlyMyEntry() && me() in now().members;
+      }
+      function ownerRemoves() {
+        return was().ownerUid == me() && changed().hasOnly(['memberUids', 'members'])
+          && me() in now().memberUids && was().memberUids.hasAll(now().memberUids);
+      }
+      function leave() {
+        return isIn() && was().ownerUid != me() && changed().hasOnly(['memberUids', 'members'])
+          && onlyMyEntry() && now().memberUids == was().memberUids.removeAll([me()]);
+      }
+      function join() {
+        let path = /databases/$(database)/documents/invites/$(now().members[me()].code);
+        let invite = get(path).data;
+        return !isIn() && changed().hasOnly(['memberUids', 'members'])
+          && onlyMyEntry() && now().memberUids == was().memberUids.concat([me()])
+          && invite.ledgerId == l && invite.usedBy == null && invite.expiresAt > request.time
+          && getAfter(path).data.usedBy == me();
+      }
+      allow get: if signedIn() && (resource == null || isIn());
+      allow list: if signedIn() && isIn();
+      allow create: if signedIn() && now().ownerUid == me() && now().memberUids == [me()]
+        && now().members.keys().hasOnly([me()])
+        && (l.matches('l-[a-z0-9]{20}') || me() == '${owner}');
+      allow update: if signedIn() && (editSettings() || editMyEntry() || ownerRemoves() || leave() || join());
+
+      // records, categories, members and totals
+      match /{kind}/{id} {
+        allow read, write: if signedIn() && me() in ledger(l).memberUids;
+      }
+    }
+
+    // invitation codes: made by the ledger's owner, used once, valid for 7 days
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.createdBy == me();
+      allow create: if signedIn() && code.matches('[A-Z2-9]{10}')
+        && request.resource.data.createdBy == me() && request.resource.data.usedBy == null
+        && request.resource.data.expiresAt <= request.time + duration.value(8, 'd')
+        && ledger(request.resource.data.ledgerId).ownerUid == me();
+      allow update: if signedIn() && resource.data.usedBy == null && request.resource.data.usedBy == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt']);
+      allow delete: if signedIn() && resource.data.createdBy == me();
+    }
+  }
+}`; }
+// true: our rules are live; false: the database is still open; null: can't tell (offline)
+async function rulesActive(){
+  try{ await getDocFromServer(doc(db,'ledgers','rules-check','meta','main')); return false; }
+  catch(e){ return denied(e)?true:null; }
+}
+
+async function onUser(u){
+  if(!u){
+    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=unsub=null; openedLedger=null;
+    showGate(gateMode==='register'?'register':ls.get(PENDING_JOIN)?'register':'login'); return;
+  }
+  if(cfg.uid&&cfg.uid!==u.uid) forgetLocal();
+  if(!cfg.uid) cfg.ledgers=[]; // the list kept on this phone from before accounts
+  me={uid:u.uid,email:u.email||'',name:u.displayName||_regName||String(u.email||'').split('@')[0]};
+  cfg.uid=me.uid; saveCfg();
+  setSyncDot(navigator.onLine?'pending':'offline');
+  listenAll();
+}
+function listenAll(){ subscribeToUser(); subscribeToLedgers(); subscribeToAssets(); syncFxRates(); }
+function subscribeToUser(){
+  if(userUnsub) userUnsub();
+  userUnsub=onSnapshot(myRef(),s=>{ const d=s.data()||{}; ledgerOrder=Array.isArray(d.order)?d.order:[]; if(cfg.ledgers.length){ cfg.ledgers=inMyOrder(cfg.ledgers); saveCfg(); renderSettings(); } },e=>console.warn('user',e));
+}
+const inMyOrder=list=>{ const at=id=>{ const i=ledgerOrder.indexOf(id); return i<0?1e6:i; }; return [...list].sort((a,b)=>at(a.id)-at(b.id)||(b.id===SHARED_LEDGER_ID)-(a.id===SHARED_LEDGER_ID)||String(a.name).localeCompare(String(b.name))); };
+function ledgerFromDoc(d){
+  const x=d.data()||{};
+  return {...cleanMetaLedgers([{...x,id:d.id}])[0],ownerUid:x.ownerUid||'',memberUids:x.memberUids||[],members:x.members||{},migratedAt:x.migratedAt||null};
+}
+function subscribeToLedgers(){
+  if(ledgersUnsub) ledgersUnsub();
+  let last='';
+  ledgersUnsub=onSnapshot(query(collection(db,'ledgers'),where('memberUids','array-contains',me.uid)),{includeMetadataChanges:true},snap=>{
+    const sure=!snap.metadata.fromCache;
+    if(!sure&&snap.empty){ if(!navigator.onLine&&!cfg.ledgers.length) showGate('offline'); return; }
+    // a ledger made here a moment ago can't be read until the server has it
+    const list=inMyOrder(snap.docs.filter(d=>!d.metadata.hasPendingWrites||cfg.ledgers.some(l=>l.id===d.id)).map(ledgerFromDoc)), sig=sure+JSON.stringify(list);
+    if(sig===last) return; last=sig;
+    applyLedgers(list,sure);
+  },e=>{ console.warn('ledgers',e); if(denied(e)) noLedgers(); else setSyncDot('err'); });
+}
+function applyLedgers(list,sure){
+  if(sure){ const ids=new Set(list.map(l=>l.id)); cfg.ledgers.filter(l=>!ids.has(l.id)).forEach(l=>forgetLedger(l.id)); }
+  cfg.ledgers=list;
+  if(!list.length){ openedLedger=null; saveCfg(); return noLedgers(); }
+  const shared=list.find(l=>l.id===SHARED_LEDGER_ID);
+  if(shared&&isOwner(shared)&&!shared.migratedAt){ if(sure) moveOldData(); else showGate(navigator.onLine?'load':'offline'); return; }
+  if(!list.some(l=>l.id===cfg.currentLedgerId)) cfg.currentLedgerId=(list.find(l=>!l.archived)||list[0]).id;
+  saveCfg(); hideGate();
+  if(openedLedger!==currentLedgerId()) openLedger(); else renderAll();
+  document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
+  renderSettings(); if(document.getElementById('sheet-access').classList.contains('open')){ renderAccess(); if(isOwner(cfg.ledgers.find(l=>l.id===accessId))) loadInvites(); } // someone may have used a code
+  if(sure&&ls.get(PENDING_JOIN)) joinLedger(ls.get(PENDING_JOIN)); else askWhoAmI();
+}
+// Signed in, but no ledger to open: a new account, or an owner whose database still has the old open rules
+async function noLedgers(){
+  const active=await rulesActive();
+  if(!me||cfg.ledgers.length) return;
+  if(active===null) return showGate('offline');
+  if(!active){ ls.set(CLAIM,me.uid); return showGate('rules'); }
+  if(ls.get(CLAIM)===me.uid&&await claimOldData()) return;
+  if(ls.get(PENDING_JOIN)){ if(await joinLedger(ls.get(PENDING_JOIN))) return; }
+  showGate('start');
+}
+function openLedger(){
+  openedLedger=currentLedgerId();
+  applyRemoteMeta(metaCache[openedLedger]||{}); // names straight away if it was open before
+  subscribeToMeta(); subscribeToTx();
+}
+
+// ── Moving the data from before accounts existed (once, by the person who published the rules) ──
+const newLedgerDoc=(l,personId=null)=>stripUndefined({...Object.fromEntries(LEDGER_SETTINGS.map(k=>[k,l[k]??null])),ownerUid:me.uid,memberUids:[me.uid],members:{[me.uid]:{name:me.name,personId}}});
+async function claimOldData(){
+  try{ await setDoc(ledgerRef(SHARED_LEDGER_ID),newLedgerDoc({name:SHARED_LEDGER_NAME,baseCurrency:SHARED_LEDGER_BASE_CURRENCY,type:'daily',budgets:{},archived:false})); ls.set(CLAIM,null); listenAll(); return true; } // the old rules had turned the listeners away
+  catch(e){ if(denied(e)) ls.set(CLAIM,null); console.warn('claim',e); return false; }
+}
+async function moveOldData(){
+  if(_migrating) return; _migrating=true; showGate('load');
+  try{
+    const old=(await getDocFromServer(doc(db,'ledgers',SHARED_LEDGER_ID,'meta','config'))).data()||{};
+    let list=cleanMetaLedgers(old.ledgers?.length?old.ledgers:old.ledger?[old.ledger]:[]);
+    if(!list.some(l=>l.id===SHARED_LEDGER_ID)) list.unshift(cleanMetaLedgers([{id:SHARED_LEDGER_ID,name:SHARED_LEDGER_NAME}])[0]);
+    for(const l of list){
+      const ref=ledgerRef(l.id);
+      if(l.id===SHARED_LEDGER_ID) await updateDoc(ref,Object.fromEntries(LEDGER_SETTINGS.map(k=>[k,l[k]??null])));
+      else if(!(await getDocFromServer(ref)).exists()) await setDoc(ref,newLedgerDoc(l));
+      if((await getDocFromServer(metaDoc(l.id))).exists()) continue;
+      await setDoc(metaDoc(l.id),stripUndefined({
+        people:cleanMetaPeople(old.people||[]), categories:old.categories?.length?cleanMetaCategories(old.categories):defaultCategories(),
+        recurring:(old.recurring||[]).filter(r=>r&&(r.ledgerId||SHARED_LEDGER_ID)===l.id),
+        stats:old.stats?.[l.id]?{[l.id]:old.stats[l.id]}:{}, bundlesReady:old.bundlesReady?.[l.id]?{[l.id]:old.bundlesReady[l.id]}:{},
+        updatedAt:serverTimestamp()
+      }));
+    }
+    const fx=(await getDocFromServer(doc(db,'ledgers',SHARED_LEDGER_ID,'meta','fx'))).data();
+    if(fx?.rates) await setDoc(fxDoc(),{rates:fx.rates},{merge:true});
+    await setDoc(myRef(),{order:list.map(l=>l.id)},{merge:true});
+    await updateDoc(ledgerRef(SHARED_LEDGER_ID),{migratedAt:Date.now()}); // last: a half-done move starts again
+    showToast(_zh()?`已整理 ${list.length} 本帳簿`:`${list.length} ledgers are ready`);
+  }catch(e){ console.error('move old data',e); showGate('retry'); }
+  finally{ _migrating=false; }
+}
+// Assets used to be visible to everyone; each person takes theirs into their own account
+async function takeOldAssets(pid){
+  try{
+    const ref=doc(db,'ledgers',SHARED_LEDGER_ID,'meta','assets'), old=(await getDocFromServer(ref)).data(), list=old?.people?.[pid];
+    if(!Array.isArray(list)||!list.length) return;
+    const mine=(await getDocFromServer(assetsDoc())).data()?.items||[], have=new Set(mine.map(a=>a.id));
+    await setDoc(assetsDoc(),stripUndefined({items:[...mine,...list.filter(a=>!have.has(a.id))],prices:old.prices||{},pricesAt:old.pricesAt||null}),{merge:true});
+    await updateDoc(ref,new FieldPath('people',pid),deleteField());
+  }catch(e){ console.warn('old assets',e); }
+}
+
+// ── Which member am I? ──
+async function askWhoAmI(){
+  const l=currentLedger(), mine=myEntry(l);
+  if(!mine||mine.personId||_asked||!metaCache[l.id]||document.getElementById('gate').classList.contains('on')) return;
+  _asked=true;
+  const taken=new Set(Object.values(l.members).map(m=>m.personId).filter(Boolean)), free=cfg.people.filter(p=>!taken.has(p.id)), z=_zh();
+  const {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${z?'你是哪位成員？':'Which member are you?'}</div>
+    ${free.map(p=>`<button data-p="${escapeHtml(p.id)}"><span class="person-avatar" style="background:${p.color}20;color:${p.color}">${escapeHtml(p.name.charAt(0))}</span><span class="ent-name">${escapeHtml(p.name)}</span></button>`).join('')}
+    <button data-p="">${ic('plus')}<span class="ent-name">${z?'新增「':'Add “'}${escapeHtml(me.name)}${z?'」':'”'}</span></button></div>`);
+  ov.addEventListener('click',async e=>{ const b=e.target.closest('[data-p]'); if(!b) return; close();
+    try{
+      let pid=b.dataset.p;
+      if(!pid) pid=await mutateEntityList('person',list=>{ const p=newPerson(list); list.push(p); return p.id; });
+      const name=cfg.people.find(p=>p.id===pid)?.name||me.name;
+      // the ledgers moved from the old version share member ids, so one answer covers them all
+      for(const x of cfg.ledgers.filter(x=>x.members?.[me.uid]&&!x.members[me.uid].personId&&(x.id===l.id||(b.dataset.p&&isOwner(x)&&metaHasPerson(x,l))))) await updateDoc(ledgerRef(x.id),new FieldPath('members',me.uid,'personId'),pid,new FieldPath('members',me.uid,'name'),name);
+      if(cfg.ledgers.some(x=>x.id===SHARED_LEDGER_ID)) await takeOldAssets(pid);
+      repaintAfterEntityChange();
+    }catch(e){ console.error('who am i',e); showToast('Couldn’t save'); }
+  });
+}
+const metaHasPerson=(x,l)=>!x.id.startsWith('l-')&&!l.id.startsWith('l-');
+function newPerson(list=[]){
+  let name=me.name, i=1; const used=new Set(list.map(p=>normalizeEntityName(p.name)));
+  while(used.has(normalizeEntityName(name))) name=me.name+' '+(++i);
+  return {id:'person-'+randomId(12,'abcdefghijklmnopqrstuvwxyz234567'),name,color:COLORS[list.length%COLORS.length],main:list.some(p=>p.main)?undefined:(list.length?undefined:true)};
+}
+const defaultCategories=()=>cleanMetaCategories([['食飯','Dining'],['超市','Groceries'],['交通','Transport'],['購物','Shopping'],['娛樂','Entertainment'],['日用品','Household'],['其他','Other']].map(([n,en])=>({id:slugId('cat',n),name:n,nameEn:en})));
+
+// ── Ledgers ──
+async function addLedger(settings){
+  const id='l-'+randomId(20,'abcdefghijklmnopqrstuvwxyz234567'), person={...newPerson([]),main:true};
+  const cats=cfg.categories.length?cleanMetaCategories(cfg.categories):defaultCategories();
+  await setDoc(ledgerRef(id),newLedgerDoc({...settings,budgets:{},archived:false},person.id));
+  await setDoc(metaDoc(id),stripUndefined({people:[person],categories:cats,recurring:[],stats:{},bundlesReady:{},updatedAt:serverTimestamp()}));
+  return id;
+}
+function saveLedger(l){
+  if(!db||!l) return;
+  fire(updateDoc(ledgerRef(l.id),stripUndefined({...Object.fromEntries(LEDGER_SETTINGS.map(k=>[k,l[k]??null])),updatedAt:serverTimestamp()})),'record edit');
+}
+
+// ── AI scans: at most 5 a minute and 20 an hour for each account, counted across its devices ──
+const SCAN_LIMITS=[[60e3,5],[3600e3,20]];
+async function takeScan(){
+  const z=_zh();
+  if(!db||!me){ showToast('Connect Firebase first'); return false; }
+  if(!navigator.onLine){ showToast('You’re offline — this needs an internet connection'); return false; }
+  try{
+    const wait=await runTransaction(db,async t=>{
+      const ref=doc(db,'users',me.uid,'data','scans'), now=Date.now();
+      const at=((await t.get(ref)).data()?.at||[]).filter(x=>x>now-3600e3&&x<=now+60e3).sort((a,b)=>a-b);
+      const w=Math.max(...SCAN_LIMITS.map(([ms,n])=>{ const inside=at.filter(x=>x>now-ms); return inside.length>=n?inside[inside.length-n]+ms-now:0; }));
+      if(w<=0) t.set(ref,{at:[...at,now]});
+      return w;
+    });
+    if(wait<=0) return true;
+    const sec=Math.ceil(wait/1000), min=Math.ceil(wait/60e3);
+    showToast(wait>60e3?(z?`每小時最多掃描 20 次，請 ${min} 分鐘後再試`:`20 scans an hour at most. Try again in ${min} min`):(z?`每分鐘最多掃描 5 次，請 ${sec} 秒後再試`:`5 scans a minute at most. Try again in ${sec} s`));
+  }catch(e){ console.warn('scan limit',e); showToast(z?'未能連線，請檢查網絡':'Can’t connect. Check your network.'); }
+  return false;
+}
+
+// ── Invitations ──
+const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+// the link also carries the Firebase address, so a new phone needs nothing else
+function inviteLink(code){
+  const c=cfg.fbConfig||{};
+  return `${location.origin}${location.pathname}#join=${code}.${b64(JSON.stringify({apiKey:c.apiKey,authDomain:c.authDomain,projectId:c.projectId,appId:c.appId}))}`;
+}
+function readInvite(text){
+  const t=String(text||''), m=t.match(/#join=([A-Z2-9]{10})(?:\.([\w-]+))?/);
+  if(m){ let config=null; try{ config=m[2]?JSON.parse(unb64(m[2])):null; }catch(e){} return {code:m[1],config}; }
+  const code=t.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  return new RegExp(`^[${CODE_ABC}]{10}$`).test(code)?{code,config:null}:null;
+}
+// an invitation opened or pasted: remember the code, connect if this phone has no Firebase yet
+function takeInvite(text){
+  const inv=readInvite(text), z=_zh();
+  if(!inv) return z?'邀請碼不正確':'That code isn’t right';
+  if(inv.config?.projectId){
+    if(!cfg.fbConfig){ cfg.fbConfig=inv.config; saveCfg(); }
+    else if(cfg.fbConfig.projectId!==inv.config.projectId) return z?'這個邀請屬於另一個 Firebase':'This invitation is for a different Firebase';
+  } else if(!cfg.fbConfig) return z?'請貼上完整的邀請連結':'Paste the whole invitation link';
+  ls.set(PENDING_JOIN,inv.code); return '';
+}
+async function joinLedger(code){
+  ls.set(PENDING_JOIN,null);
+  const z=_zh();
+  try{
+    const ref=doc(db,'invites',code), s=await getDocFromServer(ref), inv=s.data();
+    if(!inv) throw {msg:z?'找不到這個邀請碼':'That code doesn’t exist'};
+    const have=cfg.ledgers.find(l=>l.id===inv.ledgerId);
+    if(have){ switchLedger(have.id); showToast(z?'你已加入這本帳簿':'You’re already in this ledger'); return true; }
+    if(inv.usedBy) throw {msg:z?'這個邀請碼已使用':'That code has been used'};
+    if(txMillis(inv.expiresAt)<Date.now()) throw {msg:z?'這個邀請碼已過期':'That code has expired'};
+    const b=writeBatch(db);
+    b.update(ref,{usedBy:me.uid,usedAt:serverTimestamp()});
+    b.update(ledgerRef(inv.ledgerId),{memberUids:arrayUnion(me.uid),[`members.${me.uid}`]:{name:me.name,personId:null,code}});
+    cfg.currentLedgerId=inv.ledgerId; _asked=false;
+    await b.commit();
+    showToast(z?'已加入帳簿':'You’re in'); return true;
+  }catch(e){ console.warn('join',e); showToast(e.msg||(z?'未能加入帳簿':'Couldn’t join the ledger')); return false; }
+}
+let _invites=[];
+window.openAccess=function(id=currentLedgerId()){
+  accessId=id; _invites=[]; closeSheet('sheet-new-ledger'); closeSheet('sheet-ledger'); renderAccess(); openSheet('sheet-access');
+  if(isOwner(cfg.ledgers.find(l=>l.id===id))) loadInvites();
+};
+let accessId=null;
+async function loadInvites(){
+  try{ const s=await getDocs(query(collection(db,'invites'),where('createdBy','==',me.uid)));
+    _invites=s.docs.map(d=>({code:d.id,...d.data()})).filter(i=>i.ledgerId===accessId&&!i.usedBy&&txMillis(i.expiresAt)>Date.now()); renderAccess(); }
+  catch(e){ console.warn('invites',e); }
+}
+function renderAccess(){
+  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), box=document.getElementById('access-body'); if(!l) return closeSheet('sheet-access');
+  document.getElementById('access-title').textContent=l.name;
+  const own=isOwner(l);
+  box.innerHTML=`<div class="acc-lbl">${z?'可使用這本帳簿的帳戶':'Accounts that can use this ledger'}</div>
+    <div class="sheet-inner">${(l.memberUids||[]).map(u=>{ const m=l.members[u]||{}, role=[u===l.ownerUid?(z?'擁有人':'Owner'):'',u===me.uid?(z?'你':'You'):''].filter(Boolean).join(' · ');
+      return `<div class="ent-row"><span class="person-avatar ent-ic">${escapeHtml(String(m.name||'?').charAt(0))}</span><span class="ent-main"><span class="ent-name">${escapeHtml(m.name||'?')}</span>${role?`<span class="ent-alt">${role}</span>`:''}</span>
+        ${own&&u!==me.uid?`<button class="btn-secondary btn-sm acc-del" onclick="removeAccess('${u}')">${z?'移除':'Remove'}</button>`:''}</div>`; }).join('')}</div>
+    ${own?`${_invites.map(i=>`<div class="sheet-inner acc-code"><div class="acc-top"><span>${z?'邀請碼':'Invitation code'}</span><span>${z?`${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}前有效`:`Until ${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}`}</span></div>
+        <div class="acc-num">${showCode(i.code)}</div>
+        <div class="acc-acts"><button class="btn-primary btn-sm" onclick="shareInvite('${i.code}')">${z?'分享邀請':'Share invitation'}</button><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
+      <p class="ent-note">${z?'每個邀請碼只限一人使用，7 日內有效。加入後可以新增、更改及刪除記錄。':'Each code works for one person, for 7 days. They can then add, change and delete records.'}</p>
+      <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="makeInvite()">${z?'產生邀請碼':'Create code'}</button></div>`
+    :`<div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok acc-leave" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button></div>`}`;
+}
+window.makeInvite=async function(){
+  const code=randomId(10,CODE_ABC), inv={ledgerId:accessId,createdBy:me.uid,usedBy:null,expiresAt:new Date(Date.now()+7*864e5)};
+  if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
+  try{ await setDoc(doc(db,'invites',code),{...inv,createdAt:serverTimestamp()}); _invites.unshift({code,...inv}); renderAccess(); }
+  catch(e){ console.error('invite',e); showToast('Couldn’t save'); }
+};
+window.cancelInvite=async function(code){ try{ await deleteDoc(doc(db,'invites',code)); _invites=_invites.filter(i=>i.code!==code); renderAccess(); }catch(e){ showToast('Couldn’t save'); } };
+window.shareInvite=async function(code){
+  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), url=inviteLink(code);
+  const text=z?`邀請你加入帳簿「${l.name}」。開啟連結並註冊就可以使用。邀請碼：${showCode(code)}（只限一人，7 日內有效）`:`Join the ledger “${l.name}”: open the link and sign up. Code: ${showCode(code)} (one person, 7 days)`;
+  if(navigator.share){ try{ await navigator.share({text,url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(z?'已複製邀請':'Invitation copied'); }catch(e){ uiDialog({title:showCode(code),message:url,cancel:''}); }
+};
+window.removeAccess=async function(uid){
+  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), n=l.members[uid]?.name||'?';
+  if(!await uiConfirm(z?'對方將不能再開啟這本帳簿，已有記錄會保留。':'They won’t be able to open this ledger. Records stay.',{ok:'Remove',danger:true,title:z?`移除「${n}」？`:`Remove “${n}”?`})) return;
+  try{ await updateDoc(ledgerRef(l.id),'memberUids',arrayRemove(uid),new FieldPath('members',uid),deleteField()); }catch(e){ console.error(e); showToast('Couldn’t save'); }
+};
+window.leaveLedger=async function(){
+  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh();
+  if(!await uiConfirm(z?'離開後要有新的邀請碼才可以再加入。已有記錄會保留。':'You’ll need a new code to join again. Records stay.',{ok:z?'離開':'Leave',danger:true,title:z?`離開「${l.name}」？`:`Leave “${l.name}”?`})) return;
+  try{ await updateDoc(ledgerRef(l.id),'memberUids',arrayRemove(me.uid),new FieldPath('members',me.uid),deleteField()); closeSheet('sheet-access'); }catch(e){ console.error(e); showToast('Couldn’t save'); }
+};
+window.askInvite=async function(){
+  const z=_zh(), v=await uiDialog({title:z?'輸入邀請碼':'Enter the code',message:z?'亦可貼上整條邀請連結':'Or paste the whole invitation link',ok:z?'加入':'Join',input:''}); if(!v) return;
+  const err=takeInvite(v); if(err) return showToast(err);
+  closeSheet('sheet-ledgers'); closeSheet('sheet-ledger'); joinLedger(ls.get(PENDING_JOIN));
+};
+
+// ── Signing out leaves nothing of the account on the phone ──
+function forgetLedger(id){ try{ localStorage.removeItem(txCacheKey(id)); }catch(e){} localFullLedgerIds.delete(id); delete metaCache[id]; ls.set(CLEAR_FS,'1'); }
+function forgetLocal(){
+  Object.keys(localStorage).filter(k=>k.startsWith(TX_LOCAL_CACHE_PREFIX)).forEach(k=>localStorage.removeItem(k));
+  localFullLedgerIds.clear(); metaCache={}; txs=[]; assetData={people:{},prices:{}};
+  cfg.ledgers=[]; cfg.currentLedgerId=null; cfg.uid=null; cfg.bundlesReady={}; saveCfg();
+}
+window.signOutNow=async function(){
+  const z=_zh();
+  if(!await uiConfirm(pendingWrites?(z?'尚有更改未同步，登出後將會遺失。':'Some changes haven’t synced yet and will be lost.'):(z?'這部裝置上的帳簿資料會清除，再登入就會下載。':'Ledger data on this device is cleared; sign in to get it back.'),{ok:z?'登出':'Sign out',danger:true,title:z?'登出？':'Sign out?'})) return;
+  try{ await signOut(auth); }catch(e){ return showToast(z?'登出失敗':'Couldn’t sign out'); }
+  forgetLocal(); ls.set(CLEAR_FS,'1'); location.reload();
+};
+window.accountActions=function(){
+  const z=_zh(), {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${escapeHtml(me?.email||'')}</div>
+    <button data-a="pw">${ic('edit')}${z?'更改密碼':'Change password'}</button>
+    <button data-a="out" class="danger">${ic('x')}${z?'登出':'Sign out'}</button>
+    <button data-a="cancel" class="cancel">Cancel</button></div>`);
+  ov.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; close();
+    if(b.dataset.a==='pw') sendPasswordResetEmail(auth,me.email).then(()=>showToast(z?'已傳送電郵，請按連結更改密碼':'Check your email for the link')).catch(e=>showToast(authError(e)));
+    if(b.dataset.a==='out') setTimeout(signOutNow,120);
+  });
+};
+
+// ── Full-screen page shown until there is a ledger to open ──
+let gateMode='';
+function authError(e){
+  const z=_zh(), c=String(e?.code||'').replace('auth/','');
+  return ({'email-already-in-use':z?'這個電郵已註冊，請登入':'That email is registered. Log in instead.','invalid-email':z?'電郵格式不正確':'That email isn’t valid','weak-password':z?'密碼太簡單，最少 8 個字':'Use at least 8 characters',
+    'missing-password':z?'請輸入密碼':'Enter a password','missing-email':z?'請先輸入電郵':'Enter your email first','too-many-requests':z?'嘗試次數太多，請稍後再試':'Too many tries. Wait a while.','network-request-failed':z?'未能連線，請檢查網絡':'Can’t connect. Check your network.',
+    'user-disabled':z?'這個帳戶已停用':'This account is disabled','operation-not-allowed':z?'Firebase 未開啟電郵登入':'Email sign-in is off in Firebase','configuration-not-found':z?'Firebase 未開啟電郵登入':'Email sign-in is off in Firebase'})[c]
+    ||(/credential|password|user-not-found/.test(c)?(z?'電郵或密碼不正確':'Wrong email or password'):(z?`未能登入（${c||'不明'}）`:`Couldn’t sign in (${c||'unknown'})`));
+}
+function hideGate(){ gateMode=''; document.getElementById('gate').classList.remove('on'); }
+function showGate(mode){
+  const g=document.getElementById('gate'), z=_zh(); if(gateMode===mode&&g.classList.contains('on')) return;
+  gateMode=mode; showApp(); g.classList.add('on');
+  const field=(id,label,attrs)=>`<label class="key-field"><span>${label}</span><input id="${id}" ${attrs}></label>`;
+  const page=(title,text,rest)=>`<img src="logo.svg" alt="" class="gate-logo"><h1>${title}</h1>${text?`<p>${text}</p>`:''}${rest}<div id="gate-msg" class="key-status" role="alert"></div>`;
+  const out=`<button class="gate-link" type="button" onclick="signOutNow()">${z?'登出':'Sign out'} · ${escapeHtml(me?.email||'')}</button>`, spin=`<div class="loader"></div>`;
+  const inviting=!!ls.get(PENDING_JOIN);
+  g.innerHTML='<div class="gate-in">'+({
+    load:()=>page(z?'準備中…':'Getting ready…','',spin),
+    offline:()=>page(z?'離線中':'You’re offline',z?'第一次使用需要網絡。':'The first time needs an internet connection.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
+    retry:()=>page(z?'未能完成':'That didn’t finish',z?'資料沒有遺失，可以再試。':'Nothing was lost. You can try again.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
+    connect:()=>page(z?'開始使用':'Get started',z?'貼上你收到的邀請連結。':'Paste the invitation link you received.',
+      `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請連結':'Invitation link','autocomplete="off" autocapitalize="off" spellcheck="false"')}<button class="numpad-action ok">${z?'繼續':'Continue'}</button></form><button class="gate-link" onclick="openFirebaseSheet()">${z?'用自己的 Firebase':'Use my own Firebase'}</button>`),
+    login:()=>page(z?'登入':'Log in','',
+      `<form onsubmit="gateLogin(event)">${field('g-email',z?'電郵':'Email','type="email" name="email" autocomplete="username" required')}${field('g-pass',z?'密碼':'Password','type="password" name="password" autocomplete="current-password" required')}<button class="numpad-action ok">${z?'登入':'Log in'}</button></form>
+      <button class="gate-link" onclick="gateReset()">${z?'忘記密碼':'Forgot password'}</button><button class="gate-link" onclick="showGate('register')">${z?'未有帳戶？註冊':'New here? Sign up'}</button>`),
+    register:()=>page(z?'註冊':'Sign up',inviting?(z?'註冊後會自動加入帳簿。':'You’ll join the ledger after signing up.'):'',
+      `<form onsubmit="gateRegister(event)">${field('g-name',z?'名稱':'Name','name="name" autocomplete="given-name" maxlength="30" required')}${field('g-email',z?'電郵':'Email','type="email" name="email" autocomplete="username" required')}${field('g-pass',z?'密碼（最少 8 個字）':'Password (8 or more)','type="password" name="password" autocomplete="new-password" minlength="8" required')}<button class="numpad-action ok">${z?'註冊':'Sign up'}</button></form>
+      <button class="gate-link" onclick="showGate('login')">${z?'已有帳戶？登入':'Have an account? Log in'}</button>`),
+    start:()=>page(z?'加入帳簿':'Join a ledger',z?'輸入邀請碼，或貼上邀請連結。':'Enter the code, or paste the invitation link.',
+      `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請碼':'Code','autocomplete="off" autocapitalize="characters" spellcheck="false"')}<button class="numpad-action ok">${z?'加入':'Join'}</button></form><button class="numpad-action cancel" onclick="openNewLedgerSheet()">${z?'開新帳簿':'Start a new ledger'}</button>${out}`),
+    rules:()=>page(z?'鎖好現有資料':'Lock your data',z?'你的 Firebase 仍然開放，任何人有設定 JSON 都可以讀取。由 Firebase 的擁有人完成以下步驟，其他人請先等候。':'Your Firebase is still open to anyone with its config. Its owner does the steps below; everyone else waits.',
+      `<ol class="gate-steps"><li>${z?'複製規則':'Copy the rules'}<button class="btn-secondary btn-sm" onclick="copyRules()">${z?'複製':'Copy'}</button></li><li>${z?'在 Firebase 貼上，取代全部舊規則，然後按 Publish':'Paste them in Firebase over the old ones, then Publish'}<a class="btn-secondary btn-sm" target="_blank" rel="noopener" href="${consoleUrl('firestore/rules')}">${z?'開啟':'Open'}</a></li><li>${z?'返回這裏繼續。舊版 app 之後不能再連接':'Come back and continue. Older app versions stop working'}</li></ol>
+      <button class="numpad-action ok" onclick="gateRules()">${z?'已發佈，繼續':'Published, continue'}</button>${out}`)
+  })[mode]()+'</div>';
+}
+window.showGate=showGate;
+const gateMsg=t=>{ const e=document.getElementById('gate-msg'); if(e) e.textContent=t; };
+async function gateBusy(ev,fn){
+  ev?.preventDefault?.(); const b=document.querySelector('#gate .numpad-action.ok'); gateMsg(''); if(b?.disabled) return; if(b) b.disabled=true;
+  try{ await fn(); }catch(e){ console.warn('gate',e); gateMsg(authError(e));
+    if(/operation-not-allowed|configuration-not-found/.test(e?.code||'')) document.getElementById('gate-msg').insertAdjacentHTML('beforeend',`<br><a class="gate-link" target="_blank" rel="noopener" href="${consoleUrl('authentication/providers')}">${_zh()?'前往 Firebase 開啟 Email/Password':'Turn on Email/Password in Firebase'}</a>`);
+  }finally{ if(b) b.disabled=false; }
+}
+const gv=id=>document.getElementById(id)?.value.trim()||'';
+window.gateLogin=ev=>gateBusy(ev,()=>signInWithEmailAndPassword(auth,gv('g-email'),document.getElementById('g-pass').value));
+window.gateRegister=ev=>gateBusy(ev,async()=>{
+  _regName=gv('g-name'); const pw=document.getElementById('g-pass').value; if(pw.length<8) throw {code:'auth/weak-password'};
+  const {user}=await createUserWithEmailAndPassword(auth,gv('g-email'),pw); updateProfile(user,{displayName:_regName}).catch(()=>{});
+});
+window.gateReset=()=>gateBusy(null,async()=>{ await sendPasswordResetEmail(auth,gv('g-email')); gateMsg(_zh()?'已傳送重設密碼電郵':'Check your email to reset it'); });
+window.gateInvite=ev=>gateBusy(ev,async()=>{
+  const err=takeInvite(gv('g-code')); if(err) return gateMsg(err);
+  if(!db){ showGate('load'); if(!await initFb(cfg.fbConfig)) showGate('connect'); return; }
+  await joinLedger(ls.get(PENDING_JOIN));
+});
+window.copyRules=async()=>{ try{ await navigator.clipboard.writeText(accessRules(me.uid)); showToast(_zh()?'已複製規則':'Rules copied'); }catch(e){ uiDialog({title:_zh()?'規則':'Rules',message:'',cancel:'',html:`<textarea class="ui-dialog-input" rows="8" readonly>${escapeHtml(accessRules(me.uid))}</textarea>`}); } };
+window.gateRules=()=>gateBusy(null,async()=>{
+  const z=_zh(), on=await rulesActive();
+  if(!on) return gateMsg(on===null?(z?'未能連線，請檢查網絡':'Can’t connect. Check your network.'):(z?'新規則未生效。發佈後可能要等一分鐘。':'The new rules aren’t live yet. It can take a minute.'));
+  if(!await claimOldData()){ showGate('start'); }
+});
 
 function subscribeToTx(){
   if(unsub) unsub();
@@ -3648,7 +4071,7 @@ window.openBudgetSheet=function(){
 const readBudgets=()=>Object.fromEntries([...document.querySelectorAll('#bud-list input')].map(i=>[i.dataset.c,Number(i.value.replace(/,/g,''))]).filter(([,v])=>v>0));
 window.budgetSum=function(){ document.getElementById('bud-amt-show').textContent=`${baseCur()} ${fmtBase(Object.values(readBudgets()).reduce((a,b)=>a+b,0))}`; };
 window.saveBudgets=function(){
-  const l=currentLedger(); l.budgets=readBudgets(); saveCurrentLedgerState();
+  const l=currentLedger(); l.budgets=readBudgets(); saveCfg(); saveLedger(l);
   closeSheet('sheet-budget'); window._barsAnim=true; renderSummary(); showToast(_zh()?'已儲存預算':'Budget saved');
 };
 function displayScopeForCurrentPeriod(){
@@ -3832,13 +4255,13 @@ function pushStatsDelta(ledgerId,changes){
     return Object.keys(out).length?out:null;
   };
   const inc=toInc(delta);
-  if(inc) fire(setDoc(sharedMetaDoc(),{stats:{[ledgerId]:inc},updatedAt:serverTimestamp()},{merge:true}),'stats update');
+  if(inc) fire(setDoc(metaDoc(ledgerId),{stats:{[ledgerId]:inc},updatedAt:serverTimestamp()},{merge:true}),'stats update');
 }
 // Replace the whole stats map: only for rebuilds, which recount every record
 async function persistStats(){
   if(!db) return;
   const payload = stripUndefined({
-    stats: ledgerStats || {},
+    stats: {[currentLedgerId()]:statsForLedger()},
     updatedAt: serverTimestamp()
   });
   // Important: updateDoc overwrites the whole top-level stats map.
@@ -3888,31 +4311,9 @@ async function rebuildBundles(lid,all){
   for(const k of existing) if(!byMonth[k]){ batch.delete(bundleRef(lid,k)); if(++n>=200) await flush(); }
   await flush();
   cfg.bundlesReady={...(cfg.bundlesReady||{}),[lid]:Date.now()}; saveCfg();
-  await setDoc(sharedMetaDoc(),{bundlesReady:{[lid]:Date.now()}},{merge:true});
+  await setDoc(metaDoc(lid),{bundlesReady:{[lid]:Date.now()}},{merge:true});
   return Object.keys(byMonth).length;
 }
-// One-off setup / repair for every ledger: read all records once, rebuild stats (incl. per-person totals) and bundles.
-// check=true only compares the rebuilt stats with the saved ones and writes nothing.
-window.rebuildAllBundles=async function(check=false){
-  const out={}, rebuilt={};
-  for(const l of cfg.ledgers.filter(x=>x&&x.id)){
-    const snap=await getDocs(collection(db,'ledgers',l.id,'transactions'));
-    const all=snap.docs.map(d=>({id:d.id,...d.data(),ledgerId:l.id}));
-    const old=ledgerStats[l.id]||makeEmptyStats();
-    const fresh=makeEmptyStats(); const keep=ledgerStats[l.id]; ledgerStats[l.id]=fresh;
-    all.forEach(t=>applyTxToStats(t,+1,l.id));
-    const diffs=[...new Set([...Object.keys(old.month||{}),...Object.keys(fresh.month||{})])].filter(k=>Math.abs(Number(old.month?.[k]?.total||0)-Number(fresh.month?.[k]?.total||0))>0.01||Number(old.month?.[k]?.count||0)!==Number(fresh.month?.[k]?.count||0)).map(k=>`${k}: ${Number(old.month?.[k]?.total||0).toFixed(2)}/${old.month?.[k]?.count||0} → ${Number(fresh.month?.[k]?.total||0).toFixed(2)}/${fresh.month?.[k]?.count||0}`);
-    out[l.id]={records:all.length,statDiffs:diffs};
-    ledgerStats[l.id]=keep;
-    if(check) continue;
-    fresh.rebuiltAt=isoDate(); rebuilt[l.id]=fresh;
-    if(usesBundles(l.id)) out[l.id].months=await rebuildBundles(l.id,all);
-  }
-  // apply at the end: rebuildBundles() writes to the shared doc, which reloads ledgerStats from Firebase
-  if(!check){ Object.assign(ledgerStats,rebuilt); await persistStats(); subscribeToTx(); renderAll(); }
-  return out;
-};
-
 async function fbAdd(data){
   if(!db){showToast('Connect Firebase first');return false;}
   if(isLedgerArchived()){ showToast('This ledger is archived — you can’t add transactions'); return false; }
@@ -4003,10 +4404,14 @@ window.connectFirebase=async function(){
   const raw=document.getElementById('fb-config-input').value.trim();
   let parsed; try{parsed=JSON.parse(raw);}catch(e){showToast('Invalid JSON');return;}
   document.getElementById('fb-connect-status').textContent='Connecting…';
+  const other=db&&cfg.fbConfig?.projectId!==parsed.projectId;
+  if(other) forgetLocal();
   cfg.fbConfig=parsed; saveCfg();
+  if(other){ location.reload(); return; }
+  if(db){ closeSheet('sheet-firebase'); return; }
   const ok=await initFb(parsed);
   document.getElementById('fb-connect-status').textContent=ok?'✓ Connected':'✗ Connection failed — check the config';
-  if(ok){ closeSheet('sheet-firebase'); showToast('Firebase connected'); showApp(); }
+  if(ok){ closeSheet('sheet-firebase'); showToast('Firebase connected'); }
 };
 
 // ════════════════════════════════════════════════
@@ -4314,6 +4719,7 @@ window.selectBox=function(groupId,value){
 // LEDGER
 // ════════════════════════════════════════════════
 let editingLedgerId=null;
+window.editingLedgerIdNow=()=>editingLedgerId;
 function renderLedgerList(){
   const activeId=currentLedgerId();
   // archived ledgers stay out of the switcher; Settings → Ledgers brings them back
@@ -4329,19 +4735,13 @@ function renderLedgerList(){
 
 window.switchLedger=function(id){ _tripLoads.clear();
   if(!cfg.ledgers.some(l=>l.id===id)) return;
-  cfg.currentLedgerId=id; saveCurrentLedgerState();
+  cfg.currentLedgerId=id; saveCfg(); _asked=false;
   document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
   closeSheet('sheet-ledger');
   npCur=baseCur();
-  if(db) subscribeToTx();
+  if(db) openLedger();
   renderAll();
 };
-function uniqueLedgerId(name){
-  const base=slugId('ledger',name||'ledger');
-  let id=base, i=1;
-  while((cfg.ledgers||[]).some(l=>l.id===id)) id=base+'-'+(++i);
-  return id;
-}
 window.setLedgerType=function(v,animate=true){
   const seg=document.getElementById('nl-type'), z=_zh();
   seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); if(animate) segThumb(seg);
@@ -4356,7 +4756,7 @@ window.openNewLedgerSheet=function(){
   closeSheet('sheet-ledger');
   setLedgerCur(baseCur(),false);
   document.getElementById('nl-name').value=''; setLedgerType('daily',false);
-  document.querySelector('#sheet-new-ledger .sheet-title').textContent='New ledger';
+  document.querySelector('#sheet-new-ledger .sheet-title').textContent='New ledger'; document.getElementById('nl-access').style.display='none';
   openSheet('sheet-new-ledger');
 };
 window.openEditLedgerSheet=function(id=currentLedgerId()){
@@ -4365,28 +4765,30 @@ window.openEditLedgerSheet=function(id=currentLedgerId()){
   const l=cfg.ledgers.find(x=>x.id===id)||currentLedger();
   setLedgerCur(l.baseCurrency||SHARED_LEDGER_BASE_CURRENCY,false);
   document.getElementById('nl-name').value=l.name||''; setLedgerType(l.type==='travel'?'travel':'daily',false);
-  document.querySelector('#sheet-new-ledger .sheet-title').textContent='Rename / change base currency';
+  document.querySelector('#sheet-new-ledger .sheet-title').textContent='Ledger settings';
+  document.getElementById('nl-access').style.display=''; document.getElementById('nl-access-n').textContent=l.memberUids?.length||'';
   openSheet('sheet-new-ledger');
 };
-window.createLedger=function(){
+window.createLedger=async function(){
   const name=document.getElementById('nl-name').value.trim();
   if(!name) return showToast('Enter a name');
   const bc=document.querySelector('#nl-base-cur .active')?.dataset.v||cfg.ledgers.find(x=>x.id===editingLedgerId)?.baseCurrency||SHARED_LEDGER_BASE_CURRENCY, type=document.querySelector('#nl-type .active')?.dataset.v||'daily';
   if(editingLedgerId){
     const l=cfg.ledgers.find(x=>x.id===editingLedgerId);
-    if(l){ l.name=name; l.baseCurrency=bc; l.type=type; }
+    if(l){ l.name=name; l.baseCurrency=bc; l.type=type; saveLedger(l); }
     if(cfg.currentLedgerId===editingLedgerId) document.getElementById('ledger-name-top').textContent=name;
     showToast('Ledger updated');
   } else {
-    const id=uniqueLedgerId(name);
-    cfg.ledgers.push({id,name,baseCurrency:bc,type,budgets:{},archived:false,archivedAt:null});
-    cfg.currentLedgerId=id;
-    document.getElementById('ledger-name-top').textContent=name;
-    showToast('Ledger created');
+    const ok=document.querySelector('#sheet-new-ledger .ok'); if(ok.disabled) return;
+    if(!db||!me) return showToast('Connect Firebase first');
+    if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
+    ok.disabled=true;
+    try{ const id=await addLedger({name,baseCurrency:bc,type}); cfg.currentLedgerId=id; if(cfg.ledgers.some(l=>l.id===id)) switchLedger(id); else saveCfg(); showToast('Ledger created'); }
+    catch(e){ console.error('new ledger',e); showToast('Couldn’t save'); return; }
+    finally{ ok.disabled=false; }
   }
   saveCfg();
   closeSheet('sheet-new-ledger');
-  if(db){ saveSharedMeta().catch(console.error); subscribeToTx(); }
   renderLedgerList(); renderSettings(); renderSummary(); renderHistory(); renderSettle();
 };
 
@@ -4395,8 +4797,7 @@ window.toggleLedgerArchive=async function(id=currentLedgerId()){
   if(!l) return;
   l.archived=!l.archived;
   l.archivedAt=l.archived?new Date().toISOString():null;
-  saveCfg();
-  if(db) saveSharedMeta().catch(console.error);
+  saveCfg(); saveLedger(l);
   renderLedgerList(); renderSettings(); renderSummary(); renderHistory(); renderSettle();
   showToast(l.archived?'Ledger archived':'Ledger unarchived');
 };
@@ -6967,7 +7368,7 @@ function renderSettle(){
 
 // ════════════════════════════════════════════════
 // ASSETS — per-person net worth (bank, credit card, investments with holdings)
-// Stored in ledgers/shared-ledger/meta/assets as { people: { personId: [item, …] } }
+// Private to the signed-in account: users/{uid}/data/assets = { items: [item, …], prices }
 // ════════════════════════════════════════════════
 const ASSET_CURS=['AUD','HKD','USD','JPY','NTD','CNY'];
 const ASSET_TYPES=[
@@ -6977,14 +7378,14 @@ const ASSET_TYPES=[
   {id:'other',label:'Other',zh:'其他',icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'}
 ];
 let assetData={people:{},prices:{}}, assetsUnsub=null, _priceTimer=null, _priceBusy=false;
-function assetsDoc(){ return doc(db,'ledgers',SHARED_LEDGER_ID,'meta','assets'); }
+function assetsDoc(){ return doc(db,'users',me.uid,'data','assets'); }
 function subscribeToAssets(){
   if(assetsUnsub) assetsUnsub();
-  if(!db) return;
+  if(!db||!me) return;
   let first=true;
   assetsUnsub=onSnapshot(assetsDoc(),snap=>{
     assetData=snap.exists()?(snap.data()||{}):{};
-    if(!assetData.people) assetData.people={};
+    assetData.people={me:Array.isArray(assetData.items)?assetData.items:[]};
     if(!assetData.prices) assetData.prices={};
     renderSettle();
     if(first){ first=false; refreshAssetPrices(false); }
@@ -7112,8 +7513,8 @@ window.pickAssetCur=function(){
   });
 };
 function renderAssetsSection(){
-  const people=mainPeople().map(p=>p.id);
-  if(!people.length) return '';
+  if(!me) return '';
+  const people=['me'], mine=cfg.people.find(p=>p.id===myEntry()?.personId), myName=mine?.name||me.name, myCol=mine?.color||COLORS[0];
   const syms=allAssetSymbols();
   let h=`<div class="sec-label sec-split"><span>Assets</span></div>`;
   // when prices were last fetched (by any device)
@@ -7123,8 +7524,8 @@ function renderAssetsSection(){
   people.forEach(pid=>{
     const list=assetList(pid), total=list.reduce((s,a)=>s+assetValue(a),0);
     h+=`<div class="card asset-card">
-      <div class="asset-head"><div class="person-avatar" style="background:${personColor(pid)}20;color:${personColor(pid)}">${personName(pid).charAt(0)}</div>
-        <div style="flex:1;min-width:0"><div class="asset-pname">${escapeHtml(personName(pid))}</div><div class="asset-sub">Net worth</div></div>
+      <div class="asset-head"><div class="person-avatar" style="background:${myCol}20;color:${myCol}">${escapeHtml(myName.charAt(0))}</div>
+        <div style="flex:1;min-width:0"><div class="asset-pname">${escapeHtml(myName)}</div><div class="asset-sub">Net worth</div></div>
         <div class="asset-total${total<0?' neg':''}">${fmtA(total)}</div></div>`;
     list.forEach(a=>{
       const v=assetValue(a), n=Array.isArray(a.holdings)?a.holdings.length:0, cur=a.currency||baseCur();
@@ -7139,7 +7540,7 @@ function renderAssetsSection(){
 async function saveAssetList(pid,list){
   if(!db){ showToast('Connect Firebase first'); return false; }
   assetData.people[pid]=list; renderSettle();
-  try{ await setDoc(assetsDoc(),{people:{[pid]:stripUndefined(list)},updatedAt:serverTimestamp()},{merge:true}); return true; }
+  try{ await setDoc(assetsDoc(),{items:stripUndefined(list),updatedAt:serverTimestamp()},{merge:true}); return true; }
   catch(e){ console.error('save assets',e); showToast('Couldn’t save: '+(e?.code||e?.message||e)); return false; }
 }
 // thousands separators in amount fields: 12,345.67 while typing, plain number when saved
@@ -7281,7 +7682,7 @@ function renderLedgersManage(){
   makeSortable(box,ids=>{
     const byId=Object.fromEntries(cfg.ledgers.map(l=>[l.id,l]));
     cfg.ledgers=[...ids.map(id=>byId[id]).filter(Boolean),...cfg.ledgers.filter(l=>!ids.includes(l.id))];
-    saveCfg(); if(db) saveSharedMeta().catch(console.error); renderLedgerList?.(); renderSettings();
+    ledgerOrder=cfg.ledgers.map(l=>l.id); saveCfg(); if(db&&me) fire(setDoc(myRef(),{order:ledgerOrder},{merge:true}),'record edit'); renderLedgerList?.(); renderSettings();
   });
 }
 window.openLedgersSheet=function(){ renderLedgersManage(); openSheet('sheet-ledgers'); };
@@ -7353,6 +7754,11 @@ function renderSettings(){
     </div>
     <input id="excel-import-input" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelImport(this)">
 
+    <div class="sec-label">${_zh()?'帳戶':'Account'}</div>
+    <div class="card" style="margin-bottom:8px">
+      <div class="settings-row" onclick="accountActions()" style="cursor:pointer"><span class="row-ic blue">${ic('users')}</span><span class="settings-lbl" data-raw style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(me?.email||'—')}</span><span class="settings-arrow">›</span></div>
+    </div>
+
     <div class="sec-label">Connections</div>
     <div class="card" style="margin-bottom:8px">
       <div class="settings-row" onclick="openFirebaseSheet()" style="cursor:pointer">
@@ -7378,7 +7784,7 @@ function renderSettings(){
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
       <div>${APP_VER}</div>
       <button class="upd-btn" onclick="checkUpdate()">${_zh()?'檢查更新':'Check for updates'}</button>
-      <div>Last updated: 2026-12-24</div>
+      <div>Last updated: 2026-12-25</div>
     </div>
   `;
   body.querySelectorAll('.glass-seg').forEach(c=>segThumb(c,false));
@@ -7777,6 +8183,7 @@ window.exportAllLedgersCsv=async function(){
   try{
     await syncSharedMeta();
     for(const ledger of ledgers){
+      const m=(await getDoc(metaDoc(ledger.id))).data()||{}; cfg.people=cleanMetaPeople(m.people||[]); cfg.categories=cleanMetaCategories(m.categories||[]);
       const rows=await fetchLedgerRowsForExport(ledger);
       downloadCsvFile(`${safeFileName(ledger.name)}-${ledger.id}-backup.csv`, rowsToCsv(rows));
       await new Promise(r=>setTimeout(r,250));
@@ -7784,6 +8191,7 @@ window.exportAllLedgersCsv=async function(){
     setSyncDot('ok');
     showToast('Downloading all ledger CSVs');
   }catch(e){ console.error(e); setSyncDot('err'); showToast('Export failed'); }
+  finally{ await syncSharedMeta().catch(()=>{}); }
 };
 
 // ════════════════════════════════════════════════
@@ -7926,7 +8334,7 @@ async function importRows(rows){
     if(batchN>=440){ await batch.commit(); batch=writeBatch(db); batchN=0; }
   }
   if(batchN) await batch.commit();
-  saveCfg(); pushStatsDelta(currentLedgerId(),statChanges); await saveSharedMeta(); subscribeToTx(); renderSettings(); renderDetailChips();
+  saveCfg(); pushStatsDelta(currentLedgerId(),statChanges); subscribeToTx(); renderSettings(); renderDetailChips();
   showToast(`Imported ${n} transactions`);
 }
 window.openImportExcel=function(){
@@ -8279,7 +8687,6 @@ Object.assign(window, {
   openFilterSheet,
   applyFilters,
   clearFilters,
-  saveSharedMeta,
   syncSharedMeta,
   loadEntityStateFromFirebase,
   saveEntityArraysToFirebase,
@@ -8307,7 +8714,9 @@ Object.assign(window, {
   const cached=loadTxLocalCache(currentLedgerId());
   if(cached.length) txs=cached;
   window._barsAnim=true;
-  showApp();
+  const link=/^#join=/.test(location.hash)&&location.hash;
+  if(link){ history.replaceState(null,'',location.pathname+location.search); const err=takeInvite(link); if(err) setTimeout(()=>showToast(err),600); }
+  if(!cfg.fbConfig) showGate('connect'); else if(!cfg.uid||!cfg.ledgers.length) showGate('load'); else showApp();
   renderAll();
   requestAnimationFrame(()=>{ moveTabIndicator(false); moveSegThumb(false); });
 
@@ -8583,7 +8992,7 @@ Object.assign(window, {
 
   window.handleScanPhoto=async function(input){
     const file=input.files?.[0];
-    if(!file) return;
+    if(!file||!await takeScan()) return;
     const body=document.getElementById('scan-confirm-body');
     scanOpen=-1;
     body.innerHTML=`<div class="scan-wait"><div class="scan-spinner">${ic('loader')}</div>${_zh()?'AI 讀取收據中…':'Reading your receipt…'}</div>`;
@@ -9042,6 +9451,7 @@ Items: ${JSON.stringify(items)}`;
         parsed=parseBankCsv(await file.text(), bc);
       } else {
       if(!cfg.geminiApiKey) throw new Error('Add a Gemini API key in Settings to read photos or PDFs — or import a CSV instead');
+      if(!await takeScan()) return closeSheet('sheet-bank-stmt');
       const b64=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=e=>res(e.target.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
       const prompt=`Bank statement parser. Return ONLY a JSON array, no markdown, no explanation. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is.
 Format: [{"date":"YYYY-MM-DD","description":"string","amount":number,"currency":"${bc}"}]

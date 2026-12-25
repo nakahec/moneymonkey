@@ -64,25 +64,17 @@ firebase deploy
 
 1. Go to [console.firebase.google.com](https://console.firebase.google.com).
 2. Create a project → add a **Web App** → copy the config JSON.
-3. **Firestore** → Create database → **Start in test mode**.
-4. Open the app → **Settings → 連接 Firebase** → paste the config JSON.
+3. **Firestore** → Create database.
+4. **Authentication** → Sign-in method → turn on **Email/Password**.
+5. Open the app → **用自己的 Firebase** → paste the config JSON → sign up.
+6. The app shows the security rules with your account id filled in: copy them, paste them in **Firestore → Rules** over the old ones, **Publish**, go back to the app and continue. Data from before accounts existed is sorted into each ledger at this point; the old copies stay under `ledgers/shared-ledger/meta/config`.
 
-### Firestore Security Rules (production)
+### Who can see what
 
-Replace test-mode rules with:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /ledgers/{ledgerId}/{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-```
-
-Enable **Email/Password** authentication in Firebase Auth if you want login-gating.
+- Anyone can sign up, but sees nothing until they start a ledger or use an invitation code.
+- A ledger's owner makes invitation codes (one person, 7 days). Members can add, change and delete records.
+- Assets are private to each account (`users/{uid}/data/assets`).
+- The config JSON is only an address, not a key: the rules decide who gets in. They are in `accessRules()` in `index.html`.
 
 ---
 
@@ -107,7 +99,7 @@ Enable **Email/Password** authentication in Firebase Auth if you want login-gati
 Investment holdings on the **Balance** tab are valued at each ticker's last closing price.
 The app fetches prices itself: when it opens or comes back to the foreground, and hourly while open,
 it refreshes any price older than 20 hours and saves it into Firestore
-(`ledgers/shared-ledger/meta/assets` → `prices`), which every device reads.
+(`users/{uid}/data/assets` → `prices`), which all of your devices read.
 
 It tries Yahoo Finance (direct, then public proxies). If those fail and a Twelve Data key is set in
 **Settings → Twelve Data**, it uses that as a backup.
