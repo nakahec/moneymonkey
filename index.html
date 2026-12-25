@@ -2441,7 +2441,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.82';
+window.APP_VER='v1.9.83';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3361,7 +3361,7 @@ async function rulesActive(){
 
 async function onUser(u){
   if(!u){
-    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=unsub=null; openedLedger=null;
+    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null;
     if(!ls.get(PENDING_JOIN)) return showGate('login');
     showGate('load'); // opened from an invitation link: go in as a guest, then ask for a name
     try{ await signInAnonymously(auth); }catch(e){ console.warn('guest',e); showGate('login'); gateMsg(authError(e)); }
@@ -3375,7 +3375,7 @@ async function onUser(u){
   listenAll();
 }
 function setMe(u){ const g=u.providerData?.[0]||{}, email=u.email||g.email||''; me={uid:u.uid,guest:u.isAnonymous,named:!!(u.displayName||g.displayName||email),email,name:u.displayName||g.displayName||email.split('@')[0]||(_zh()?'訪客':'Guest')}; }
-function listenAll(){ subscribeToUser(); subscribeToLedgers(); subscribeToAssets(); syncFxRates(); }
+function listenAll(){ subscribeToUser(); subscribeToLedgers(); subscribeToAssets(); subscribeToKeys(); syncFxRates(); }
 function subscribeToUser(){
   if(userUnsub) userUnsub();
   userUnsub=onSnapshot(myRef(),s=>{ const d=s.data()||{}; ledgerOrder=Array.isArray(d.order)?d.order:[]; if(cfg.ledgers.length){ cfg.ledgers=inMyOrder(cfg.ledgers); saveCfg(); renderSettings(); } },e=>console.warn('user',e));
@@ -3653,7 +3653,7 @@ function forgetLedger(id){ try{ localStorage.removeItem(txCacheKey(id)); }catch(
 function forgetLocal(){
   Object.keys(localStorage).filter(k=>k.startsWith(TX_LOCAL_CACHE_PREFIX)).forEach(k=>localStorage.removeItem(k));
   localFullLedgerIds.clear(); metaCache={}; txs=[]; assetData={people:{},prices:{}};
-  cfg.ledgers=[]; cfg.currentLedgerId=null; cfg.uid=null; cfg.bundlesReady={}; saveCfg();
+  cfg.ledgers=[]; cfg.currentLedgerId=null; cfg.uid=null; delete cfg.stockApiKey; cfg.bundlesReady={}; saveCfg();
 }
 window.signOutNow=async function(){
   const z=_zh();
@@ -4628,10 +4628,13 @@ window.openFirebaseSheet=function(){
   openSheet('sheet-firebase');
 };
 // Optional Twelve Data key (free at twelvedata.com) — backup source for closing prices when Yahoo can't be reached
-window.setStockApiKey=function(){ const el=document.getElementById('stock-key-input'); if(el) el.value=cfg.stockApiKey||''; openSheet('sheet-stock'); };
+window.setStockApiKey=function(){ const el=document.getElementById('stock-key-input'); if(el) el.value=stockKey; openSheet('sheet-stock'); };
 window.saveStockKey=function(){
-  cfg.stockApiKey=String(document.getElementById('stock-key-input')?.value||'').trim(); saveCfg(); closeSheet('sheet-stock'); renderSettings();
-  if(cfg.stockApiKey) refreshAssetPrices(true);
+  if(!db||!me) return showToast('Connect Firebase first');
+  stockKey=String(document.getElementById('stock-key-input')?.value||'').trim(); delete cfg.stockApiKey; saveCfg();
+  setDoc(keysDoc(),{twelveData:stockKey},{merge:true}).catch(e=>{ console.error('keys',e); showToast('Couldn’t save'); });
+  closeSheet('sheet-stock'); renderSettings();
+  if(stockKey) refreshAssetPrices(true);
 };
 function openSheet(id){
   if(id==='sheet-ledger') renderLedgerList();
@@ -7411,6 +7414,21 @@ const ASSET_TYPES=[
 ];
 let assetData={people:{},prices:{}}, assetsUnsub=null, _priceTimer=null, _priceBusy=false;
 function assetsDoc(){ return doc(db,'users',me.uid,'data','assets'); }
+// the Twelve Data key is kept in the account, not on the phone: only this account can read it, on all of its devices
+let stockKey='', keysUnsub=null;
+const keysDoc=()=>doc(db,'users',me.uid,'data','keys');
+function subscribeToKeys(){
+  if(keysUnsub) keysUnsub();
+  // a key typed in before v1.9.83 was kept on this phone: move it into the account once
+  keysUnsub=onSnapshot(keysDoc(),{includeMetadataChanges:true},s=>{
+    stockKey=s.data()?.twelveData||'';
+    if(cfg.stockApiKey&&!s.metadata.fromCache){
+      if(stockKey){ delete cfg.stockApiKey; saveCfg(); }
+      else if(!s.metadata.hasPendingWrites) setDoc(keysDoc(),{twelveData:cfg.stockApiKey},{merge:true}).catch(e=>console.warn('keys',e));
+    }
+    renderSettings();
+  },e=>console.warn('keys',e));
+}
 function subscribeToAssets(){
   if(assetsUnsub) assetsUnsub();
   if(!db||!me) return;
@@ -7486,9 +7504,9 @@ async function fetchQuote(sym){
       get(`https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(y)}`)
     ]);
   }catch(e){}
-  if(cfg.stockApiKey){
+  if(stockKey){
     const ts=twelveSymbol(sym);
-    const qs=new URLSearchParams({symbol:ts.symbol,apikey:cfg.stockApiKey}); if(ts.exchange) qs.set('exchange',ts.exchange);
+    const qs=new URLSearchParams({symbol:ts.symbol,apikey:stockKey}); if(ts.exchange) qs.set('exchange',ts.exchange);
     const r=await fetchWithTimeout(`https://api.twelvedata.com/eod?${qs}`,{},8000); const j=await r.json();
     if(j&&Number(j.close)>0) return {price:Number(j.close),currency:String(j.currency||(ts.symbol.includes('/')?ts.symbol.split('/')[1]:'USD')).toUpperCase(),name:sym,closeDate:j.datetime||'',at:Date.now(),src:'twelvedata'};
     throw new Error(j?.message||'No price for '+sym);
@@ -7802,7 +7820,7 @@ function renderSettings(){
       <div class="settings-row" onclick="setStockApiKey()" style="cursor:pointer;border-top:.5px solid var(--sep)">
         <span class="row-ic green">${ic('chart')}</span>
         <span class="settings-lbl" style="flex:1">Twelve Data</span>
-        <span class="lbl-badge${cfg.stockApiKey?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${cfg.stockApiKey?ic('check')+' Set':ic('x')+' Not set'}</span>
+        <span class="lbl-badge${stockKey?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${stockKey?ic('check')+' Set':ic('x')+' Not set'}</span>
         <span class="settings-arrow">›</span>
       </div>
     </div>

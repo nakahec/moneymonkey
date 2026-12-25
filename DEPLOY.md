@@ -106,4 +106,5 @@ it refreshes any price older than 20 hours and saves it into Firestore
 (`users/{uid}/data/assets` → `prices`), which all of your devices read.
 
 It tries Yahoo Finance (direct, then public proxies). If those fail and a Twelve Data key is set in
-**Settings → Twelve Data**, it uses that as a backup.
+**Settings → Twelve Data**, it uses that as a backup. The key is saved in your own account
+(`users/{uid}/data/keys`), so it reaches all of your devices and no other member can read it.
