@@ -1836,6 +1836,17 @@ body::after{content:'';display:block;height:1px}
 :root[data-theme="light"][data-skin="mist"]{--accent:#2f6fd0;--accent-2:#2f6fd0;--acc-rgb:47,111,208;--accent-light:rgba(47,111,208,.16);--on-accent:#ffffff;--accent-ink:#1f58ad;--deep:#2a62b8;--deep-2:#2a62b8;--deep-rgb:42,98,184}
 :root[data-theme="light"][data-skin="sage"]{--accent:#7fb069;--accent-2:#7fb069;--acc-rgb:127,176,105;--accent-light:rgba(127,176,105,.16);--on-accent:#12240a;--accent-ink:#3c6424;--deep:#3f6a27;--deep-2:#3f6a27;--deep-rgb:63,106,39}
 :root[data-theme="light"][data-skin="sakura"]{--accent:#e58aa2;--accent-2:#e58aa2;--acc-rgb:229,138,162;--accent-light:rgba(229,138,162,.16);--on-accent:#3a0a18;--accent-ink:#9c2f4d;--deep:#a83a58;--deep-2:#a83a58;--deep-rgb:168,58,88}
+/* PDF export: what it is doing, how far it is, or why it stopped */
+#pdf-status{padding:14px 18px 2px;font-size:var(--fs-body);color:var(--text-2)}
+#pdf-status[hidden]{display:none}
+#pdf-status p{margin:0 0 9px;font-variant-numeric:tabular-nums}
+#pdf-status i{display:block;height:4px;border-radius:999px;background:rgba(var(--ov),.1);overflow:hidden}
+#pdf-status b{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .25s}
+#pdf-status.wait b{width:30%!important;animation:pdf-wait 1.2s ease-in-out infinite alternate}
+@keyframes pdf-wait{from{transform:translateX(-20%)}to{transform:translateX(255%)}}
+#pdf-status:is(.err,.done) i{display:none}
+#pdf-status.err{color:var(--red)}
+#pdf-go:disabled{opacity:.45}
 .skins{display:flex;margin-right:-8px}
 .skin{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .skin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(var(--ov),.22)}
@@ -2347,9 +2358,10 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         <input type="date" class="form-control" id="pdf-to-date">
       </div>
     </div>
+    <div id="pdf-status" role="status" aria-live="polite" hidden><p></p><i><b></b></i></div>
     <div style="padding:12px;display:flex;gap:8px">
       <button onclick="closeSheet('sheet-pdf-export')" style="flex:1;padding:13px;border-radius:var(--radius-sm);background:rgba(var(--ov),0.077);color:var(--text-2);font-size:var(--fs-body);font-weight:600">Cancel</button>
-      <button onclick="exportLedgerPdf()" style="flex:2;padding:13px;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);font-size:var(--fs-body);font-weight:700">Create PDF</button>
+      <button id="pdf-go" onclick="exportLedgerPdf()" style="flex:2;padding:13px;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);font-size:var(--fs-body);font-weight:700">Create PDF</button>
     </div>
     <div style="height:8px"></div>
   </div>
@@ -2377,7 +2389,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.75';
+window.APP_VER='v1.9.76';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -8279,10 +8291,38 @@ Object.assign(window, {
   let pdfMaker=null;
   function loadPdfMaker(){
     if(window.html2pdf) return Promise.resolve();
-    const get=src=>new Promise((res,rej)=>{ const sc=document.createElement('script'), no=()=>{ sc.remove(); rej(new Error('Could not load the PDF maker')); }; sc.src=src; sc.onload=()=>window.html2pdf?res():no(); sc.onerror=no; document.head.appendChild(sc); });
+    const get=src=>new Promise((res,rej)=>{ const sc=document.createElement('script'), no=()=>{ sc.remove(); rej(new Error(_zh()?'未能載入 PDF 工具，請檢查網絡':'Could not load the PDF maker')); }; sc.src=src; sc.onload=()=>window.html2pdf?res():no(); sc.onerror=no; document.head.appendChild(sc); });
     return pdfMaker||(pdfMaker=get('./lib/html2pdf.bundle.min.js').catch(()=>get('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js')).catch(e=>{ pdfMaker=null; throw e; }));
   }
+  // status line in the export dialog. part: 0–1, null while the length is unknown; kind: '' | 'err' | 'done'
+  let pdfRun=0, pdfReady=null;
+  function pdfStatus(msg,part=null,kind=''){
+    const el=document.getElementById('pdf-status'), go=document.getElementById('pdf-go'), z=_zh();
+    el.hidden=!msg; el.className=kind||(part===null?'wait':'');
+    el.querySelector('p').textContent=msg||''; el.querySelector('b').style.width=(part||0)*100+'%';
+    go.disabled=!!msg&&!kind;
+    go.textContent=kind==='err'?(z?'再試':'Try again'):kind==='done'?(z?'分享 PDF':'Share PDF'):(z?'製作 PDF':'Create PDF');
+  }
+  ['pdf-from-date','pdf-to-date'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ pdfRun++; pdfReady=null; pdfStatus(''); }));
+  const withTimeout=(job,ms)=>{ let t; return Promise.race([job,new Promise((_,no)=>{ t=setTimeout(()=>no(new Error('timeout')),ms); })]).finally(()=>clearTimeout(t)); };
+  function savePdfFile({blob,name}){
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    closeSheet('sheet-pdf-export'); showToast('PDF saved');
+  }
+  async function sharePdfFile(pdf){
+    const file=new File([pdf.blob],pdf.name,{type:'application/pdf'});
+    if(!(navigator.canShare&&navigator.canShare({files:[file]}))) return savePdfFile(pdf);
+    try{ await navigator.share({files:[file],title:pdf.name}); closeSheet('sheet-pdf-export'); }
+    catch(e){
+      // a long statement outlasts the tap that started it, and the phone then wants a new tap before sharing
+      if(e?.name==='AbortError'||e?.name==='NotAllowedError'){ pdfReady=pdf; pdfStatus(_zh()?`PDF 已完成，共 ${pdf.pages} 頁`:`PDF ready, ${pdf.pages} page${pdf.pages>1?'s':''}`,1,'done'); }
+      else savePdfFile(pdf);
+    }
+  }
   window.openPdfExportSheet=function(){
+    pdfRun++; pdfReady=null; pdfStatus('');
     loadPdfMaker().catch(()=>{}); // ready by the time Create is tapped
     const now=new Date();
     const y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,'0');
@@ -8296,14 +8336,23 @@ Object.assign(window, {
   };
 
   window.exportLedgerPdf=async function(){
+    if(pdfReady) return sharePdfFile(pdfReady);
+    const me=++pdfRun, sheet=document.getElementById('sheet-pdf-export');
+    const alive=()=>me===pdfRun&&sheet.classList.contains('open')&&!sheet._closing; // closed or dates changed: stop quietly
+    const step=()=>new Promise(r=>setTimeout(r,0)); // lets the screen show the progress
+    const fail=(e,msg)=>{ console.error('PDF export',e); if(!alive()) return; const slow=e?.message==='timeout', why=slow?(_zh()?'等候太久，請檢查網絡':'It took too long. Check your connection'):(e?.code||e?.message||e); pdfStatus(`${msg}${_zh()?'：':': '}${why}`,0,'err'); };
     const dateFrom=document.getElementById('pdf-from-date')?.value||'';
     const dateTo=document.getElementById('pdf-to-date')?.value||'';
     const ledger=currentLedger();
     const bc=baseCur();
 
     // only recent months are kept loaded: fetch the whole period first so nothing is missing from the PDF
-    try{ await loadTxRange(dateFrom,dateTo).catch(()=>new Promise(r=>setTimeout(r,800)).then(()=>loadTxRange(dateFrom,dateTo))); }
-    catch(e){ console.error('PDF load',e); showToast((_zh()?'未能載入這段時間的全部記錄':'Couldn’t load all records for this period')+` (${e?.code||e?.message||e})`); return; }
+    if(dateFrom&&dateTo&&dateFrom>dateTo){ pdfStatus(_zh()?'開始日期不可遲於結束日期':'The From date is after the To date',0,'err'); return; }
+    pdfStatus(_zh()?'讀取記錄中…':'Loading records…');
+    const load=()=>withTimeout(loadTxRange(dateFrom,dateTo),30000);
+    try{ await load().catch(e=>{ if(e?.message==='timeout') throw e; return new Promise(r=>setTimeout(r,800)).then(load); }); }
+    catch(e){ return fail(e,_zh()?'未能載入這段時間的全部記錄':'Couldn’t load all records for this period'); }
+    if(!alive()) return;
     let all=[...txs].filter(t=>t.ledgerId===currentLedgerId()||(t.ledgerId==null&&currentLedgerId()===SHARED_LEDGER_ID));
     all=all.filter(t=>t.status!=='scheduled'&&t.status!=='cancelled');
     if(dateFrom) all=all.filter(t=>String(t.date||'')>=dateFrom);
@@ -8393,7 +8442,7 @@ Object.assign(window, {
 .st-ft{position:absolute;left:44px;right:44px;bottom:24px;border-top:.75px solid #999;padding-top:7px;font-size:9.5px;color:#666;display:flex;justify-content:space-between}`;
     const holder=document.createElement('div');
     holder.style.cssText='position:fixed;left:-10000px;top:0;width:793px;background:#fff;z-index:-1';
-    holder.innerHTML=`<style>${css}</style>`; document.body.appendChild(holder);
+    const style=document.createElement('style'); style.textContent=css; document.head.appendChild(style); document.body.appendChild(holder);
     const pages=[]; let body, ent;
     const addPage=()=>{
       const pg=document.createElement('div'); pg.className='st';
@@ -8406,6 +8455,8 @@ Object.assign(window, {
       ent=body.lastElementChild.tBodies[0];
     };
     const over=()=>body.scrollHeight>body.clientHeight;
+    try{
+    pdfStatus(T(`整理 ${all.length} 筆記錄中…`,`Laying out ${all.length} records…`)); await step();
     addPage();
     body.innerHTML=`<div class="st-sum"><div><span>${T('總支出','Total spending')} (${bc})</span><b>${f(totalExp)}</b></div><div><span>${T('支出筆數','Expenses')}</span><b>${nExp}</b></div><div><span>${T('轉帳筆數','Transfers')}</span><b>${nTr}</b></div></div>${people.length?`<h2>${T('按人總計','Total by person')}</h2><table class="tb ppl"><tr><th>${T('姓名','Name')}</th><th class="r">${T('已付','Paid')}</th><th class="r">${T('已用','Used')}</th><th class="r">${T('淨額','Net')}</th></tr>${personRows}</table>`:''}<h2>${T('交易明細','Transactions')}</h2>`;
     addTable();
@@ -8415,36 +8466,41 @@ Object.assign(window, {
       ent.lastElementChild.remove(); addPage(); addTable();
       ent.insertAdjacentHTML('beforeend',`<tr class="bf"><td></td><td colspan="4">${T('承上頁','Brought forward')}</td><td class="r">${f(carried)}</td></tr>`+top);
     };
-    rows.forEach((r,i)=>put(r.html,r.top,rows[i-1]?.run||0));
+    for(let i=0;i<rows.length;i++){
+      put(rows[i].html,rows[i].top,rows[i-1]?.run||0);
+      if(i%60===59){ await step(); if(!alive()) return; }
+    }
     if(!rows.length) put(`<tr><td colspan="6" class="none">${T('這段時間沒有記錄','No records in this period')}</td></tr>`,'',0);
     const tot=`<tr class="tot"><td colspan="4">${T('總支出','Total spending')}</td><td class="r" colspan="2">${bc} ${f(totalExp)}</td></tr>`;
     put(tot,tot,totalExp);
     pages.forEach((pg,i)=>{ pg.querySelector('.pn').textContent=`${i+1} / ${pages.length}`; });
 
-    // Build a real PDF file (no print dialog): render offscreen, convert with html2pdf, then share or download
-    showToast('Creating PDF…');
-    try{
-      await loadPdfMaker();
+    holder.remove(); // the pages are drawn from copies; keeping them on screen only slows each one down
+    // Build a real PDF file (no print dialog): draw each page, then share or download
+      const at=i=>pdfStatus(T(`製作第 ${i+1} / ${pages.length} 頁…`,`Making page ${i+1} of ${pages.length}…`),i/pages.length);
+      at(0);
+      await withTimeout(loadPdfMaker(),30000);
       const name=`${String(ledger.name||'Ledger').replace(/[\\/:*?"<>|]+/g,'-')} ${dateFrom||''}${dateTo?' to '+dateTo:''}.pdf`.replace(/\s+/g,' ').trim();
       // one picture per page, so a long statement never becomes a picture too tall for the phone
       let job=window.html2pdf().set({
         margin:0, filename:name, image:{type:'jpeg',quality:0.95},
-        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794,logging:false,
+          ignoreElements:el=>el.parentElement===document.body&&!el.classList.contains('html2pdf__overlay')}, // leave the app itself out of the drawing
         jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
-      }).from(pages[0]).toPdf();
-      for(const pg of pages.slice(1)) job=job.get('pdf').then(pdf=>{ pdf.addPage(); }).from(pg).toContainer().toCanvas().toPdf();
-      const blob=await job.outputPdf('blob');
-      closeSheet('sheet-pdf-export');
-      const file=new File([blob],name,{type:'application/pdf'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file],title:name}); return; }catch(e){ if(e?.name==='AbortError') return; }
+      });
+      for(let i=0;i<pages.length;i++){
+        if(!alive()) return;
+        at(i); await step();
+        if(i) job=job.get('pdf').then(pdf=>{ pdf.addPage(); });
+        job=job.from(pages[i]).toContainer().toCanvas().toPdf();
+        await withTimeout(job,45000);
       }
-      const url=URL.createObjectURL(blob), a=document.createElement('a');
-      a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),30000);
-      showToast('PDF saved');
-    }catch(e){ console.error('PDF export',e); showToast('Couldn’t create the PDF: '+(e?.message||e)); }
-    finally{ holder.remove(); }
+      const blob=await job.outputPdf('blob');
+      if(!alive()) return;
+      pdfStatus(T('PDF 已完成','PDF ready'),1);
+      await sharePdfFile({blob,name,pages:pages.length});
+    }catch(e){ fail(e,T('製作 PDF 失敗','Couldn’t create the PDF')); }
+    finally{ holder.remove(); style.remove(); document.querySelectorAll('.html2pdf__overlay').forEach(x=>x.remove()); }
   };
 
   // ── SCAN RECEIPT ──────────────────────────────
