@@ -118,6 +118,12 @@
   --card: #161618;
   --light-card: #ebebec;
   --mono: ui-monospace,'SF Mono',SFMono-Regular,Menlo,monospace;
+  /* Shape rule:
+     pick or slide (chips, sliders, search, main save/cancel bar, number pad) = capsule
+     record actions, date/time buttons, Close = rounded rectangle, --radius-sm
+     cards = --radius; tags you can't tap = --r-tag; centred dialogs = --r-dialog
+     icon backings and people = circle */
+  --r-tag: 6px; --r-dialog: 24px;
   --radius: 16px;
   --radius-sm: 10px;
   --radius-lg: 22px;
@@ -180,7 +186,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .ic{width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;display:inline-block}
 .ic.lead{margin-right:.35em}
 .nav-title .ic{color:var(--accent);vertical-align:-.12em}
-.row-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;margin-right:2px}
+.row-ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;margin-right:2px}
 .row-ic.blue{background:rgba(61,220,151,.12);color:var(--accent)}
 .row-ic.purple{background:rgba(191,90,242,.13);color:var(--purple)}
 .row-ic.green{background:var(--green-light);color:var(--green)}
@@ -215,8 +221,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    CARDS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.card{background:var(--surface-solid);border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;margin-bottom:12px;border:1px solid rgba(var(--ov),.08)}
-.card-glass{background:var(--glass);border-radius:20px;border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);overflow:hidden;margin-bottom:12px}
+.card{background:var(--surface-solid);border-radius:var(--radius);box-shadow:var(--card-shadow);overflow:hidden;margin-bottom:12px;border:1px solid rgba(var(--ov),.08)}
+.card-glass{background:var(--glass);border-radius:var(--radius);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);overflow:hidden;margin-bottom:12px}
 
 .sec-label{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:1.2px;margin:20px 0 8px 4px}
 .sec-label:first-child{margin-top:16px}
@@ -254,7 +260,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .toggle.on::after{left:22px}
 
 /* Amount input */
-.amount-display{text-align:center;padding:16px 20px 12px;margin:0 16px 12px;border-radius:20px;background:var(--surface-solid);box-shadow:var(--card-shadow)}
+.amount-display{text-align:center;padding:16px 20px 12px;margin:0 16px 12px;border-radius:var(--radius);background:var(--surface-solid);box-shadow:var(--card-shadow)}
 .amount-number{font-size:52px;font-weight:700;letter-spacing:-.5px;color:var(--text);min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1}
 .amount-number.has-val{font-weight:400;color:var(--text)}
 .amount-fx{font-size:var(--fs-body);color:var(--text-2);min-height:18px}
@@ -270,6 +276,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .npk.del:active,.npk.del.pressed{background:var(--red-light);color:var(--red)}
 .npk.dot{color:var(--accent)}
 .numpad-actions{padding:0 16px 14px;display:flex;gap:10px}
+:is(#sheet-ledgers,#sheet-share-img) .numpad-action{border-radius:var(--radius-sm)!important}
 .numpad-action{height:50px;border-radius:16px;font-size:var(--fs-body);font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .04s,opacity .04s;touch-action:manipulation}
 .numpad-action:active{transform:scale(.98);opacity:.85}
 .numpad-action.ok{flex:2;background:var(--accent);color:var(--on-accent);box-shadow:none}
@@ -307,7 +314,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .overlay.open .sheet{transform:translateY(0);transition-timing-function:cubic-bezier(.33,1,.68,1)}
 .sheet-handle{width:36px;height:4px;background:rgba(var(--ov),0.160);border-radius:2px;margin:12px auto 14px}
 .sheet-title{font-size:var(--fs-title);font-weight:800;padding:0 20px 14px;color:var(--text)}
-.sheet-inner{background:var(--surface-solid);margin:0 12px;border-radius:18px;overflow:hidden;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.sheet-inner{background:var(--surface-solid);margin:0 12px;border-radius:var(--radius);overflow:hidden;margin-bottom:10px;box-shadow:var(--card-shadow)}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    TX CARDS (History)
@@ -492,7 +499,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tab-scan-btn{width:50px;height:50px;border-radius:50%;background:var(--surface-3);color:var(--accent);border:1px solid rgba(61,220,151,.35);font-size:23px;flex-shrink:0;margin:0 4px;box-shadow:none;touch-action:manipulation;display:flex;align-items:center;justify-content:center;line-height:1;transition:transform .08s}
 .tab-scan-btn .ic{stroke-width:2}
 .tab-scan-btn:active{transform:scale(.92)}
-.scan-tx-row{background:var(--surface-solid);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.scan-tx-row{background:var(--surface-solid);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .scan-tx-row.skip{opacity:.35}
 .scan-tx-field{display:flex;align-items:center;gap:8px}
 .scan-tx-lbl{font-size:var(--fs-small);color:var(--text-2);width:54px;flex-shrink:0;text-transform:uppercase;letter-spacing:.4px}
@@ -595,7 +602,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .color-dot{height:40px;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:pointer;position:relative;transition:transform .06s}
 .color-dot:active{transform:scale(.94)}
 .color-dot.sel::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.35)}
-.style-preview{margin:0 16px 10px;padding:12px;border-radius:18px;background:rgba(var(--ov),0.059);display:flex;align-items:center;gap:10px}
+.style-preview{margin:0 16px 10px;padding:12px;border-radius:var(--radius);background:rgba(var(--ov),0.059);display:flex;align-items:center;gap:10px}
 .style-preview-icon{width:44px;height:44px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);flex-shrink:0}
 .style-preview-name{font-size:var(--fs-body);font-weight:700;color:var(--text)}
 .style-preview-hint{font-size:var(--fs-small);color:var(--text-2);margin-top:2px}
@@ -632,7 +639,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-expand .tx-meta{background:rgba(0,0,0,.05)}
 .tx-expand .tx-hero-amt small,.tx-expand .tx-dl{font-family:var(--mono);letter-spacing:.4px}
 .tx-expand .tx-dl{font-size:var(--fs-small);text-transform:uppercase}
-.hero-light{background:var(--light-card);border:none;box-shadow:none;border-radius:22px;padding:16px 18px 18px;margin-top:4px}
+.hero-light{background:var(--light-card);border:none;box-shadow:none;border-radius:var(--radius);padding:16px 18px 18px;margin-top:4px}
 .hero-light .hero-top{display:flex;justify-content:space-between;align-items:center}
 .eyebrow{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#111113}
 .hero-light .hero-num{font-size:var(--fs-display);font-weight:800;letter-spacing:-1.8px;color:#111113;line-height:1;margin:14px 0 12px}
@@ -693,7 +700,7 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-go{border-radius:999px;padding:9px 14px;font-size:var(--fs-body);font-weight:700;background:var(--accent);color:var(--on-accent);white-space:nowrap}
 /* add-expense sheet */
 .numpad-sheet .sheet-title,:is(#detail-title,#rec-edit-title,#bud-title,#scan-title){font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-2)}
-.amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:22px;text-align:left;padding:14px 18px 16px}
+.amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:var(--radius);text-align:left;padding:14px 18px 16px}
 .pass .np-top{display:flex;justify-content:space-between;align-items:center}
 .pass .eyebrow{color:#111113}
 .pass .np-expr{font-family:var(--mono);font-size:var(--fs-body);color:#5d5d63;min-height:20px;margin-top:10px;overflow-wrap:anywhere;text-align:right}
@@ -739,7 +746,7 @@ input,textarea,select{caret-color:var(--accent)}
 .tx-expand-actions{margin-top:14px}
 /* due recurring panel */
 /* flat light card, one payment at a time */
-.due-card{margin:4px 0 12px;padding:12px 14px;border-radius:20px;touch-action:pan-y;background:var(--light-card)}
+.due-card{margin:4px 0 12px;padding:12px 14px;border-radius:var(--radius);touch-action:pan-y;background:var(--light-card)}
 .due-head{display:flex;align-items:center;justify-content:space-between;min-height:22px;margin-bottom:8px;font-size:var(--fs-small);font-weight:600;color:var(--text-2)}
 .due-n{font-weight:500;color:var(--text-2)}
 button.due-n{position:relative;display:flex;align-items:center;gap:2px;height:22px;padding:0;border:none;background:none;font-size:var(--fs-small)}
@@ -943,7 +950,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .pick-btn.left{justify-content:flex-start}
 .pick-btn .ic{font-size:16px;color:var(--accent)}
 .pick-btn .pk-empty{color:var(--text-3)}
-.utility-period-inputs .pick-btn{background:var(--surface-2);border-radius:10px;padding:8px 10px;justify-content:space-between;font-size:var(--fs-body)}
+.utility-period-inputs .pick-btn{background:var(--surface-2);border-radius:var(--radius-sm);padding:8px 10px;justify-content:space-between;font-size:var(--fs-body)}
 /* picker sheet */
 .pk-ov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
 .pk-ov.open{opacity:1}
@@ -1191,7 +1198,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .scan-pick{margin-left:auto}
 #scan-items{padding:0;overflow:hidden}
 #scan-items .rcx{padding:9px 14px;gap:10px}
-#scan-items .rcx-ic{width:32px;height:32px;border-radius:10px;font-size:15px}
+#scan-items .rcx-ic{width:32px;height:32px;border-radius:50%;font-size:15px}
 #scan-items .toggle-switch{margin:0 -6px;transform:scale(.8)}
 #scan-items .skip :is(.rcx-ic,.rcx-main,.rcx-amt){opacity:.55}
 #scan-items .rcx-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1279,7 +1286,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 /* ── filter sheet: chips + slider ── */
 #sheet-filter .sheet-title{padding:0 22px 4px}
 #filter-body{padding:0 16px}
-.fsec{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06);border-radius:18px;padding:12px 14px 14px;margin-bottom:10px}
+.fsec{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06);border-radius:var(--radius);padding:12px 14px 14px;margin-bottom:10px}
 .fsec-h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2);margin-bottom:10px}
 .fsec-v{font-family:var(--num);font-size:var(--fs-small);letter-spacing:0;text-transform:none;color:var(--text)}
 .fchips{display:flex;flex-wrap:wrap;gap:7px}
@@ -1321,7 +1328,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 /* ── dialogs ── */
 .ui-dialog-ov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .18s}
 .ui-dialog-ov.open{opacity:1}
-.ui-dialog{width:100%;max-width:340px;background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);border-radius:22px;padding:20px 18px 16px;transform:scale(.94) translateY(8px);transition:transform .22s cubic-bezier(.3,1.3,.5,1);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.ui-dialog{width:100%;max-width:340px;background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);border-radius:var(--r-dialog);padding:20px 18px 16px;transform:scale(.94) translateY(8px);transition:transform .22s cubic-bezier(.3,1.3,.5,1);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .ui-dialog-ov.open .ui-dialog{transform:none}
 .ui-dialog-title{font-size:var(--fs-title);font-weight:700;color:var(--text);margin-bottom:6px}
 .ui-dialog-msg{font-size:var(--fs-body);color:var(--text-2);line-height:1.5}
@@ -1336,7 +1343,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 /* ── settings segmented ── */
 
 /* ledger switcher: bookmark tab sticking out from the right screen edge */
-.nav .ledger-chip.ledger-tab{height:40px;max-width:170px;margin-right:-16px;padding:0 18px 0 14px!important;border-radius:12px 0 0 12px!important;border:none!important;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:700!important;gap:6px!important;box-shadow:-3px 3px 10px rgba(0,0,0,.28)!important;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.nav .ledger-chip.ledger-tab{height:40px;max-width:170px;margin-right:-16px;padding:0 18px 0 14px!important;border-radius:999px 0 0 999px!important;border:none!important;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:700!important;gap:6px!important;box-shadow:-3px 3px 10px rgba(0,0,0,.28)!important;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .nav .ledger-chip.ledger-tab .ic{color:var(--on-accent)!important;font-size:15px}
 .nav .ledger-chip.ledger-tab:active{transform:translateX(-4px)}
 :root[data-theme="light"] .nav .ledger-chip.ledger-tab{background:#8a6812!important;color:#fff!important;border:none!important;box-shadow:-2px 2px 8px rgba(0,0,0,.14)!important}
@@ -1349,7 +1356,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 /* swipe left on a record: Edit / Duplicate / Delete */
 .tx-card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-acts{position:absolute;display:flex;gap:4px;overflow:hidden;z-index:2}
-.swipe-acts button{flex:1 1 0;min-width:0;border:0;padding:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-body);font-weight:700;white-space:nowrap;overflow:hidden}
+.swipe-acts button{flex:1 1 0;min-width:0;border:0;padding:0;border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-body);font-weight:700;white-space:nowrap;overflow:hidden}
 .swipe-acts .ic{width:17px;height:17px}
 .swipe-acts [data-act="openAddFlow"]{background:var(--accent);color:var(--on-accent)}
 .swipe-acts [data-act="duplicateTx"]{background:rgba(var(--ov),.12);color:var(--text)}
@@ -1420,7 +1427,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .asset-total.neg,.asset-amt.neg{color:var(--red)}
 .asset-row{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--sep)}
 .asset-row:active{background:rgba(var(--ov),.04)}
-.asset-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(var(--ov),.06);color:var(--text-2)}
+.asset-ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(var(--ov),.06);color:var(--text-2)}
 .asset-ic .ic{width:16px;height:16px}
 .asset-ic.t-bank{color:#3b6bc4;background:#3b6bc422}.asset-ic.t-credit{color:#cf6067;background:#cf606722}.asset-ic.t-investment{color:#44834f;background:#44834f22}.asset-ic.t-other{color:#c9a64c;background:#c9a64c22}
 .asset-name{font-size:var(--fs-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1463,7 +1470,7 @@ body::after{content:'';display:block;height:1px}
 .ent-row{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--sep)}
 .ent-row:last-child{border-bottom:none}
 .ent-row.dim{opacity:.45}
-.ent-ic{width:34px!important;height:34px!important;font-size:15px!important;border-radius:11px!important;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ent-ic{width:34px!important;height:34px!important;font-size:15px!important;border-radius:50%!important;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .ent-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:4px 0;color:var(--text)}
 .ent-name{font-size:var(--fs-body);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ent-alt{font-size:var(--fs-small);color:var(--text-3)}
@@ -1489,16 +1496,16 @@ body::after{content:'';display:block;height:1px}
 .led-ic .ic{width:17px;height:17px}
 .led-row.cur .led-ic{background:var(--accent-light);color:var(--accent)}
 .led-row.cur .ent-name{font-weight:700}
-.led-badge{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.6px;padding:4px 8px;border-radius:7px;background:var(--accent-light);color:var(--accent-ink);white-space:nowrap}
+.led-badge{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.6px;padding:4px 8px;border-radius:var(--r-tag);background:var(--accent-light);color:var(--accent-ink);white-space:nowrap}
 
 /* Settings tab: slightly more compact */
 #settings-body .sec-label{margin:14px 0 6px 4px}
 #settings-body .card{margin-bottom:8px;border-radius:16px}
 #settings-body .settings-row{padding:10px 14px;gap:10px;min-height:0}
 #settings-body .settings-lbl{font-size:var(--fs-body)}
-#settings-body .row-ic{width:28px;height:28px;border-radius:8px;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
+#settings-body .row-ic{width:28px;height:28px;border-radius:50%;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
 #settings-body .ent-row{padding:7px 8px 7px 14px;gap:10px}
-#settings-body .ent-ic{width:30px!important;height:30px!important;font-size:14px!important;border-radius:9px!important}
+#settings-body .ent-ic{width:30px!important;height:30px!important;font-size:14px!important;border-radius:50%!important}
 #settings-body .ent-name{font-size:var(--fs-body)}
 #settings-body .ent-alt{font-size:var(--fs-small)}
 #settings-body .ent-drag{height:30px}
@@ -1514,24 +1521,24 @@ body::after{content:'';display:block;height:1px}
 /* Recurring expenses list */
 #sheet-recurring #recurring-list{background:none;box-shadow:none;border:none;margin:0 14px}
 .rcx-sum{display:flex;gap:10px;margin-bottom:12px}
-.rcx-sum>div{flex:1;min-width:0;background:var(--light-card);border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.rcx-sum>div{flex:1;min-width:0;background:var(--light-card);border-radius:var(--radius);padding:10px 14px;display:flex;flex-direction:column;gap:2px}
 .rcx-sum span{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-3)}
 @media(max-width:350px){.rcx-sum>div:first-child{flex:1.6}}
 .rcx-sum :is(span,b){white-space:nowrap}
 .rcx-sum b{font-family:var(--num);font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
 .rcx-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.rcx-list>.rcx-wrap{background:var(--surface-solid);border:1px solid rgba(var(--ov),.08)!important;border-radius:18px;overflow:hidden}
+.rcx-list>.rcx-wrap{background:var(--surface-solid);border:1px solid rgba(var(--ov),.08)!important;border-radius:var(--radius);overflow:hidden}
 :root[data-theme="light"] .rcx-sum>div{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 .rcx-hd{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin:4px 4px 6px}
 .rcx{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 14px;border-bottom:1px solid var(--sep);cursor:pointer}
 .rcx:last-child{border-bottom:none}
 .rcx:active{background:rgba(var(--ov),.04)}
 .rcx.off{opacity:.5}
-.rcx-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.rcx-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
 .rcx-main{flex:1;min-width:0}
 .rcx-top{display:flex;align-items:center;gap:8px;min-width:0}
 .rcx-top .rec-name{font-size:var(--fs-body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rcx-pend{flex-shrink:0;font-size:var(--fs-small);font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
+.rcx-pend{flex-shrink:0;font-size:var(--fs-small);font-weight:700;padding:2px 7px;border-radius:var(--r-tag);background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
 .rcx-sub{display:flex;flex-wrap:wrap;gap:0 6px;font-size:var(--fs-small);color:var(--text-2);margin-top:2px}
 .rcx-sub span+span::before{content:'·';margin-right:6px;color:var(--text-3)}
 .rcx-freq{color:var(--text)}
@@ -1601,7 +1608,7 @@ body::after{content:'';display:block;height:1px}
 .am button{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:20px;text-align:left;background:none;color:var(--text)}
 .am button+button{margin-top:2px}
 .am button:active{background:rgba(var(--ov),.06)}
-.am-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-light);color:var(--accent)}
+.am-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-light);color:var(--accent)}
 .am-ic .ic{width:19px;height:19px}
 .am-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
 .am-tx b{font-size:var(--fs-body);font-weight:600}
@@ -1651,7 +1658,7 @@ body::after{content:'';display:block;height:1px}
 
 /* selected-month comparison */
 .ts-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
-.ts-chg,.ts-cnt{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-small);font-weight:600;padding:3px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+.ts-chg,.ts-cnt{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-small);font-weight:600;padding:3px 9px;border-radius:var(--r-tag);font-variant-numeric:tabular-nums}
 .ts-chg em{font-style:normal;font-weight:500;margin-right:3px}
 .ts-chg.up{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .ts-chg.down{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
@@ -1667,7 +1674,7 @@ body::after{content:'';display:block;height:1px}
 .key-sheet{padding:0 16px calc(16px + var(--safe-b))}
 .key-hd{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
 .key-hd .sheet-title{padding:0!important;font-size:var(--fs-figure)}
-.key-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--accent-light);color:var(--accent);flex-shrink:0}
+.key-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-light);color:var(--accent);flex-shrink:0}
 .key-ic .ic{width:19px;height:19px}
 :root[data-theme="light"] .key-ic{color:#9a7417}
 .key-field{display:block;background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);border-radius:16px;padding:12px 14px}
@@ -1708,9 +1715,10 @@ body::after{content:'';display:block;height:1px}
 /* add/edit record: date in a grey box, every row the same height */
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row{padding:6px 16px;min-height:48px}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row>.pick-btn,#sheet-detail .utility-period-inputs .pick-btn{background:rgba(var(--ov),.07)!important}
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row>.pick-btn{flex:0 0 auto;margin-left:auto;border-radius:10px;padding:0 12px;min-height:34px;font-size:var(--fs-body)}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row>.pick-btn{flex:0 0 auto;margin-left:auto;border-radius:var(--radius-sm);padding:0 12px;min-height:34px;font-size:var(--fs-body)}
 #sheet-detail .utility-period-inputs .pick-btn{min-height:34px;padding:0 12px;font-size:var(--fs-body);white-space:nowrap}
-#sheet-detail #d-utility-sub .chip{font-size:var(--fs-body);min-height:32px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+#sheet-detail #d-utility-sub .chip{font-size:var(--fs-body);min-height:32px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;gap:5px}
+#sheet-detail #d-utility-sub .chip .ic{font-size:14px;flex-shrink:0}
 #sheet-detail .utility-period-row{border-top:.5px solid var(--sep)}
 
 /* bottom action pairs: identical widths everywhere (exact 1:2 split, no scrollbar eating the sheet width) */
@@ -1762,7 +1770,7 @@ body::after{content:'';display:block;height:1px}
 .cc-nav{margin-bottom:14px}
 .cc-nav .cat-summary-year{font-size:var(--fs-title)}
 .cc-nav .cat-summary-nav-btn{width:36px;height:36px;border-radius:50%}
-.cc-metrics{display:grid;grid-template-columns:1fr 1fr;background:rgba(var(--ov),.059);border-radius:18px;margin-bottom:18px}
+.cc-metrics{display:grid;grid-template-columns:1fr 1fr;background:rgba(var(--ov),.059);border-radius:var(--radius);margin-bottom:18px}
 .cc-metrics>div{padding:14px 12px;text-align:center}
 .cc-metrics>div+div{border-left:1px solid rgba(var(--ov),.08)}
 .cc-metrics .lbl{font-size:var(--fs-small);color:var(--text-2);margin-bottom:5px}
@@ -1788,7 +1796,7 @@ body::after{content:'';display:block;height:1px}
 
 /* centred pop-up dialog variant of a sheet */
 .overlay.center-dialog{align-items:center}
-.overlay.center-dialog .sheet{width:min(380px,calc(100% - 32px));border-radius:22px;border-bottom:1px solid rgba(var(--ov),.08);padding-bottom:0;transform:scale(.94);opacity:0;transition:transform .22s cubic-bezier(.33,1,.68,1),opacity .18s}
+.overlay.center-dialog .sheet{width:min(380px,calc(100% - 32px));border-radius:var(--r-dialog);border-bottom:1px solid rgba(var(--ov),.08);padding-bottom:0;transform:scale(.94);opacity:0;transition:transform .22s cubic-bezier(.33,1,.68,1),opacity .18s}
 .overlay.center-dialog.open .sheet{transform:scale(1);opacity:1}
 .overlay.center-dialog .sheet-handle{visibility:hidden;height:0;margin:0 0 18px}
 .overlay.center-dialog .sheet-title{text-align:center}
@@ -1800,7 +1808,7 @@ body::after{content:'';display:block;height:1px}
   .fab{right:max(20px,calc((100vw - var(--col))/2 - 72px))!important}
   .sheet{border-radius:26px 26px 0 0;max-width:600px}
   .cat-chart-bars,.cc-bars{gap:8px}
-  .ledger-chip.ledger-tab{margin-right:0!important;border-radius:12px!important}
+  .ledger-chip.ledger-tab{margin-right:0!important;border-radius:999px!important}
 }
 @media (min-width:1200px){ :root{--col:820px} }
 
@@ -2008,10 +2016,10 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         <div class="chip-wrap" id="d-cat-chips" style="padding:10px 12px 10px"></div>
       </div>
       <div class="sheet-inner" id="utility-period-wrap" style="display:none">
-        <div class="form-row" style="flex-wrap:wrap;gap:8px">
-          <label class="form-label" data-ic="bolt">Bill type</label>
-          <div class="chip-wrap" id="d-utility-sub" style="padding:0!important;gap:6px;flex:1;justify-content:flex-end"></div>
+        <div class="form-row" style="padding-bottom:4px">
+          <label class="form-label wide" style="font-weight:700;color:var(--text-2);font-size:var(--fs-body)" data-ic="bill">Bill type</label>
         </div>
+        <div class="chip-wrap" id="d-utility-sub" style="padding-top:4px;padding-bottom:10px"></div>
         <div class="form-row utility-period-row">
           <label class="form-label" data-ic="calendarRange">Bill period</label>
           <div class="utility-period-inputs">
@@ -2346,7 +2354,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.67';
+window.APP_VER='v1.9.68';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3325,6 +3333,8 @@ function utilityTypeOf(tx){
   const n=String(tx?.itemName||'');
   return UTILITY_TYPES.find(t=>t.re.test(n))?.id||'other';
 }
+// a bill shows its own type's icon (water, power, gas, internet); everything else shows its category's
+function txIcon(t){ const b=isUtilityCategoryId(t.categoryId)&&UTILITY_TYPES.find(x=>x.id===utilityTypeOf(t)); return b?ic(b.icon):catIcon(t.categoryId); }
 function utilityItemName(tx){
   const id=utilityTypeOf(tx);
   return UTILITY_TYPES.find(t=>t.id===id)?.label||'Other bills';
@@ -4597,7 +4607,7 @@ function renderUtilityPeriodFields(){
   const subBox=document.getElementById('d-utility-sub');
   if(subBox&&show){
     if(!flowData.utilitySub){ const g=utilityTypeOf({itemName:document.getElementById('d-name')?.value||flowData.name}); if(g!=='other') flowData.utilitySub=g; }
-    subBox.innerHTML=UTILITY_TYPES.map(t=>`<div class="chip${flowData.utilitySub===t.id?' sel':''}" onclick="selectUtilitySub('${t.id}')">${t.label}</div>`).join('');
+    subBox.innerHTML=UTILITY_TYPES.map(t=>`<div class="chip${flowData.utilitySub===t.id?' sel':''}" onclick="selectUtilitySub('${t.id}')">${ic(t.icon)}<span>${t.label}</span></div>`).join('');
   }
   const sEl=document.getElementById('d-utility-start');
   const eEl=document.getElementById('d-utility-end');
@@ -5560,7 +5570,7 @@ function renderTxCard(t){
   const mainAmt=`${foreign?`<small>${t.currency}</small>`:''}${fmt(t.amount,t.currency)}`;
   const fxHint=foreign?`<div class="tx-amt-fx">≈ ${baseCur()} ${fmtBase(t.baseAmount)}</div>`:'';
   let nameHtml='',subParts=[];
-  const avatarText=isTransfer?ic('transfer'):catIcon(t.categoryId);
+  const avatarText=isTransfer?ic('transfer'):txIcon(t);
   const avatarColor=isTransfer?'var(--purple)':catColor(t.categoryId);
   const avatarClass=`tx-cat-avatar${isTransfer?' transfer':''}`;
   if(isTransfer){
@@ -6122,7 +6132,7 @@ function renderDuePanel(){
     <div class="due-head"><span>${z?'定期支出':'Recurring'}</span>${items.length>1?`<button class="due-n" onclick="dueNext(1)" aria-label="${z?'下一項':'Next payment'}">${_dueIdx+1} / ${items.length}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`:''}</div>
     <div class="due-item light-scope">
       <div class="due-top">
-        <div class="due-ic" style="background:${col}26;color:${col}">${catIcon(r.categoryId)}</div>
+        <div class="due-ic" style="background:${col}26;color:${col}">${txIcon(r)}</div>
         <div class="due-main"><div class="due-name">${escapeHtml(r.itemName||(z?'定期支出':'Recurring'))}</div><div class="due-sub">${freqLabel(r.freq)}</div></div>
         <div class="due-amt"><small>${r.currency}</small>${fmt(r.amount,r.currency)}</div>
       </div>
@@ -6196,7 +6206,7 @@ function renderRecurringList(){
         </div>
       </div>`;
     return `<div class="rcx-wrap${open?' open':''}"><div class="rcx${off?' off':''}" onclick="toggleRecurringRow('${r.id}')">
-      <div class="rcx-ic" style="background:${col}22;color:${col}">${catIcon(r.categoryId)}</div>
+      <div class="rcx-ic" style="background:${col}22;color:${col}">${txIcon(r)}</div>
       <div class="rcx-main">
         <div class="rcx-top"><span class="rec-name">${escapeHtml(r.itemName||'Recurring')}</span>${pend?`<span class="rcx-pend">${pend} ${z?'待處理':'due'}</span>`:''}</div>
         <div class="rcx-sub"><span class="rcx-freq">${freqLabel(r.freq)}</span><span>${escapeHtml(payer)}</span>${ruleEndText(r)?`<span>${ruleEndText(r)}</span>`:''}</div>
@@ -9039,10 +9049,10 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
         <div class="tx-group-hdr" style="margin:14px 2px 6px">${fmtDate(date)}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
           <div>${colHdr(ic('bank','lead')+'Bank')}
-            <div style="background:var(--surface-solid);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow)">${bankCol}</div>
+            <div style="background:var(--surface-solid);border-radius:var(--radius);overflow:hidden;box-shadow:var(--card-shadow)">${bankCol}</div>
           </div>
           <div>${colHdr(ic('book','lead')+'Ledger')}
-            <div style="background:var(--surface-solid);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow)">${appCol}</div>
+            <div style="background:var(--surface-solid);border-radius:var(--radius);overflow:hidden;box-shadow:var(--card-shadow)">${appCol}</div>
           </div>
         </div>
       </div>`;
@@ -9064,7 +9074,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
     const people=visiblePeople();
     const selCount=bankInputSelected.size;
 
-    const bulkPanel=`<div id="bank-bulk-panel" style="background:var(--surface-solid);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--card-shadow)">
+    const bulkPanel=`<div id="bank-bulk-panel" style="background:var(--surface-solid);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;box-shadow:var(--card-shadow)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <span style="font-size:var(--fs-body);font-weight:700">Bulk apply${selCount?` (${selCount} selected)`:''}</span>
         <div style="display:flex;gap:6px">
