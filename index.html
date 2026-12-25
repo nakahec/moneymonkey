@@ -2441,7 +2441,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.84';
+window.APP_VER='v1.9.85';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -2555,6 +2555,8 @@ function applyLedgerType(){
   document.body.classList.toggle('trip',on);
   if(!on) requestAnimationFrame(()=>moveSegThumb(false)); // the Month/Trend slider can't be measured while hidden
 }
+// a travel ledger has no recurring expenses; rules saved while it was a daily one are kept but do nothing
+const activeRules=()=>isTravelLedger()?[]:recurringRules;
 const exRent=()=>summaryExcludeRent&&!isTravelLedger();
 function isLedgerArchived(){ return !!currentLedger()?.archived; }
 function personName(id){ return cfg.people.find(p=>p.id===id)?.name||'?'; }
@@ -3135,6 +3137,8 @@ function cleanMetaPeople(people=[]){
     main: p.main || undefined // counts in the totals (see mainPeople)
   })).filter(p=>p.name);
 }
+// the member the signed-in account is, in this ledger: new expenses start with them as the payer
+function myPersonId(){ return visiblePeople().find(p=>p.id===myEntry()?.personId)?.id||''; }
 function visiblePeople(){ return (cfg.people||[]).filter(p=>!p.hidden); }
 function cleanMetaCategories(categories=[]){
   return dedupeCategories(categories||[]).map((c,i)=>{
@@ -3550,14 +3554,16 @@ async function takeScan(){
 // ── Invitations ──
 const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-// the link also carries the Firebase address, so a new phone needs nothing else
+// a short link; it only carries the Firebase address when that isn't the one built into the app
 function inviteLink(code){
   const c=cfg.fbConfig||{};
+  if(c.projectId===FIREBASE_CONFIG.projectId) return `${location.origin}${location.pathname}#${code}`;
   return `${location.origin}${location.pathname}#join=${code}.${b64(JSON.stringify({apiKey:c.apiKey,authDomain:c.authDomain||`${c.projectId}.firebaseapp.com`,projectId:c.projectId,appId:c.appId}))}`;
 }
+const INVITE_HASH=/^#(join=|[A-Z2-9]{10}$)/;
 function readInvite(text){
-  const t=String(text||''), m=t.match(/#join=([A-Z2-9]{10})(?:\.([\w-]+))?/);
-  if(m){ let config=null; try{ config=m[2]?JSON.parse(unb64(m[2])):null; }catch(e){} return {code:m[1],config}; }
+  const t=String(text||''), m=t.match(/#(?:join=)?([A-Z2-9]{10})(?:\.([\w-]+))?(?![\w-])/);
+  if(m){ let config=FIREBASE_CONFIG; try{ if(m[2]) config=JSON.parse(unb64(m[2])); }catch(e){} return {code:m[1],config}; }
   const code=t.toUpperCase().replace(/[^A-Z0-9]/g,'');
   return new RegExp(`^[${CODE_ABC}]{10}$`).test(code)?{code,config:null}:null;
 }
@@ -3620,24 +3626,26 @@ function renderAccess(){
         ${own&&u!==me.uid?`<button class="btn-secondary btn-sm acc-del" onclick="removeAccess('${u}')">${z?'移除':'Remove'}</button>`:''}</div>`; }).join('')}</div>
     ${_invites.map(i=>`<div class="sheet-inner acc-code"><div class="acc-top"><span>${z?'邀請碼':'Invitation code'}</span><span>${z?`${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}前有效`:`Until ${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}`}</span></div>
         <div class="acc-num">${showCode(i.code)}</div>
-        <div class="acc-acts"><button class="btn-primary btn-sm" onclick="shareInvite('${i.code}')">${z?'分享連結':'Share link'}</button><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
-      <p class="ent-note">${z?'任何人開啟邀請連結，輸入名稱就可以加入，不用帳戶。7 日內可供多人使用。加入後可以新增、更改及刪除記錄。':'Anyone who opens the link can join by entering a name, no account needed. It works for 7 days. They can then add, change and delete records.'}</p>
-      <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="makeInvite()">${z?'產生邀請連結':'Create link'}</button></div>
+        <div class="acc-acts"><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
+      <p class="ent-note">${z?'任何人開啟連結，輸入名稱就會直接進入這本帳簿，不用帳戶。7 日內可供多人使用。加入後可以新增、更改及刪除記錄。':'Anyone who opens the link enters a name and goes straight into this ledger, no account needed. It works for 7 days. They can then add, change and delete records.'}</p>
+      <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="shareLedger()">${z?'分享連結':'Share link'}</button></div>
     ${own?'':`<button class="gate-link acc-out" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button>`}`;
 }
-window.makeInvite=async function(){
-  const code=randomId(10,CODE_ABC), l=cfg.ledgers.find(x=>x.id===accessId), inv={ledgerId:accessId,ledgerName:l.name,ownerUid:l.ownerUid,createdBy:me.uid,expiresAt:new Date(Date.now()+7*864e5)};
+window.shareLedger=function(){
   if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
-  try{ await setDoc(doc(db,'invites',code),{...inv,createdAt:serverTimestamp()}); _invites.unshift({code,...inv}); renderAccess(); }
-  catch(e){ console.error('invite',e); showToast('Couldn’t save'); }
+  if(!_invites.length){
+    const code=randomId(10,CODE_ABC), l=cfg.ledgers.find(x=>x.id===accessId), inv={ledgerId:accessId,ledgerName:l.name,ownerUid:l.ownerUid,createdBy:me.uid,expiresAt:new Date(Date.now()+7*864e5)};
+    _invites=[{code,...inv}]; renderAccess();
+    // not awaited: iPhone only opens the share menu straight after the tap
+    setDoc(doc(db,'invites',code),{...inv,createdAt:serverTimestamp()}).catch(e=>{ console.error('invite',e); _invites=_invites.filter(i=>i.code!==code); renderAccess(); showToast('Couldn’t save'); });
+  }
+  shareLink(inviteLink(_invites[0].code));
 };
 window.cancelInvite=async function(code){ try{ await deleteDoc(doc(db,'invites',code)); _invites=_invites.filter(i=>i.code!==code); renderAccess(); }catch(e){ showToast('Couldn’t save'); } };
-window.shareInvite=async function(code){
-  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), url=inviteLink(code);
-  const text=z?`邀請你加入帳簿「${l.name}」。開啟連結，輸入名稱就可以使用。邀請碼：${showCode(code)}（7 日內有效）`:`Join the ledger “${l.name}”: open the link and enter your name. Code: ${showCode(code)} (valid for 7 days)`;
-  if(navigator.share){ try{ await navigator.share({text,url}); return; }catch(e){ if(e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(z?'已複製邀請':'Invitation copied'); }catch(e){ uiDialog({title:showCode(code),message:url,cancel:''}); }
-};
+async function shareLink(url){
+  if(navigator.share){ try{ await navigator.share({url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); showToast(_zh()?'已複製連結':'Link copied'); }catch(e){ uiDialog({title:_zh()?'邀請連結':'Invitation link',message:url,cancel:''}); }
+}
 window.removeAccess=async function(uid){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), n=l.members[uid]?.name||'?';
   if(!await uiConfirm(z?'對方將不能再開啟這本帳簿，現有邀請碼亦會取消。已有記錄會保留。':'They won’t be able to open this ledger, and its invitation codes are cancelled. Records stay.',{ok:'Remove',danger:true,title:z?`移除「${n}」？`:`Remove “${n}”?`})) return;
@@ -4879,7 +4887,7 @@ function openAddFlow(editId=null,fromFab=false){
   }
   // fresh add
   npVal='0'; npCur=baseCur();
-  flowData={date:isoDate(),usedByIds:[],utilityPeriodStart:'',utilityPeriodEnd:''};
+  flowData={date:isoDate(),paidById:myPersonId(),usedByIds:[],utilityPeriodStart:'',utilityPeriodEnd:''};
   refreshNumpad();
   if(fromFab) openNumpadFromFab(); else openSheet('sheet-numpad');
 }
@@ -5149,7 +5157,7 @@ function refreshDetailSheet(){
   document.getElementById('d-tr-remark').value=flowData.remark||'';
 
   recurringOn=false;
-  if(!editTxId&&!flowData._keepRepeat){ flowData.repeat=''; flowData.repeatEnd=''; }
+  if(isTravelLedger()||(!editTxId&&!flowData._keepRepeat)){ flowData.repeat=''; flowData.repeatEnd=''; }
 
   document.getElementById('detail-title').textContent=editTxId?'Edit transaction':'New transaction';
   document.getElementById('save-tx-btn').textContent=editTxId?'Update':'Save';
@@ -5180,7 +5188,7 @@ function renderDetailChips(){
     ).join('')+(flowData.repeat?`<div class="chip ask${flowData.paidById==='__ask'?' sel':''}" onclick="selectDetailChip('paidby','__ask')">Ask when due</div>`:'') : '<div style="font-size:var(--fs-body);color:var(--text-2);padding:4px 2px">No people yet</div>';
   }
   const repWrap=document.getElementById('repeat-wrap');
-  if(repWrap) repWrap.style.display=editTxId?'none':'';
+  if(repWrap) repWrap.style.display=editTxId||isTravelLedger()?'none':'';
   const repEl=document.getElementById('d-repeat-chips');
   if(repEl){
     repEl.innerHTML=[['','Off'],['weekly','Weekly'],['fortnightly','Fortnightly'],['every28','Every 28 days'],['monthly','Monthly']].map(([v,l])=>chipBtn(l,(flowData.repeat||'')===v,`selectDetailChip('repeat','${v}')`)).join('');
@@ -5269,7 +5277,7 @@ function chipFlow(wrap,from,to){
 function selectDetailChip(ctx,id){
   if(ctx==='cat') flowData.categoryId=id;
   if(ctx==='paidby') flowData.paidById=id;
-  if(ctx==='repeat'){ flowData.repeat=id; if(!id){ flowData.repeatEnd=''; if(flowData.paidById==='__ask') flowData.paidById=''; } }
+  if(ctx==='repeat'){ flowData.repeat=id; if(!id){ flowData.repeatEnd=''; if(flowData.paidById==='__ask') flowData.paidById=myPersonId(); } }
   if(ctx==='repeatEnd'){ flowData.repeatEnd=id; if(id==='date'){ const u=document.getElementById('d-repeat-until'); if(u&&!u.value){ const dd=new Date((document.getElementById('d-date')?.value||isoDate())+'T00:00:00'); dd.setMonth(dd.getMonth()+6); u.value=isoDate(dd); } } }
   if(ctx==='usedby'){
     const cur=flowData.usedByIds||[];
@@ -6509,7 +6517,7 @@ async function processRecurring(){
   if(!db||_recurBusy) return;
   const lid=currentLedgerId(), today=isoDate();
   if(isLedgerArchived()) return;
-  if(!recurringRules.some(r=>r.ledgerId===lid&&r.active!==false&&r.nextDue&&r.nextDue<=today&&ruleCanOccur(r,r.nextDue,r.done))) return;
+  if(!activeRules().some(r=>r.ledgerId===lid&&r.active!==false&&r.nextDue&&r.nextDue<=today&&ruleCanOccur(r,r.nextDue,r.done))) return;
   _recurBusy=true;
   try{
     const toCreate=await mutateRecurring(list=>{
@@ -6537,7 +6545,7 @@ function upcomingRecurring(days=90){
   const lid=currentLedgerId(), today=isoDate();
   const limit=isoDate(new Date(Date.now()+days*86400000));
   const out=[];
-  recurringRules.forEach(r=>{
+  activeRules().forEach(r=>{
     if(r.ledgerId!==lid||r.active===false) return;
     let d=r.nextDue, done=r.done||0, k=0;
     while(d&&d<=limit&&k<8&&ruleCanOccur(r,d,done)){
@@ -6630,7 +6638,7 @@ function flyElToRecords({box,r}){
 function renderDuePanel(){
   const lid=currentLedgerId();
   const items=[];
-  recurringRules.forEach(r=>{ if(r.ledgerId===lid) (r.pending||[]).forEach(d=>items.push({r:{...r,...((r.pendingSnap||{})[d]||{})},d})); });
+  activeRules().forEach(r=>{ if(r.ledgerId===lid) (r.pending||[]).forEach(d=>items.push({r:{...r,...((r.pendingSnap||{})[d]||{})},d})); });
   if(!items.length) return '';
   items.sort((a,b)=>a.d.localeCompare(b.d));
   const people=duePeople(), z=_zh();
@@ -6979,7 +6987,7 @@ function recurringLeftThisMonth(key){
   const lid=currentLedgerId(), out=[];
   const add=(r,d)=>{ if(String(d).startsWith(key)) out.push({categoryId:r.categoryId,date:d,baseAmount:(Number(r.amount)||0)*(fxRateForDate(r.currency,d)||1),
     usedByPersonIds:r.usedByPersonIds?.length?r.usedByPersonIds:[r.paidByPersonId||duePeople()[0]?.id].filter(Boolean)}); };
-  recurringRules.forEach(r=>{
+  activeRules().forEach(r=>{
     if(r.ledgerId!==lid) return;
     (r.pending||[]).forEach(d=>add({...r,...((r.pendingSnap||{})[d]||{})},d));
     if(r.active===false) return;
@@ -7791,13 +7799,13 @@ function renderSettings(){
 
     <div class="sec-label">Tools</div>
     <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="openRecurringSheet()" style="cursor:pointer">
+      ${isTravelLedger()?'':`<div class="settings-row" onclick="openRecurringSheet()" style="cursor:pointer">
         <span class="row-ic blue">${ic('repeat')}</span>
         <span class="settings-lbl" style="flex:1">Recurring expenses</span>
         <span class="settings-val">${recurringRules.filter(r=>r.ledgerId===currentLedgerId()).length||''}</span>
         <span class="settings-arrow">›</span>
-      </div>
-      <div class="settings-row" onclick="openBankStmt()" style="cursor:pointer;border-top:.5px solid var(--sep)">
+      </div>`}
+      <div class="settings-row" onclick="openBankStmt()" style="cursor:pointer${isTravelLedger()?'':';border-top:.5px solid var(--sep)'}">
         <span class="row-ic green">${ic('bank')}</span>
         <span class="settings-lbl" style="flex:1">Reconcile bank statement</span>
         <span class="settings-arrow">›</span>
@@ -8769,7 +8777,8 @@ Object.assign(window, {
   const cached=loadTxLocalCache(currentLedgerId());
   if(cached.length) txs=cached;
   window._barsAnim=true;
-  const link=/^#join=/.test(location.hash)&&location.hash;
+  const link=INVITE_HASH.test(location.hash)&&location.hash;
+  window.addEventListener('hashchange',()=>{ if(INVITE_HASH.test(location.hash)) location.reload(); });
   if(link){ history.replaceState(null,'',location.pathname+location.search); const err=takeInvite(link); if(err) setTimeout(()=>showToast(err),600); }
   if(!cfg.fbConfig) showGate('connect'); else if(!cfg.uid||!cfg.ledgers.length) showGate('load'); else showApp();
   renderAll();
@@ -9137,7 +9146,7 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
         scanSharedDate=shiftIsoDate(scanSharedDate,-1);
       }
 
-      scanSharedPaidById='';
+      scanSharedPaidById=myPersonId();
       // init per-item usedByIds and categoryId
       scanResults.forEach(t=>{
         t._usedByIds=visiblePeople().slice(0,2).map(p=>p.id);
@@ -9521,7 +9530,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
       if(!Array.isArray(parsed)||!parsed.length) throw new Error('Empty result');
       }
 
-      const defaultPaidById=visiblePeople()[0]?.id||cfg.people[0]?.id||'';
+      const defaultPaidById=myPersonId()||visiblePeople()[0]?.id||cfg.people[0]?.id||'';
       const defaultUsedByIds=visiblePeople().map(p=>p.id);
       const fallbackUsed=defaultUsedByIds.length?defaultUsedByIds:[defaultPaidById];
 
