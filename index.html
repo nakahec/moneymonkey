@@ -2261,17 +2261,6 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
   </div>
 </div>
 
-<!-- Gemini AI Sheet -->
-<div class="overlay" id="sheet-gemini">
-  <div class="sheet key-sheet">
-    <div class="sheet-handle"></div>
-    <div class="key-hd"><span class="key-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span class="sheet-title">AI</span></div>
-    <label class="key-field"><span>Gemini API key</span>
-      <input id="gemini-key-input" type="text" spellcheck="false" autocomplete="off" placeholder="AIza…" oninput="setGeminiKey(this.value)"></label>
-    <button class="key-btn" onclick="askClose('sheet-gemini')">Done</button>
-  </div>
-</div>
-
 <!-- Stock prices key Sheet -->
 <div class="overlay" id="sheet-stock">
   <div class="sheet key-sheet">
@@ -2472,17 +2461,19 @@ window.APP_VER='v1.9.80';
 })();
 </script>
 <script type="module">
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
+import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
 import {
   getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc,
   getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction,
   deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence
-} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import {
   initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged,
   GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, signOut
-} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 // ════════════════════════════════════════════════
 // CONSTANTS
@@ -2503,6 +2494,10 @@ const SHARED_LEDGER_NAME = '共同帳簿';
 let recurringRules=[];
 const RECUR_FREQ={weekly:'Weekly',fortnightly:'Fortnightly',every28:'Every 28 days',monthly:'Monthly',yearly:'Yearly'};
 const SHARED_LEDGER_BASE_CURRENCY = 'AUD';
+// reCAPTCHA Enterprise site key for App Check (public by design; it only works on the domains listed on the key)
+const RECAPTCHA_SITE_KEY = '6LctiFAuAAAAAPqeV-k1FiZh1xo6cKifTyg5q1Xg';
+const AI_MODEL = 'gemini-3.5-flash-lite';
+let ai=null; // Firebase AI Logic, set in initFb
 
 
 // ════════════════════════════════════════════════
@@ -2704,13 +2699,18 @@ function uiDialog({title='',message='',ok='OK',cancel='Cancel',danger=false,inpu
 function uiConfirm(message,opts={}){ return uiDialog({message,ok:opts.ok||'OK',danger:!!opts.danger,title:opts.title||''}); }
 function uiPrompt(message,def=''){ return uiDialog({title:message,input:String(def??''),ok:'Save'}); }
 window.uiConfirm=uiConfirm; window.uiPrompt=uiPrompt;
+// Every AI call goes through Firebase AI Logic, so no Gemini key is kept in the app.
+async function askGemini(parts){
+  if(!navigator.onLine) throw new Error('You’re offline — this needs an internet connection');
+  return (await getGenerativeModel(ai,{model:AI_MODEL,generationConfig:{temperature:0}},{timeout:120000}).generateContent(parts)).response;
+}
 function geminiText(j){
   // Gemini can split one answer across several parts (and add thought parts); join all real text parts.
   const parts=j?.candidates?.[0]?.content?.parts||[];
   return parts.filter(p=>p&&!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
 }
 async function fetchWithTimeout(url, options={}, timeoutMs=4500){
-  if(!navigator.onLine && /generativelanguage|frankfurter|yahoo/.test(String(url))) throw new Error('You’re offline — this needs an internet connection');
+  if(!navigator.onLine && /frankfurter|yahoo/.test(String(url))) throw new Error('You’re offline — this needs an internet connection');
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(), timeoutMs);
   try{
@@ -3241,6 +3241,12 @@ async function initFb(config){
     const existing=getApps();
     const found=existing.find(a=>a.name==='splits');
     app=found||initializeApp({authDomain:`${config.projectId}.firebaseapp.com`,...config},'splits');
+    if(!found){
+      // local testing: print a debug token in the console, then register it in Firebase > App Check > Apps
+      if(location.hostname==='localhost') self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;
+      initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),isTokenAutoRefreshEnabled:true});
+    }
+    ai=getAI(app,{backend:new GoogleAIBackend()});
     // keep a copy of the data on the phone so the app works offline; writes queue and sync later
     try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
     catch(e){ db=getFirestore(app); }
@@ -4593,17 +4599,11 @@ window.openFirebaseSheet=function(){
   if(el && cfg.fbConfig) el.value=JSON.stringify(cfg.fbConfig,null,2);
   openSheet('sheet-firebase');
 };
-window.setGeminiKey=function(v){ cfg.geminiApiKey=v.trim(); saveCfg(); };
 // Optional Twelve Data key (free at twelvedata.com) — backup source for closing prices when Yahoo can't be reached
 window.setStockApiKey=function(){ const el=document.getElementById('stock-key-input'); if(el) el.value=cfg.stockApiKey||''; openSheet('sheet-stock'); };
 window.saveStockKey=function(){
   cfg.stockApiKey=String(document.getElementById('stock-key-input')?.value||'').trim(); saveCfg(); closeSheet('sheet-stock'); renderSettings();
   if(cfg.stockApiKey) refreshAssetPrices(true);
-};
-window.openGeminiSheet=function(){
-  const el=document.getElementById('gemini-key-input');
-  if(el) el.value=cfg.geminiApiKey||'';
-  openSheet('sheet-gemini');
 };
 function openSheet(id){
   if(id==='sheet-ledger') renderLedgerList();
@@ -4634,7 +4634,7 @@ function closeSheet(id){
   };
 }
 // ── Closing a form with unsaved changes asks first (saving calls closeSheet directly) ──
-const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style','sheet-firebase','sheet-gemini','sheet-stock'];
+const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style','sheet-firebase','sheet-stock'];
 function formState(id){
   const ov=document.getElementById(id);
   return JSON.stringify([[...ov.querySelectorAll('input,textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value),
@@ -7777,12 +7777,6 @@ function renderSettings(){
         <span class="lbl-badge${cfg.stockApiKey?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${cfg.stockApiKey?ic('check')+' Set':ic('x')+' Not set'}</span>
         <span class="settings-arrow">›</span>
       </div>
-      <div class="settings-row" onclick="openGeminiSheet()" style="cursor:pointer;border-top:.5px solid var(--sep)">
-        <span class="row-ic purple">${ic('sparkles')}</span>
-        <span class="settings-lbl" style="flex:1">AI</span>
-        <span class="lbl-badge${cfg.geminiApiKey?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${cfg.geminiApiKey?ic('check')+' Set':ic('x')+' Not set'}</span>
-        <span class="settings-arrow">›</span>
-      </div>
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
@@ -8985,9 +8979,7 @@ Object.assign(window, {
     ov.classList.remove('open'); setTimeout(()=>ov.remove(),220);
   };
   window.openScanReceipt=function(mode){
-    const keyFromInput=document.getElementById('gemini-key-input')?.value?.trim();
-    if(keyFromInput){ cfg.geminiApiKey=keyFromInput; saveCfg(); }
-    if(!cfg.geminiApiKey){ showToast('Add a Gemini API key in Settings first (aistudio.google.com/apikey)'); return; }
+    if(!ai){ showToast('Connect Firebase first'); return; }
     const inp=document.getElementById(mode==='camera'?'scan-camera-input':'scan-photo-input');
     inp.value='';
     scanSharedCurrency=baseCur();
@@ -9047,19 +9039,9 @@ COLES MEALS 2 FOR $8  -$0.40
 
 CHECK before answering: all amounts, with discounts as negatives, must add up to total. If they don't, re-read the receipt and fix the entry that is wrong or missing; never invent an entry to make it fit.`;
 
-      const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          contents:[{parts:[{text:prompt},{inline_data:{mime_type:file.type,data:b64}}]}],
-          generationConfig:{temperature:0}
-        })
-      },120000);
+      const j=await askGemini([prompt,{inlineData:{mimeType:file.type,data:b64}}]);
 
-      const respText=await resp.text();
-      aiLog='HTTP '+resp.status+'\n'+respText;
-      if(!resp.ok) throw new Error('Gemini API error '+resp.status);
-      const j=JSON.parse(respText);
+      aiLog=JSON.stringify(j);
       const raw=geminiText(j);
       const objMatch=raw.match(/\{[\s\S]*\}/);
       if(!objMatch) throw new Error('No JSON in response');
@@ -9236,7 +9218,7 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
   window.setScanCurrency=function(c){ scanSharedCurrency=c; markScanDuplicates(false); renderScanConfirm(); };
 
   window.aiCompleteItemNames=async function(){
-    if(!cfg.geminiApiKey){ showToast('Add a Gemini API key in Settings first'); return; }
+    if(!ai){ showToast('Connect Firebase first'); return; }
     const btn=document.getElementById('scan-complete-btn');
     if(btn){ btn.disabled=true; btn.innerHTML=ic('sparkles','lead')+'Completing…'; }
     try{
@@ -9247,12 +9229,7 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
 - Keep brands, real sizes and pack counts ("1L", "500g", "12pk"), and a trailing quantity such as " * 4".
 - Language: never translate or add a missing English or Chinese version. If a name has both, write "中文 English" once. For any other language put an English translation first ("English 原文"); if it is already there, keep it.
 Items: ${JSON.stringify(items)}`;
-      const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0}})
-      },120000);
-      if(!resp.ok) throw new Error('Gemini error '+resp.status);
-      const j=await resp.json();
+      const j=await askGemini([prompt]);
       const raw=geminiText(j);
       const m=raw.match(/\[[\s\S]*\]/);
       if(!m) throw new Error('No JSON array');
@@ -9454,21 +9431,15 @@ Items: ${JSON.stringify(items)}`;
       if(isCsvFile(file)){
         parsed=parseBankCsv(await file.text(), bc);
       } else {
-      if(!cfg.geminiApiKey) throw new Error('Add a Gemini API key in Settings to read photos or PDFs — or import a CSV instead');
+      if(!ai) throw new Error('Firebase not connected');
       if(!await takeScan()) return closeSheet('sheet-bank-stmt');
       const b64=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=e=>res(e.target.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
       const prompt=`Bank statement parser. Return ONLY a JSON array, no markdown, no explanation. There is no limit on input or output length: include every item, never truncate, summarise or stop early, however long the list is.
 Format: [{"date":"YYYY-MM-DD","description":"string","amount":number,"currency":"${bc}"}]
 Rules: extract each debit/payment/expense line; for "date" use Value Date if present, otherwise transaction date; date in YYYY-MM-DD; description is merchant or payee name; amount is a positive number; currency default ${bc}; skip incoming credits/refunds.`;
 
-      const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:file.type,data:b64}}]}],generationConfig:{temperature:0}})
-      },120000);
-      const respText=await resp.text();
-      aiLog='HTTP '+resp.status+'\n'+respText;
-      if(!resp.ok) throw new Error('Gemini API error '+resp.status);
-      const j=JSON.parse(respText);
+      const j=await askGemini([prompt,{inlineData:{mimeType:file.type,data:b64}}]);
+      aiLog=JSON.stringify(j);
       const raw=geminiText(j);
       const cleaned=raw.replace(/```[\w]*\n?/g,'').replace(/```/g,'').trim();
       const arrMatch=cleaned.match(/\[[\s\S]*\]/);
@@ -9764,7 +9735,7 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
   };
 
   async function prefillBankCategories(toAdd){
-    if(!cfg.geminiApiKey||!cfg.categories.length) return;
+    if(!ai||!cfg.categories.length) return;
     const catNames=cfg.categories.map(c=>c.name).join(', ');
     const items=toAdd.map((item,idx)=>({index:idx,name:item._itemName||item.description}));
     const prompt=`You are categorizing bank transactions. Available categories: ${catNames}.
@@ -9772,12 +9743,7 @@ For each item, pick the single best matching category name exactly as listed. Re
 Items: ${JSON.stringify(items)}
 Return ONLY a JSON array: [{"index":0,"category":"CategoryName"}]`;
     try{
-      const resp=await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${cfg.geminiApiKey}`,{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0}})
-      },120000);
-      if(!resp.ok) return;
-      const j=await resp.json();
+      const j=await askGemini([prompt]);
       const raw=geminiText(j);
       const m=raw.match(/\[[\s\S]*\]/);
       if(!m) return;
