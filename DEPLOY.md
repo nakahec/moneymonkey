@@ -96,9 +96,13 @@ Enable **Email/Password** authentication in Firebase Auth if you want login-gati
 
 ## Gemini AI Scan
 
-1. Get a free API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-2. Open the app → **Settings** → paste the key into the Gemini API Key field.
-3. Tap the 📷 camera button in the tab bar to scan receipts.
+AI features use Firebase AI Logic (Gemini Developer API), so no Gemini key is stored in the app.
+
+1. Firebase console → **AI Logic** → finish the setup.
+2. Google Cloud console → create a score-based **Web** reCAPTCHA Enterprise key for the site's domain (not `localhost`).
+3. Firebase console → **App Check → Apps** → register the web app with that key.
+4. Put the same key in `RECAPTCHA_SITE_KEY` in `index.html`.
+5. Tap the 📷 camera button in the tab bar to scan receipts.
 
 ---
 
