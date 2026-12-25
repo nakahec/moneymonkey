@@ -2440,7 +2440,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.80';
+window.APP_VER='v1.9.81';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -8986,6 +8986,21 @@ Object.assign(window, {
     inp.click();
   };
 
+  // Phone photos are several MB: shrink to about 3 megapixels before uploading. PDFs and small photos go as they are.
+  async function shrinkPhoto(file){
+    if(!file.type.startsWith('image/')) return file;
+    try{
+      const img=await createImageBitmap(file);
+      const scale=Math.sqrt(3e6/(img.width*img.height));
+      if(scale>=1) return file;
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*scale);
+      c.height=Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      return await new Promise(res=>c.toBlob(b=>res(b||file),'image/jpeg',0.85));
+    }catch(e){ return file; }
+  }
+
   window.handleScanPhoto=async function(input){
     const file=input.files?.[0];
     if(!file||!await takeScan()) return;
@@ -8997,11 +9012,12 @@ Object.assign(window, {
 
     let aiLog='';
     try{
+      const photo=await shrinkPhoto(file);
       const b64=await new Promise((res,rej)=>{
         const r=new FileReader();
         r.onload=e=>res(e.target.result.split(',')[1]);
         r.onerror=rej;
-        r.readAsDataURL(file);
+        r.readAsDataURL(photo);
       });
 
       const catNames=cfg.categories.map(c=>c.name);
@@ -9039,7 +9055,7 @@ COLES MEALS 2 FOR $8  -$0.40
 
 CHECK before answering: all amounts, with discounts as negatives, must add up to total. If they don't, re-read the receipt and fix the entry that is wrong or missing; never invent an entry to make it fit.`;
 
-      const j=await askGemini([prompt,{inlineData:{mimeType:file.type,data:b64}}]);
+      const j=await askGemini([prompt,{inlineData:{mimeType:photo.type,data:b64}}]);
 
       aiLog=JSON.stringify(j);
       const raw=geminiText(j);
