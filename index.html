@@ -1893,6 +1893,7 @@ body::after{content:'';display:block;height:1px}
 .acc-num{font-family:var(--num);font-size:24px;font-weight:700;letter-spacing:2px;padding:8px 0 12px}
 .acc-acts{display:flex;gap:8px}
 .btn-secondary.acc-del{background:var(--red-light);color:var(--red)}
+.acc-out{display:block;margin:0 auto calc(8px + var(--safe-b));color:var(--red)}
 .acc-foot{display:flex;gap:8px;padding:4px 16px calc(12px + var(--safe-b))}
 .numpad-action.ok.acc-leave{background:var(--red);color:#2b0605}
 .acc-join{padding:0 16px 12px}
@@ -2440,7 +2441,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.81';
+window.APP_VER='v1.9.82';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -2472,7 +2473,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import {
   initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged,
-  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, signOut
+  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, updateProfile, signOut
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 // ════════════════════════════════════════════════
@@ -3323,7 +3324,8 @@ service cloud.firestore {
         let invite = get(/databases/$(database)/documents/invites/$(now().members[me()].code)).data;
         return !isIn() && changed().hasOnly(['memberUids', 'members'])
           && onlyMyEntry() && now().memberUids == was().memberUids.concat([me()])
-          && invite.ledgerId == l && invite.expiresAt > request.time;
+          && invite.ledgerId == l && invite.expiresAt > request.time
+          && invite.createdBy in was().memberUids;
       }
       allow get: if signedIn() && (resource == null || isIn());
       allow list: if signedIn() && isIn();
@@ -3338,15 +3340,16 @@ service cloud.firestore {
       }
     }
 
-    // invitation codes: made by the ledger's owner, valid for 7 days or until cancelled
+    // invitation codes: made by anyone in the ledger, valid for 7 days, until cancelled or until their maker is removed
     match /invites/{code} {
       allow get: if signedIn();
-      allow list: if signedIn() && resource.data.createdBy == me();
+      allow list: if signedIn() && (resource.data.createdBy == me() || resource.data.ownerUid == me());
       allow create: if signedIn() && code.matches('[A-Z2-9]{10}')
         && request.resource.data.createdBy == me()
         && request.resource.data.expiresAt <= request.time + duration.value(8, 'd')
-        && ledger(request.resource.data.ledgerId).ownerUid == me();
-      allow delete: if signedIn() && resource.data.createdBy == me();
+        && me() in ledger(request.resource.data.ledgerId).memberUids
+        && request.resource.data.ownerUid == ledger(request.resource.data.ledgerId).ownerUid;
+      allow delete: if signedIn() && (resource.data.createdBy == me() || resource.data.ownerUid == me());
     }
   }
 }`; }
@@ -3359,7 +3362,10 @@ async function rulesActive(){
 async function onUser(u){
   if(!u){
     me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=unsub=null; openedLedger=null;
-    showGate('login'); return;
+    if(!ls.get(PENDING_JOIN)) return showGate('login');
+    showGate('load'); // opened from an invitation link: go in as a guest, then ask for a name
+    try{ await signInAnonymously(auth); }catch(e){ console.warn('guest',e); showGate('login'); gateMsg(authError(e)); }
+    return;
   }
   if(cfg.uid&&cfg.uid!==u.uid) forgetLocal();
   if(!cfg.uid) cfg.ledgers=[]; // the list kept on this phone from before accounts
@@ -3368,7 +3374,7 @@ async function onUser(u){
   setSyncDot(navigator.onLine?'pending':'offline');
   listenAll();
 }
-function setMe(u){ const g=u.providerData?.[0]||{}, email=u.email||g.email||''; me={uid:u.uid,guest:u.isAnonymous,email,name:u.displayName||g.displayName||email.split('@')[0]||(_zh()?'訪客':'Guest')}; }
+function setMe(u){ const g=u.providerData?.[0]||{}, email=u.email||g.email||''; me={uid:u.uid,guest:u.isAnonymous,named:!!(u.displayName||g.displayName||email),email,name:u.displayName||g.displayName||email.split('@')[0]||(_zh()?'訪客':'Guest')}; }
 function listenAll(){ subscribeToUser(); subscribeToLedgers(); subscribeToAssets(); syncFxRates(); }
 function subscribeToUser(){
   if(userUnsub) userUnsub();
@@ -3402,7 +3408,7 @@ function applyLedgers(list,sure){
   if(openedLedger!==currentLedgerId()) openLedger(); else renderAll();
   document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
   renderSettings(); if(document.getElementById('sheet-access').classList.contains('open')) renderAccess();
-  if(sure&&ls.get(PENDING_JOIN)) joinLedger(ls.get(PENDING_JOIN)); else askWhoAmI();
+  if(sure&&ls.get(PENDING_JOIN)) openInvite(); else askWhoAmI();
 }
 // Signed in, but no ledger to open: a new account, or an owner whose database still has the old open rules
 async function noLedgers(){
@@ -3411,7 +3417,7 @@ async function noLedgers(){
   if(active===null) return showGate('offline');
   if(!active){ ls.set(CLAIM,me.uid); return showGate('rules'); }
   if(ls.get(CLAIM)===me.uid&&await claimOldData()) return;
-  if(ls.get(PENDING_JOIN)){ if(await joinLedger(ls.get(PENDING_JOIN))) return; }
+  if(ls.get(PENDING_JOIN)&&await openInvite()) return;
   showGate('start');
 }
 function openLedger(){
@@ -3469,20 +3475,24 @@ async function askWhoAmI(){
   if(!mine||mine.personId||_asked||!metaCache[l.id]||document.getElementById('gate').classList.contains('on')) return;
   _asked=true;
   const taken=new Set(Object.values(l.members).map(m=>m.personId).filter(Boolean)), free=cfg.people.filter(p=>!taken.has(p.id)), z=_zh();
+  // a guest has just typed a name: use the member with that name, or add one
+  if(me.guest&&me.named) return beMember(free.find(p=>normalizeEntityName(p.name)===normalizeEntityName(me.name))?.id||'');
   const {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${z?'你是哪位成員？':'Which member are you?'}</div>
     ${free.map(p=>`<button data-p="${escapeHtml(p.id)}"><span class="person-avatar" style="background:${p.color}20;color:${p.color}">${escapeHtml(p.name.charAt(0))}</span><span class="ent-name">${escapeHtml(p.name)}</span></button>`).join('')}
     <button data-p="">${ic('plus')}<span class="ent-name">${z?'新增「':'Add “'}${escapeHtml(me.name)}${z?'」':'”'}</span></button></div>`);
-  ov.addEventListener('click',async e=>{ const b=e.target.closest('[data-p]'); if(!b) return; close();
-    try{
-      let pid=b.dataset.p;
-      if(!pid) pid=await mutateEntityList('person',list=>{ const p=newPerson(list); list.push(p); return p.id; });
-      const name=cfg.people.find(p=>p.id===pid)?.name||me.name;
-      // the ledgers moved from the old version share member ids, so one answer covers them all
-      for(const x of cfg.ledgers.filter(x=>x.members?.[me.uid]&&!x.members[me.uid].personId&&(x.id===l.id||(b.dataset.p&&isOwner(x)&&metaHasPerson(x,l))))) await updateDoc(ledgerRef(x.id),new FieldPath('members',me.uid,'personId'),pid,new FieldPath('members',me.uid,'name'),name);
-      if(cfg.ledgers.some(x=>x.id===SHARED_LEDGER_ID)) await takeOldAssets(pid);
-      repaintAfterEntityChange();
-    }catch(e){ console.error('who am i',e); showToast('Couldn’t save'); }
-  });
+  ov.addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b) return; close(); beMember(b.dataset.p); });
+}
+async function beMember(picked){
+  const l=currentLedger();
+  try{
+    let pid=picked;
+    if(!pid) pid=await mutateEntityList('person',list=>{ const p=newPerson(list); list.push(p); return p.id; });
+    const name=cfg.people.find(p=>p.id===pid)?.name||me.name;
+    // the ledgers moved from the old version share member ids, so one answer covers them all
+    for(const x of cfg.ledgers.filter(x=>x.members?.[me.uid]&&!x.members[me.uid].personId&&(x.id===l.id||(picked&&isOwner(x)&&metaHasPerson(x,l))))) await updateDoc(ledgerRef(x.id),new FieldPath('members',me.uid,'personId'),pid,new FieldPath('members',me.uid,'name'),name);
+    if(!me.guest&&cfg.ledgers.some(x=>x.id===SHARED_LEDGER_ID)) await takeOldAssets(pid);
+    repaintAfterEntityChange();
+  }catch(e){ console.error('who am i',e); showToast('Couldn’t save'); }
 }
 const metaHasPerson=(x,l)=>!x.id.startsWith('l-')&&!l.id.startsWith('l-');
 function newPerson(list=[]){
@@ -3550,6 +3560,19 @@ function takeInvite(text){
   } else if(!cfg.fbConfig) return z?'請貼上完整的邀請連結':'Paste the whole invitation link';
   ls.set(PENDING_JOIN,inv.code); return '';
 }
+// a guest without a name is asked for one first; everyone else joins straight away
+let _inviteTo='';
+async function openInvite(){
+  if(me.named) return joinLedger(ls.get(PENDING_JOIN));
+  try{ _inviteTo=(await getDocFromServer(doc(db,'invites',ls.get(PENDING_JOIN)))).data()?.ledgerName||''; }catch(e){ console.warn('invite',e); }
+  showGate('name'); return true;
+}
+window.gateName=ev=>gateBusy(ev,async()=>{
+  const name=gv('g-name'); if(!name) return gateMsg(_zh()?'請輸入你的名稱':'Enter your name');
+  await updateProfile(auth.currentUser,{displayName:name});
+  me.name=name; me.named=true;
+  if(!await joinLedger(ls.get(PENDING_JOIN))){ if(cfg.ledgers.length) hideGate(); else showGate('start'); }
+});
 async function joinLedger(code){
   ls.set(PENDING_JOIN,null);
   const z=_zh();
@@ -3557,7 +3580,7 @@ async function joinLedger(code){
     const ref=doc(db,'invites',code), s=await getDocFromServer(ref), inv=s.data();
     if(!inv) throw {msg:z?'找不到這個邀請碼':'That code doesn’t exist'};
     const have=cfg.ledgers.find(l=>l.id===inv.ledgerId);
-    if(have){ switchLedger(have.id); showToast(z?'你已加入這本帳簿':'You’re already in this ledger'); return true; }
+    if(have){ hideGate(); switchLedger(have.id); showToast(z?'你已加入這本帳簿':'You’re already in this ledger'); return true; }
     if(txMillis(inv.expiresAt)<Date.now()) throw {msg:z?'這個邀請碼已過期':'That code has expired'};
     cfg.currentLedgerId=inv.ledgerId; _asked=false;
     await updateDoc(ledgerRef(inv.ledgerId),{memberUids:arrayUnion(me.uid),[`members.${me.uid}`]:{name:me.name,personId:null,code}});
@@ -3567,11 +3590,12 @@ async function joinLedger(code){
 let _invites=[];
 window.openAccess=function(id=currentLedgerId()){
   accessId=id; _invites=[]; closeSheet('sheet-new-ledger'); closeSheet('sheet-ledger'); renderAccess(); openSheet('sheet-access');
-  if(isOwner(cfg.ledgers.find(l=>l.id===id))) loadInvites();
+  loadInvites();
 };
 let accessId=null;
 async function loadInvites(){
-  try{ const s=await getDocs(query(collection(db,'invites'),where('createdBy','==',me.uid)));
+  const own=isOwner(cfg.ledgers.find(l=>l.id===accessId)); // the owner sees everyone's invitations, others their own
+  try{ const s=await getDocs(query(collection(db,'invites'),where(own?'ownerUid':'createdBy','==',me.uid)));
     _invites=s.docs.map(d=>({code:d.id,...d.data()})).filter(i=>i.ledgerId===accessId&&txMillis(i.expiresAt)>Date.now()); renderAccess(); }
   catch(e){ console.warn('invites',e); }
 }
@@ -3583,15 +3607,15 @@ function renderAccess(){
     <div class="sheet-inner">${(l.memberUids||[]).map(u=>{ const m=l.members[u]||{}, role=[u===l.ownerUid?(z?'擁有人':'Owner'):'',u===me.uid?(z?'你':'You'):''].filter(Boolean).join(' · ');
       return `<div class="ent-row"><span class="person-avatar ent-ic">${escapeHtml(String(m.name||'?').charAt(0))}</span><span class="ent-main"><span class="ent-name">${escapeHtml(m.name||'?')}</span>${role?`<span class="ent-alt">${role}</span>`:''}</span>
         ${own&&u!==me.uid?`<button class="btn-secondary btn-sm acc-del" onclick="removeAccess('${u}')">${z?'移除':'Remove'}</button>`:''}</div>`; }).join('')}</div>
-    ${own?`${_invites.map(i=>`<div class="sheet-inner acc-code"><div class="acc-top"><span>${z?'邀請碼':'Invitation code'}</span><span>${z?`${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}前有效`:`Until ${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}`}</span></div>
+    ${_invites.map(i=>`<div class="sheet-inner acc-code"><div class="acc-top"><span>${z?'邀請碼':'Invitation code'}</span><span>${z?`${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}前有效`:`Until ${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}`}</span></div>
         <div class="acc-num">${showCode(i.code)}</div>
-        <div class="acc-acts"><button class="btn-primary btn-sm" onclick="shareInvite('${i.code}')">${z?'分享邀請':'Share invitation'}</button><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
-      <p class="ent-note">${z?'邀請碼 7 日內可供多人使用。加入後可以新增、更改及刪除記錄。':'Anyone with the code can join for 7 days, then add, change and delete records.'}</p>
-      <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="makeInvite()">${z?'產生邀請碼':'Create code'}</button></div>`
-    :`<div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok acc-leave" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button></div>`}`;
+        <div class="acc-acts"><button class="btn-primary btn-sm" onclick="shareInvite('${i.code}')">${z?'分享連結':'Share link'}</button><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
+      <p class="ent-note">${z?'任何人開啟邀請連結，輸入名稱就可以加入，不用帳戶。7 日內可供多人使用。加入後可以新增、更改及刪除記錄。':'Anyone who opens the link can join by entering a name, no account needed. It works for 7 days. They can then add, change and delete records.'}</p>
+      <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="makeInvite()">${z?'產生邀請連結':'Create link'}</button></div>
+    ${own?'':`<button class="gate-link acc-out" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button>`}`;
 }
 window.makeInvite=async function(){
-  const code=randomId(10,CODE_ABC), inv={ledgerId:accessId,createdBy:me.uid,expiresAt:new Date(Date.now()+7*864e5)};
+  const code=randomId(10,CODE_ABC), l=cfg.ledgers.find(x=>x.id===accessId), inv={ledgerId:accessId,ledgerName:l.name,ownerUid:l.ownerUid,createdBy:me.uid,expiresAt:new Date(Date.now()+7*864e5)};
   if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
   try{ await setDoc(doc(db,'invites',code),{...inv,createdAt:serverTimestamp()}); _invites.unshift({code,...inv}); renderAccess(); }
   catch(e){ console.error('invite',e); showToast('Couldn’t save'); }
@@ -3599,7 +3623,7 @@ window.makeInvite=async function(){
 window.cancelInvite=async function(code){ try{ await deleteDoc(doc(db,'invites',code)); _invites=_invites.filter(i=>i.code!==code); renderAccess(); }catch(e){ showToast('Couldn’t save'); } };
 window.shareInvite=async function(code){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), url=inviteLink(code);
-  const text=z?`邀請你加入帳簿「${l.name}」。開啟連結並登入就可以使用。邀請碼：${showCode(code)}（7 日內有效）`:`Join the ledger “${l.name}”: open the link and sign in. Code: ${showCode(code)} (valid for 7 days)`;
+  const text=z?`邀請你加入帳簿「${l.name}」。開啟連結，輸入名稱就可以使用。邀請碼：${showCode(code)}（7 日內有效）`:`Join the ledger “${l.name}”: open the link and enter your name. Code: ${showCode(code)} (valid for 7 days)`;
   if(navigator.share){ try{ await navigator.share({text,url}); return; }catch(e){ if(e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(z?'已複製邀請':'Invitation copied'); }catch(e){ uiDialog({title:showCode(code),message:url,cancel:''}); }
 };
@@ -3607,7 +3631,7 @@ window.removeAccess=async function(uid){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), n=l.members[uid]?.name||'?';
   if(!await uiConfirm(z?'對方將不能再開啟這本帳簿，現有邀請碼亦會取消。已有記錄會保留。':'They won’t be able to open this ledger, and its invitation codes are cancelled. Records stay.',{ok:'Remove',danger:true,title:z?`移除「${n}」？`:`Remove “${n}”?`})) return;
   try{
-    const codes=(await getDocs(query(collection(db,'invites'),where('createdBy','==',me.uid)))).docs.filter(d=>d.data().ledgerId===l.id), b=writeBatch(db);
+    const codes=(await getDocs(query(collection(db,'invites'),where('ownerUid','==',me.uid)))).docs.filter(d=>d.data().ledgerId===l.id), b=writeBatch(db);
     codes.forEach(d=>b.delete(d.ref));
     b.update(ledgerRef(l.id),'memberUids',arrayRemove(uid),new FieldPath('members',uid),deleteField());
     await b.commit(); _invites=[]; renderAccess();
@@ -3621,7 +3645,7 @@ window.leaveLedger=async function(){
 window.askInvite=async function(){
   const z=_zh(), v=await uiDialog({title:z?'輸入邀請碼':'Enter the code',message:z?'亦可貼上整條邀請連結':'Or paste the whole invitation link',ok:z?'加入':'Join',input:''}); if(!v) return;
   const err=takeInvite(v); if(err) return showToast(err);
-  closeSheet('sheet-ledgers'); closeSheet('sheet-ledger'); joinLedger(ls.get(PENDING_JOIN));
+  closeSheet('sheet-ledgers'); closeSheet('sheet-ledger'); openInvite();
 };
 
 // ── Signing out leaves nothing of the account on the phone ──
@@ -3677,6 +3701,10 @@ function showGate(mode){
     login:()=>page(z?'登入':'Sign in',inviting?(z?'登入後會自動加入帳簿。':'You’ll join the ledger after signing in.'):'',
       `<button class="numpad-action ok" onclick="gateGoogle()">${z?'用 Google 登入':'Sign in with Google'}</button><button class="numpad-action cancel" onclick="gateGuest()">${z?'以訪客身分使用':'Continue as a guest'}</button>
       <p class="gate-note">${z?'訪客資料只能在這部裝置開啟，之後可用 Google 保存。':'A guest account only opens on this device. You can save it with Google later.'}</p>`),
+    name:()=>page(_inviteTo?(z?`加入「${escapeHtml(_inviteTo)}」`:`Join “${escapeHtml(_inviteTo)}”`):(z?'加入帳簿':'Join a ledger'),z?'你想其他人怎樣稱呼你？':'What should the others call you?',
+      `<form onsubmit="gateName(event)">${field('g-name',z?'你的名稱':'Your name','maxlength="30" autocomplete="nickname"')}<button class="numpad-action ok">${z?'加入':'Join'}</button></form>
+      <button class="gate-link" onclick="gateGoogle()">${z?'已有帳戶？用 Google 登入':'Have an account? Sign in with Google'}</button>
+      <p class="gate-note">${z?'只能在這部裝置的這個瀏覽器開啟，之後可在設定用 Google 保存。':'This only opens in this browser on this device. You can save it with Google in Settings later.'}</p>`),
     start:()=>page(z?'加入帳簿':'Join a ledger',z?'輸入邀請碼，或貼上邀請連結。':'Enter the code, or paste the invitation link.',
       `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請碼':'Code','autocomplete="off" autocapitalize="characters" spellcheck="false"')}<button class="numpad-action ok">${z?'加入':'Join'}</button></form><button class="numpad-action cancel" onclick="openNewLedgerSheet()">${z?'開新帳簿':'Start a new ledger'}</button>${out}`),
     rules:()=>me?.guest?page(z?'請用 Google 登入':'Sign in with Google',z?'這個 Firebase 未設定好。擁有人要用 Google 登入，以免日後失去資料。':'This Firebase isn’t set up yet. Its owner needs a Google sign-in, so the data can’t be lost.',`<button class="numpad-action ok" onclick="gateSave()">${z?'用 Google 登入':'Sign in with Google'}</button>${out}`)
@@ -3707,7 +3735,7 @@ window.gateSave=()=>gateBusy(null,async()=>{ await saveGuest(); gateMode=''; sho
 window.gateInvite=ev=>gateBusy(ev,async()=>{
   const err=takeInvite(gv('g-code')); if(err) return gateMsg(err);
   if(!db){ showGate('load'); if(!await initFb(cfg.fbConfig)) showGate('connect'); return; }
-  await joinLedger(ls.get(PENDING_JOIN));
+  await openInvite();
 });
 window.copyRules=async()=>{ try{ await navigator.clipboard.writeText(accessRules(me.uid)); showToast(_zh()?'已複製規則':'Rules copied'); }catch(e){ uiDialog({title:_zh()?'規則':'Rules',message:'',cancel:'',html:`<textarea class="ui-dialog-input" rows="8" readonly>${escapeHtml(accessRules(me.uid))}</textarea>`}); } };
 window.gateRules=()=>gateBusy(null,async()=>{

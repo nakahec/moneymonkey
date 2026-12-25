@@ -72,7 +72,7 @@ firebase deploy
 ### Who can see what
 
 - Anyone can sign in, or use the app as a guest, but sees nothing until they start a ledger or use an invitation code.
-- A ledger's owner makes invitation codes (any number of people, 7 days or until cancelled; removing a member cancels them). Members can add, change and delete records.
+- Anyone in a ledger can make an invitation link (any number of people, 7 days or until cancelled; removing a member cancels all of that ledger's links). Opening the link signs in as a guest and asks for a name. Members can add, change and delete records.
 - Assets are private to each account (`users/{uid}/data/assets`).
 - The config JSON is only an address, not a key: the rules decide who gets in. They are in `accessRules()` in `index.html`.
 
