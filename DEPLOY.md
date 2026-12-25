@@ -66,7 +66,7 @@ firebase deploy
 2. Create a project → add a **Web App** → copy the config JSON.
 3. **Firestore** → Create database.
 4. **Authentication** → Sign-in method → turn on **Google** and **Anonymous** (guests). Under Settings → Authorized domains, add the domain the app is served from, e.g. `<user>.github.io`.
-5. Open the app → **用自己的 Firebase** → paste the config JSON → sign in with Google.
+5. Put the config in `FIREBASE_CONFIG` in `index.html` (it is an address, not a password), so nobody has to paste it. Open the app and sign in with Google.
 6. The app shows the security rules with your account id filled in: copy them, paste them in **Firestore → Rules** over the old ones, **Publish**, go back to the app and continue. Data from before accounts existed is sorted into each ledger at this point; the old copies stay under `ledgers/shared-ledger/meta/config`.
 
 ### Who can see what

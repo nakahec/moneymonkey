@@ -2441,7 +2441,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.83';
+window.APP_VER='v1.9.84';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -2505,8 +2505,18 @@ let ai=null; // Firebase AI Logic, set in initFb
 // LOCAL CONFIG (non-financial, localStorage)
 // ════════════════════════════════════════════════
 const CFG_KEY = 'splits-cfg-v1';
+// The Firebase this app uses unless another one is pasted in Settings. It is an address, not a password:
+// the Firestore rules (accessRules) decide who can read what.
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBG0ZYC2pU3QoYxxtznhERqSizDsVKDPWM',
+  authDomain: 'monkey-bf6c9.firebaseapp.com',
+  projectId: 'monkey-bf6c9',
+  storageBucket: 'monkey-bf6c9.firebasestorage.app',
+  messagingSenderId: '437736922315',
+  appId: '1:437736922315:web:a0697819f374c2e0468f4e'
+};
 let cfg = JSON.parse(localStorage.getItem(CFG_KEY)||'null') || {
-  fbConfig: null,
+  fbConfig: FIREBASE_CONFIG,
   currentLedgerId: null,
   ledgers: [],
   people: [],      // [{id,name,color}]
@@ -2515,6 +2525,7 @@ let cfg = JSON.parse(localStorage.getItem(CFG_KEY)||'null') || {
   fxRateMeta: {},  // {"YYYY-MM-DD":{"HKD":{source,sourceDate}}}
   fxLastUpdated: null
 };
+if(!cfg.fbConfig) cfg.fbConfig=FIREBASE_CONFIG;
 function saveCfg(){
   // Firebase meta/config is the source of truth for people/categories.
   // Keep them in memory for rendering, but do not persist IDs locally because
@@ -3555,7 +3566,7 @@ function takeInvite(text){
   const inv=readInvite(text), z=_zh();
   if(!inv) return z?'邀請碼不正確':'That code isn’t right';
   if(inv.config?.projectId){
-    if(!cfg.fbConfig){ cfg.fbConfig=inv.config; saveCfg(); }
+    if(!cfg.uid){ cfg.fbConfig=inv.config; saveCfg(); } // not signed in yet: use the Firebase of the invitation
     else if(cfg.fbConfig.projectId!==inv.config.projectId) return z?'這個邀請屬於另一個 Firebase':'This invitation is for a different Firebase';
   } else if(!cfg.fbConfig) return z?'請貼上完整的邀請連結':'Paste the whole invitation link';
   ls.set(PENDING_JOIN,inv.code); return '';
