@@ -123,7 +123,7 @@
      record actions, date/time buttons, Close = rounded rectangle, --radius-sm
      cards = --radius; tags you can't tap = --r-tag; centred dialogs = --r-dialog
      icon backings and people = circle */
-  --chip-h: 30px; /* every option capsule; row gaps top the tap area up to 44px */
+  --chip-h: 30px; /* every option capsule */
   --r-tag: 6px; --r-dialog: 24px;
   --radius: 16px;
   --radius-sm: 10px;
@@ -1218,8 +1218,8 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 /* fingertip-sized (44px) touch areas; nothing looks bigger */
 :is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div){position:relative}
 :is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div)::before{content:'';position:absolute;inset:min(0px,calc((100% - 44px)/2))}
-.chip-wrap{row-gap:14px!important}
-.fchips{row-gap:14px!important}
+.chip-wrap{row-gap:11px!important}
+.fchips{row-gap:13px!important}
 .person-avatar{color:var(--text)!important}
 :root[data-theme="light"] .trend-12 .n{color:var(--text)!important}
 .key-field :is(input,textarea)::placeholder{color:var(--text-2)!important;opacity:1}
@@ -2355,7 +2355,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.69';
+window.APP_VER='v1.9.70';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
