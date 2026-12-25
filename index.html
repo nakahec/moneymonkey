@@ -14,8 +14,8 @@
   try{ t=localStorage.getItem('ui-theme')||'dark'; l=localStorage.getItem('ui-lang')||'zh'; }catch(e){}
   if(t!=='light'&&t!=='auto') t='dark';
   // [id, 中文, English, background, accent]; the first of each is the standard look
-  var SK=window.SKINS={dark:[['green','墨綠','Green','#0b0b0c','#3ddc97'],['ocean','海藍','Ocean','#080d14','#5ab8ff'],['violet','紫夜','Violet','#0d0a14','#b79bff'],['ember','暖橙','Ember','#100c09','#ffa35c']],
-    light:[['gold','米黃','Gold','#f8f4ea','#d4a537'],['mist','霧藍','Mist','#eef3f9','#2f6fd0'],['sage','抹茶','Sage','#f0f4ec','#7fb069'],['sakura','櫻粉','Sakura','#fbf0f2','#e58aa2']]};
+  var SK=window.SKINS={dark:[['green','墨綠','Green','#0b0b0c','#3ddc97'],['ocean','海藍','Ocean','#0b0b0c','#5ab8ff'],['violet','紫夜','Violet','#0b0b0c','#b79bff'],['ember','暖橙','Ember','#0b0b0c','#ffa35c']],
+    light:[['gold','米黃','Gold','#f8f4ea','#d4a537'],['mist','霧藍','Mist','#f8f4ea','#2f6fd0'],['sage','抹茶','Sage','#f8f4ea','#7fb069'],['sakura','櫻粉','Sakura','#f8f4ea','#e58aa2']]};
   window._skin=function(mode){ var id=null; try{ id=localStorage.getItem('ui-skin-'+mode); }catch(e){} return SK[mode].find(function(s){ return s[0]===id; })||SK[mode][0]; };
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
   function apply(){
@@ -151,7 +151,7 @@
 html,body{height:100%;overscroll-behavior:none}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
-  background:radial-gradient(circle at 10% -12%, rgba(var(--acc-rgb),.10), transparent 38%),
+  background:radial-gradient(circle at 10% -12%, rgba(61,220,151,.10), transparent 38%),
     var(--bg);
   color:var(--text);font-size:16px;
   -webkit-font-smoothing:antialiased;
@@ -938,7 +938,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
   --sep:rgba(var(--shade),.09);--border:rgba(var(--shade),.09);--card:#fffdf7;--light-card:#fffdf7;
   --ov:40,30,8;--shade:60,45,10;--paper:255,253,247;--acc-rgb:212,165,55;--deep:#9a7417;--deep-2:#8a6812;--deep-rgb:154,116,23;--track:#eee6d2;--glass-rgb:252,249,241;color-scheme:light;
 }
-:root[data-theme="light"] body{background:radial-gradient(circle at 10% -12%, rgba(var(--acc-rgb),.12), transparent 38%),var(--bg)}
+:root[data-theme="light"] body{background:radial-gradient(circle at 10% -12%, rgba(212,165,55,.12), transparent 38%),var(--bg)}
 :root[data-theme="light"] .tab-bar{box-shadow:0 10px 30px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05)}
 :root[data-theme="light"] .fab{box-shadow:0 8px 20px rgba(var(--acc-rgb),.35)}
 :root[data-theme="light"] .nav-title .ic,:root[data-theme="light"] .settings-lbl[style*="accent"]{color:var(--deep)!important}
@@ -1830,12 +1830,12 @@ body::after{content:'';display:block;height:1px}
 .od-num .od-col span{height:1em;line-height:1;display:block}
 
 /* ── colour sets: data-skin on top of dark or light (the list is SKINS, in the first script) ── */
-:root[data-theme="dark"][data-skin="ocean"]{--bg:#080d14;--surface:#0f1720;--surface-solid:#0f1720;--card:#0f1720;--surface-2:#18212c;--surface-3:#25313f;--glass-rgb:15,23,32;--gl-rgb:15,23,32;--gl-menu-rgb:24,33,44;--accent:#5ab8ff;--accent-2:#5ab8ff;--acc-rgb:90,184,255;--accent-light:rgba(90,184,255,.12);--on-accent:#04192b}
-:root[data-theme="dark"][data-skin="violet"]{--bg:#0d0a14;--surface:#17131f;--surface-solid:#17131f;--card:#17131f;--surface-2:#211b2c;--surface-3:#2d2539;--glass-rgb:23,19,31;--gl-rgb:23,19,31;--gl-menu-rgb:33,27,44;--accent:#b79bff;--accent-2:#b79bff;--acc-rgb:183,155,255;--accent-light:rgba(183,155,255,.12);--on-accent:#1a0d3a}
-:root[data-theme="dark"][data-skin="ember"]{--bg:#100c09;--surface:#1b1511;--surface-solid:#1b1511;--card:#1b1511;--surface-2:#261e18;--surface-3:#332821;--glass-rgb:27,21,17;--gl-rgb:27,21,17;--gl-menu-rgb:38,30,24;--accent:#ffa35c;--accent-2:#ffa35c;--acc-rgb:255,163,92;--accent-light:rgba(255,163,92,.12);--on-accent:#2b1400}
-:root[data-theme="light"][data-skin="mist"]{--bg:#eef3f9;--surface:#fbfdff;--surface-solid:#fbfdff;--card:#fbfdff;--light-card:#fbfdff;--surface-2:#e3ebf4;--surface-3:#d3dfec;--text:#141c28;--text-2:#465468;--text-3:#5c6a7e;--accent:#2f6fd0;--accent-2:#2f6fd0;--acc-rgb:47,111,208;--accent-light:rgba(47,111,208,.16);--on-accent:#ffffff;--accent-ink:#1f58ad;--deep:#2a62b8;--deep-2:#2a62b8;--deep-rgb:42,98,184;--ov:15,35,70;--shade:15,35,70;--paper:251,253,255;--glass-rgb:251,253,255;--track:#dfe8f2}
-:root[data-theme="light"][data-skin="sage"]{--bg:#f0f4ec;--surface:#fcfefa;--surface-solid:#fcfefa;--card:#fcfefa;--light-card:#fcfefa;--surface-2:#e4ebdd;--surface-3:#d4dfca;--text:#1a2116;--text-2:#4a5543;--text-3:#5d6855;--accent:#7fb069;--accent-2:#7fb069;--acc-rgb:127,176,105;--accent-light:rgba(127,176,105,.16);--on-accent:#12240a;--accent-ink:#3c6424;--deep:#3f6a27;--deep-2:#3f6a27;--deep-rgb:63,106,39;--ov:25,45,15;--shade:25,45,15;--paper:252,254,250;--glass-rgb:252,254,250;--track:#e0e8d8}
-:root[data-theme="light"][data-skin="sakura"]{--bg:#fbf0f2;--surface:#fffbfc;--surface-solid:#fffbfc;--card:#fffbfc;--light-card:#fffbfc;--surface-2:#f5e3e7;--surface-3:#edd1d8;--text:#27171b;--text-2:#5f474e;--text-3:#745860;--accent:#e58aa2;--accent-2:#e58aa2;--acc-rgb:229,138,162;--accent-light:rgba(229,138,162,.16);--on-accent:#3a0a18;--accent-ink:#9c2f4d;--deep:#a83a58;--deep-2:#a83a58;--deep-rgb:168,58,88;--ov:70,20,35;--shade:70,20,35;--paper:255,251,252;--glass-rgb:255,251,252;--track:#f2dde2}
+:root[data-theme="dark"][data-skin="ocean"]{--accent:#5ab8ff;--accent-2:#5ab8ff;--acc-rgb:90,184,255;--accent-light:rgba(90,184,255,.12);--on-accent:#04192b}
+:root[data-theme="dark"][data-skin="violet"]{--accent:#b79bff;--accent-2:#b79bff;--acc-rgb:183,155,255;--accent-light:rgba(183,155,255,.12);--on-accent:#1a0d3a}
+:root[data-theme="dark"][data-skin="ember"]{--accent:#ffa35c;--accent-2:#ffa35c;--acc-rgb:255,163,92;--accent-light:rgba(255,163,92,.12);--on-accent:#2b1400}
+:root[data-theme="light"][data-skin="mist"]{--accent:#2f6fd0;--accent-2:#2f6fd0;--acc-rgb:47,111,208;--accent-light:rgba(47,111,208,.16);--on-accent:#ffffff;--accent-ink:#1f58ad;--deep:#2a62b8;--deep-2:#2a62b8;--deep-rgb:42,98,184}
+:root[data-theme="light"][data-skin="sage"]{--accent:#7fb069;--accent-2:#7fb069;--acc-rgb:127,176,105;--accent-light:rgba(127,176,105,.16);--on-accent:#12240a;--accent-ink:#3c6424;--deep:#3f6a27;--deep-2:#3f6a27;--deep-rgb:63,106,39}
+:root[data-theme="light"][data-skin="sakura"]{--accent:#e58aa2;--accent-2:#e58aa2;--acc-rgb:229,138,162;--accent-light:rgba(229,138,162,.16);--on-accent:#3a0a18;--accent-ink:#9c2f4d;--deep:#a83a58;--deep-2:#a83a58;--deep-rgb:168,58,88}
 .skins{display:flex;margin-right:-8px}
 .skin{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .skin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(var(--ov),.22)}
@@ -2377,7 +2377,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.72';
+window.APP_VER='v1.9.73';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -7223,7 +7223,7 @@ window.setUiSkin=function(mode,id){ try{ localStorage.setItem('ui-skin-'+mode,id
 function skinRows(){
   const t=window.UI_THEME||'dark', z=_zh();
   return (t==='auto'?['light','dark']:[t]).map(m=>{ const cur=window._skin(m);
-    return `<div class="settings-row skin-row" style="border-top:.5px solid var(--sep)"><span class="row-ic">${ic('palette')}</span><span class="settings-lbl" style="flex:1">${t==='auto'?(m==='light'?(z?'淺色配色':'Light colours'):(z?'深色配色':'Dark colours')):(z?'配色':'Colours')}<small>${z?cur[1]:cur[2]}</small></span>
+    return `<div class="settings-row skin-row" style="border-top:.5px solid var(--sep)"><span class="row-ic">${ic('palette')}</span><span class="settings-lbl" style="flex:1">${t==='auto'?(m==='light'?(z?'淺色配色':'Light colours'):(z?'深色配色':'Dark colours')):(z?'配色':'Colours')}</span>
       <div class="skins">${window.SKINS[m].map(s=>`<button class="skin${s===cur?' active':''}" onclick="setUiSkin('${m}','${s[0]}')" aria-label="${z?s[1]:s[2]}" aria-pressed="${s===cur}"><i style="background:${s[3]};--c:${s[4]}"></i></button>`).join('')}</div></div>`; }).join('');
 }
 // ════════════════════════════════════════════════
