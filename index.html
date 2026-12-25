@@ -2460,7 +2460,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.89';
+window.APP_VER='v1.9.90';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3532,10 +3532,12 @@ async function beMember(picked){
   const l=currentLedger();
   try{
     let pid=picked;
-    if(!pid) pid=await mutateEntityList('person',list=>{ const p=newPerson(list); list.push(p); return p.id; });
+    const invited=!isOwner(l)&&!!myEntry(l)?.code; // someone who came in with an invitation starts as a main member
+    if(!pid) pid=await mutateEntityList('person',list=>{ const p=newPerson(list); list.push(p); if(invited) makeMain(list,p.id); return p.id; });
     const name=cfg.people.find(p=>p.id===pid)?.name||me.name;
     // the ledgers moved from the old version share member ids, so one answer covers them all
     for(const x of cfg.ledgers.filter(x=>x.members?.[me.uid]&&!x.members[me.uid].personId&&(x.id===l.id||(picked&&isOwner(x)&&metaHasPerson(x,l))))) await updateDoc(ledgerRef(x.id),new FieldPath('members',me.uid,'personId'),pid,new FieldPath('members',me.uid,'name'),name);
+    if(picked&&invited&&!mainPeople().some(p=>p.id===pid)) await mutateEntityList('person',list=>makeMain(list,pid));
     if(!me.guest&&cfg.ledgers.some(x=>x.id===SHARED_LEDGER_ID)) await takeOldAssets(pid);
     repaintAfterEntityChange();
   }catch(e){ console.error('who am i',e); showToast('Couldn’t save'); }
@@ -4032,10 +4034,15 @@ function allScopeForCurrentLedger(){ return statsForLedger(currentLedgerId()).al
 // and only they are offered on the due card. Everyone else is a guest.
 // Until someone is chosen: the two people who used to be built in, or everyone when the ledger has neither.
 const SUMMARY_MEMBER_NAMES = ['charlie','ivan'];
-function mainPeople(){
-  const all=cfg.people||[], set=all.filter(p=>p.main); if(set.length) return set;
+function mainPeople(all=cfg.people||[]){
+  const set=all.filter(p=>p.main); if(set.length) return set;
   const old=all.filter(p=>SUMMARY_MEMBER_NAMES.includes(normNameForSummary(p.name)));
   return old.length?old:all;
+}
+// add one main member and keep the present ones, also when those were never chosen by hand
+function makeMain(list,id){
+  const now=new Set(mainPeople(list).map(p=>p.id)); if(now.has(id)) return;
+  now.add(id); list.forEach(p=>{ p.main=now.has(p.id)||undefined; });
 }
 function normNameForSummary(name){ return String(name||'').trim().toLowerCase(); }
 function isSummaryMemberId(pid){
