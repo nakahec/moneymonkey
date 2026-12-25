@@ -2459,7 +2459,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.87';
+window.APP_VER='v1.9.88';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -7487,8 +7487,8 @@ function renderSettle(){
   } else {
     html+=`<div class="card"><div style="padding:16px;text-align:center;color:var(--text-2);font-size:var(--fs-body)">${ic('checkCircle','lead')}All settled up</div></div>`;
   }
-  // assets are personal, not per-ledger: show them only on the first ledger in the list
-  const firstLedgerId=(cfg.ledgers||[])[0]?.id||SHARED_LEDGER_ID;
+  // assets are personal, not per-ledger: show them only on the first everyday ledger in the list, never on a travel one
+  const daily=cfg.ledgers.filter(l=>l.type!=='travel'), firstLedgerId=(daily.find(l=>!l.archived)||daily[0])?.id;
   if(currentLedgerId()===firstLedgerId) html+=assetsHere?renderAssetsSection():`<div class="sec-label">${_zh()?'資產':'Assets'}</div>`+skeleton('list');
   body.innerHTML=html;
   requestAnimationFrame(()=>placeAssetThumb(false));
