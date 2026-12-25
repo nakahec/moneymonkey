@@ -1517,7 +1517,9 @@ body::after{content:'';display:block;height:1px}
 .led-main{flex-direction:row;align-items:center;gap:12px}
 .led-txt{display:flex;flex-direction:column;min-width:0}
 .led-old .led-main{opacity:.55}
-#ledger-archived .sec-label{margin-left:20px}
+.led-fold{display:flex;align-items:center;gap:6px;min-height:44px;margin:0 16px 4px;padding:0 6px;color:var(--text-2);font-size:var(--fs-body);font-weight:600}
+.led-fold .ic{width:15px;height:15px;transition:transform .2s}
+.led-fold.open .ic{transform:rotate(180deg)}
 .led-row.cur .led-ic{background:var(--accent-light);color:var(--accent)}
 .led-row.cur .ent-name{font-weight:700}
 .led-badge{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.6px;padding:4px 8px;border-radius:var(--r-tag);background:var(--accent-light);color:var(--accent-ink);white-space:nowrap}
@@ -2474,7 +2476,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.90';
+window.APP_VER='v1.9.91';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -7156,7 +7158,8 @@ function utilityProjections(months){
   });
   return out;
 }
-// Bill types as soft layers stacked up to the month's total; the part not billed yet is fainter, with dashed edges
+// Bill types as soft layers stacked up to the month's total. Each layer is solid as far as its own bills go;
+// only the part of that type that isn't billed yet is fainter, with a dashed edge
 function billAreaChart(id, months, items){
   const {COL,H,TOP,BOT,PADX}=TC;
   const n=months.length, W=PADX*2+COL*(n-1), B=H-BOT, T=TOP-14;
@@ -7165,18 +7168,20 @@ function billAreaChart(id, months, items){
   const xOf=i=>+(PADX+i*COL).toFixed(1), yOf=v=>+(B-(Number(v)||0)/max*(B-T)).toFixed(1);
   // every edge bends at the same x, so layers never cross
   const curve=(a,cmd)=>a.reduce((d,q,i)=>{ if(!i) return cmd+q; const o=a[i-1], m=((o[0]+q[0])/2).toFixed(1); return `${d}C${m},${o[1]} ${m},${q[1]} ${q}`; },'');
-  const fp=months.findIndex((_,i)=>items.some(it=>it.proj?.[i]!=null)), cut=fp<0?W:xOf(Math.max(0,fp-1));
-  let base=months.map(()=>0), fills='', edges='';
+  const cutOf=it=>{ const fp=months.findIndex((_,i)=>it.proj?.[i]!=null); return fp<0?W:xOf(Math.max(0,fp-1)); };
+  let base=months.map(()=>0), fills='', edges='', clips='';
   items.forEach((it,k)=>{
     const lo=base.map((v,i)=>[xOf(i),yOf(v)]);
     base=base.map((v,i)=>v+(Number(it.disp[i])||0));
     const up=base.map((v,i)=>[xOf(i),yOf(v)]), d=curve(up,'M');
-    fills+=`<path d="${d}${curve(lo.reverse(),'L')}Z" fill="url(#${id}-g${k})"/>`;
-    edges+=`<path d="${d}" fill="none" style="stroke:${it.color}" stroke-width="1.6" stroke-linecap="round"/>`;
+    const cut=cutOf(it), fill=`<path d="${d}${curve(lo.reverse(),'L')}Z" fill="url(#${id}-g${k})"/>`, edge=`<path d="${d}" fill="none" style="stroke:${it.color}" stroke-width="1.6" stroke-linecap="round"/>`;
+    clips+=`<clipPath id="${id}-a${k}"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-e${k}"><rect x="${cut}" y="0" width="${W-cut}" height="${H}"/></clipPath>`;
+    fills+=`<g clip-path="url(#${id}-a${k})">${fill}</g><g clip-path="url(#${id}-e${k})" opacity=".55">${fill}</g>`;
+    edges+=`<g clip-path="url(#${id}-a${k})">${edge}</g><g clip-path="url(#${id}-e${k})" stroke-dasharray="3 4">${edge}</g>`;
   });
   const si=months.findIndex(x=>x.key===trendSel);
-  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${items.map((it,k)=>`<linearGradient id="${id}-g${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${T}" y2="${B}"><stop offset="0" style="stop-color:${it.color}" stop-opacity=".6"/><stop offset="1" style="stop-color:${it.color}" stop-opacity=".22"/></linearGradient>`).join('')}<clipPath id="${id}-act"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-est"><rect x="${cut}" y="0" width="${Math.max(0,W-cut)}" height="${H}"/></clipPath></defs>
-    <g class="t-areaf"><g clip-path="url(#${id}-act)">${fills}${edges}</g><g clip-path="url(#${id}-est)"><g opacity=".55">${fills}</g><g stroke-dasharray="3 4">${edges}</g></g></g>`;
+  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${items.map((it,k)=>`<linearGradient id="${id}-g${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${T}" y2="${B}"><stop offset="0" style="stop-color:${it.color}" stop-opacity=".6"/><stop offset="1" style="stop-color:${it.color}" stop-opacity=".22"/></linearGradient>`).join('')}${clips}</defs>
+    <g class="t-areaf">${fills}${edges}</g>`;
   if(si>=0) svg+=`<line x1="${xOf(si)}" x2="${xOf(si)}" y1="${yOf(tot[si])}" y2="${B}" style="stroke:var(--text)" stroke-width="1" opacity=".5"/><circle cx="${xOf(si)}" cy="${yOf(tot[si])}" r="4.5" style="fill:var(--text);stroke:var(--bg)" stroke-width="2"/>`;
   months.forEach((x,i)=>{
     svg+=`<text class="t-lbl${i===si?' sel':''}" x="${xOf(i)}" y="${B+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
@@ -7810,6 +7815,8 @@ function skinRows(){
 // ════════════════════════════════════════════════
 // RENDER — SETTINGS
 // ════════════════════════════════════════════════
+let archivedOpen=false; // archived ledgers stay folded until tapped
+window.toggleArchived=function(){ archivedOpen=!archivedOpen; renderLedgersManage(); };
 function renderLedgersManage(){
   const box=document.getElementById('ledger-sort');
   if(!box) return;
@@ -7821,14 +7828,14 @@ function renderLedgersManage(){
       </div>`;
   box.innerHTML=cfg.ledgers.filter(l=>!l.archived).map(row).join('')||`<div class="settings-row"><span class="settings-lbl" style="color:var(--text-2)">No ledgers yet</span></div>`;
   const old=cfg.ledgers.filter(l=>l.archived);
-  document.getElementById('ledger-archived').innerHTML=old.length?`<div class="sec-label">${_zh()?'已封存':'Archived'}</div><div class="sheet-inner ent-list led-old">${old.map(row).join('')}</div>`:'';
+  document.getElementById('ledger-archived').innerHTML=old.length?`<button class="led-fold${archivedOpen?' open':''}" onclick="toggleArchived()" aria-expanded="${archivedOpen}">${_zh()?'已封存':'Archived'} · ${old.length}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${archivedOpen?`<div class="sheet-inner ent-list led-old">${old.map(row).join('')}</div>`:''}`:'';
   makeSortable(box,ids=>{
     const byId=Object.fromEntries(cfg.ledgers.map(l=>[l.id,l]));
     cfg.ledgers=[...ids.map(id=>byId[id]).filter(Boolean),...cfg.ledgers.filter(l=>!ids.includes(l.id))];
     ledgerOrder=cfg.ledgers.map(l=>l.id); saveCfg(); if(db&&me) fire(setDoc(myRef(),{order:ledgerOrder},{merge:true}),'record edit'); renderSettings();
   });
 }
-window.openLedgersSheet=function(){ renderLedgersManage(); openSheet('sheet-ledgers'); };
+window.openLedgersSheet=function(){ archivedOpen=isLedgerArchived(); renderLedgersManage(); openSheet('sheet-ledgers'); };
 function renderSettings(){
   const body=document.getElementById('settings-body');
   const isConnected=!!db;
@@ -7851,13 +7858,7 @@ function renderSettings(){
 
     <div class="sec-label">Manage</div>
     <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="openLedgersSheet()" style="cursor:pointer">
-        <span class="row-ic green">${ic('book')}</span>
-        <span class="settings-lbl" style="flex:1">Ledgers</span>
-        <span class="settings-val">${cfg.ledgers.filter(l=>l&&l.id&&!l.archived).length}</span>
-        <span class="settings-arrow">›</span>
-      </div>
-      <div class="settings-row" onclick="openEntitySheet('person')" style="cursor:pointer;border-top:.5px solid var(--sep)">
+      <div class="settings-row" onclick="openEntitySheet('person')" style="cursor:pointer">
         <span class="row-ic blue">${ic('users')}</span>
         <span class="settings-lbl" style="flex:1">People</span>
         <span class="settings-val">${basicsHere()?cfg.people.length:''}</span>
