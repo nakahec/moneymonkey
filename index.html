@@ -1521,8 +1521,9 @@ body::after{content:'';display:block;height:1px}
 /* Settings tab: slightly more compact */
 #settings-body .sec-label{margin:14px 0 6px 4px}
 #settings-body .card{margin-bottom:8px;border-radius:16px}
-#settings-body .settings-row{padding:10px 14px;gap:10px;min-height:0}
-#settings-body .skin-row{padding-top:8px;padding-bottom:8px} /* 44px swatches: same row height as the 40px sliders above */
+#settings-body .settings-row{padding:9px 14px;gap:10px;min-height:49px} /* every row the same height, with or without a control */
+#settings-body .settings-row:has(>.set-seg){padding-top:4px;padding-bottom:4px}
+#settings-body .skin-row{padding-top:1.5px;padding-bottom:1.5px}
 #settings-body .settings-lbl{font-size:var(--fs-body)}
 #settings-body .row-ic{width:28px;height:28px;border-radius:50%;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
 #settings-body .ent-row{padding:7px 8px 7px 14px;gap:10px}
@@ -2459,7 +2460,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.88';
+window.APP_VER='v1.9.89';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
