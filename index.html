@@ -123,6 +123,7 @@
      record actions, date/time buttons, Close = rounded rectangle, --radius-sm
      cards = --radius; tags you can't tap = --r-tag; centred dialogs = --r-dialog
      icon backings and people = circle */
+  --chip-h: 30px; /* every option capsule; row gaps top the tap area up to 44px */
   --r-tag: 6px; --r-dialog: 24px;
   --radius: 16px;
   --radius-sm: 10px;
@@ -841,7 +842,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(#d-cat-chips,#rec-cat-chips){padding:14px!important}
 /* every choice and both bottom buttons are capsules */
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(.chip,.numpad-action){border-radius:999px}
-:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{padding:8px 14px}
+:is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{padding:0 14px!important;height:var(--chip-h)}
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .numpad-action{height:46px}
 /* a capsule swells and lights up the moment it's touched, then springs back (pressFeedback, in the script) */
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(.chip,.numpad-action){transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .16s,color .16s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -1217,8 +1218,8 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 /* fingertip-sized (44px) touch areas; nothing looks bigger */
 :is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div){position:relative}
 :is(.ledger-tab,.period-btn,.summary-toggle-btn,.trend-go,.tc-chip,.tx-btn,.nav-btn,.pick-btn,.cat-summary-nav-btn,.toggle-switch,.ent-main,.chip,.seg-btn,.future-tab,.tab,.tab-scan-btn,#detail-amt-box>div,#rec-amt-box>div)::before{content:'';position:absolute;inset:min(0px,calc((100% - 44px)/2))}
-.chip-wrap{row-gap:11px!important}
-.fchips{row-gap:13px!important}
+.chip-wrap{row-gap:14px!important}
+.fchips{row-gap:14px!important}
 .person-avatar{color:var(--text)!important}
 :root[data-theme="light"] .trend-12 .n{color:var(--text)!important}
 .key-field :is(input,textarea)::placeholder{color:var(--text-2)!important;opacity:1}
@@ -1257,7 +1258,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 #nl-base-cur>.seg-btn{padding:8px 0}
 #nl-type-hint{padding:0 16px 12px;margin:0}
 .nl-type-row .set-seg{margin:0 0 0 auto!important}
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{display:inline-flex;align-items:center;min-height:33px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{display:inline-flex;align-items:center}
 .rec-row{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center}
 .rec-row .rec-main{min-width:0}
 .rec-row .rec-actions{grid-column:2 / 4;display:flex;gap:8px;justify-content:flex-end}
@@ -1290,7 +1291,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .fsec-h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2);margin-bottom:10px}
 .fsec-v{font-family:var(--num);font-size:var(--fs-small);letter-spacing:0;text-transform:none;color:var(--text)}
 .fchips{display:flex;flex-wrap:wrap;gap:7px}
-.fchip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px!important;border-radius:999px!important;font-size:var(--fs-body)!important;border:none}
+.fchip{display:inline-flex;align-items:center;gap:5px;padding:0 12px!important;height:var(--chip-h);border-radius:999px!important;font-size:var(--fs-body)!important;border:none}
 .fchip.sel{background:var(--accent)!important;color:var(--on-accent)!important}
 .fchip .ic{font-size:14px;color:var(--c,currentColor)}
 .fchip.sel .ic{color:var(--on-accent)}
@@ -1665,7 +1666,7 @@ body::after{content:'';display:block;height:1px}
 .ts-cnt{background:rgba(var(--ov),.06);color:var(--text-2);font-weight:500}
 /* By-category chips */
 .tc-cats{padding:6px 16px 12px!important;margin-top:-4px;gap:6px!important;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-.tc-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:var(--fs-body);font-weight:500;color:var(--text-2);
+.tc-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:0 12px;height:var(--chip-h);border-radius:999px;font-size:var(--fs-body);font-weight:500;color:var(--text-2);
   background:rgba(var(--ov),.05);border:1px solid rgba(var(--ov),.07);transition:background .2s,color .2s,border-color .2s}
 .tc-chip .ic{width:14px;height:14px;color:var(--cc)}
 .tc-chip.sel{background:color-mix(in srgb,var(--cc) 16%,transparent);border-color:color-mix(in srgb,var(--cc) 45%,transparent);color:var(--text);font-weight:600}
@@ -1717,7 +1718,7 @@ body::after{content:'';display:block;height:1px}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row>.pick-btn,#sheet-detail .utility-period-inputs .pick-btn{background:rgba(var(--ov),.07)!important}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row>.pick-btn{flex:0 0 auto;margin-left:auto;border-radius:var(--radius-sm);padding:0 12px;min-height:34px;font-size:var(--fs-body)}
 #sheet-detail .utility-period-inputs .pick-btn{min-height:34px;padding:0 12px;font-size:var(--fs-body);white-space:nowrap}
-#sheet-detail #d-utility-sub .chip{font-size:var(--fs-body);min-height:32px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;gap:5px}
+#sheet-detail #d-utility-sub .chip{font-size:var(--fs-body);display:inline-flex;align-items:center;gap:5px}
 #sheet-detail #d-utility-sub .chip .ic{font-size:14px;flex-shrink:0}
 #sheet-detail .utility-period-row{border-top:.5px solid var(--sep)}
 
@@ -2354,7 +2355,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.68';
+window.APP_VER='v1.9.69';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
