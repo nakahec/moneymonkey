@@ -65,14 +65,14 @@ firebase deploy
 1. Go to [console.firebase.google.com](https://console.firebase.google.com).
 2. Create a project → add a **Web App** → copy the config JSON.
 3. **Firestore** → Create database.
-4. **Authentication** → Sign-in method → turn on **Email/Password**.
-5. Open the app → **用自己的 Firebase** → paste the config JSON → sign up.
+4. **Authentication** → Sign-in method → turn on **Google** and **Anonymous** (guests). Under Settings → Authorized domains, add the domain the app is served from, e.g. `<user>.github.io`.
+5. Open the app → **用自己的 Firebase** → paste the config JSON → sign in with Google.
 6. The app shows the security rules with your account id filled in: copy them, paste them in **Firestore → Rules** over the old ones, **Publish**, go back to the app and continue. Data from before accounts existed is sorted into each ledger at this point; the old copies stay under `ledgers/shared-ledger/meta/config`.
 
 ### Who can see what
 
-- Anyone can sign up, but sees nothing until they start a ledger or use an invitation code.
-- A ledger's owner makes invitation codes (one person, 7 days). Members can add, change and delete records.
+- Anyone can sign in, or use the app as a guest, but sees nothing until they start a ledger or use an invitation code.
+- A ledger's owner makes invitation codes (any number of people, 7 days or until cancelled; removing a member cancels them). Members can add, change and delete records.
 - Assets are private to each account (`users/{uid}/data/assets`).
 - The config JSON is only an address, not a key: the rules decide who gets in. They are in `accessRules()` in `index.html`.
 

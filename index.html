@@ -1871,6 +1871,7 @@ body::after{content:'';display:block;height:1px}
 .gate-in p{margin:0;text-align:center;font-size:var(--fs-body);line-height:1.6;color:var(--text-2)}
 .gate-in form{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .gate-in .loader{align-self:center}
+.gate-in .gate-note{font-size:var(--fs-small)}
 .gate-in .numpad-action,.gate-in .numpad-action.ok{flex:none!important;width:100%}
 .gate-in .numpad-action:disabled{opacity:.5}
 .gate-link{align-self:center;min-height:44px;padding:0 12px;font-size:var(--fs-body);color:var(--accent-ink);max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -2479,8 +2480,8 @@ import {
   deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import {
-  initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
-  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
+  initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged,
+  GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, signOut
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
 // ════════════════════════════════════════════════
@@ -3239,13 +3240,13 @@ async function initFb(config){
     let app;
     const existing=getApps();
     const found=existing.find(a=>a.name==='splits');
-    app=found||initializeApp(config,'splits');
+    app=found||initializeApp({authDomain:`${config.projectId}.firebaseapp.com`,...config},'splits');
     // keep a copy of the data on the phone so the app works offline; writes queue and sync later
     try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
     catch(e){ db=getFirestore(app); }
     if(ls.get(CLEAR_FS)){ ls.set(CLEAR_FS,null); await clearIndexedDbPersistence(db).catch(e=>console.warn('clear',e)); } // data of a signed-out account or a ledger left behind
     setSyncDot(navigator.onLine?'pending':'offline');
-    try{ auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}); }catch(e){ auth=getAuth(app); }
+    try{ auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence],popupRedirectResolver:browserPopupRedirectResolver}); }catch(e){ auth=getAuth(app); }
     auth.languageCode=_zh()?'zh-HK':'en';
     await new Promise(done=>onAuthStateChanged(auth,u=>{ done(); onUser(u).catch(e=>console.error('user',e)); }));
     return true;
@@ -3261,10 +3262,10 @@ async function initFb(config){
 //   ledgers/{id}            name, currency… + ownerUid, memberUids[], members{uid:{name,personId}}
 //   ledgers/{id}/meta/main  this ledger's own people, categories, recurring expenses and totals
 //   users/{uid}/data/*      private to one account: assets, exchange rates
-//   invites/{code}          one use, 7 days
+//   invites/{code}          open a ledger to anyone who has the code, for 7 days
 // The Firestore rules (accessRules) enforce all of this on the server; the app only shows the result.
 // ════════════════════════════════════════════════
-let auth=null, me=null, ledgersUnsub=null, userUnsub=null, ledgerOrder=[], openedLedger=null, metaCache={}, _regName='', _migrating=false, _asked=false;
+let auth=null, me=null, ledgersUnsub=null, userUnsub=null, ledgerOrder=[], openedLedger=null, metaCache={}, _migrating=false, _asked=false;
 const PENDING_JOIN='pending-join', CLAIM='claim-uid', CLEAR_FS='fs-clear';
 const LEDGER_SETTINGS=['name','baseCurrency','type','budgets','archived','archivedAt'];
 const ledgerRef=lid=>doc(db,'ledgers',lid);
@@ -3313,12 +3314,10 @@ service cloud.firestore {
           && onlyMyEntry() && now().memberUids == was().memberUids.removeAll([me()]);
       }
       function join() {
-        let path = /databases/$(database)/documents/invites/$(now().members[me()].code);
-        let invite = get(path).data;
+        let invite = get(/databases/$(database)/documents/invites/$(now().members[me()].code)).data;
         return !isIn() && changed().hasOnly(['memberUids', 'members'])
           && onlyMyEntry() && now().memberUids == was().memberUids.concat([me()])
-          && invite.ledgerId == l && invite.usedBy == null && invite.expiresAt > request.time
-          && getAfter(path).data.usedBy == me();
+          && invite.ledgerId == l && invite.expiresAt > request.time;
       }
       allow get: if signedIn() && (resource == null || isIn());
       allow list: if signedIn() && isIn();
@@ -3333,16 +3332,14 @@ service cloud.firestore {
       }
     }
 
-    // invitation codes: made by the ledger's owner, used once, valid for 7 days
+    // invitation codes: made by the ledger's owner, valid for 7 days or until cancelled
     match /invites/{code} {
       allow get: if signedIn();
       allow list: if signedIn() && resource.data.createdBy == me();
       allow create: if signedIn() && code.matches('[A-Z2-9]{10}')
-        && request.resource.data.createdBy == me() && request.resource.data.usedBy == null
+        && request.resource.data.createdBy == me()
         && request.resource.data.expiresAt <= request.time + duration.value(8, 'd')
         && ledger(request.resource.data.ledgerId).ownerUid == me();
-      allow update: if signedIn() && resource.data.usedBy == null && request.resource.data.usedBy == me()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt']);
       allow delete: if signedIn() && resource.data.createdBy == me();
     }
   }
@@ -3356,15 +3353,16 @@ async function rulesActive(){
 async function onUser(u){
   if(!u){
     me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=unsub=null; openedLedger=null;
-    showGate(gateMode==='register'?'register':ls.get(PENDING_JOIN)?'register':'login'); return;
+    showGate('login'); return;
   }
   if(cfg.uid&&cfg.uid!==u.uid) forgetLocal();
   if(!cfg.uid) cfg.ledgers=[]; // the list kept on this phone from before accounts
-  me={uid:u.uid,email:u.email||'',name:u.displayName||_regName||String(u.email||'').split('@')[0]};
+  setMe(u);
   cfg.uid=me.uid; saveCfg();
   setSyncDot(navigator.onLine?'pending':'offline');
   listenAll();
 }
+function setMe(u){ const g=u.providerData?.[0]||{}, email=u.email||g.email||''; me={uid:u.uid,guest:u.isAnonymous,email,name:u.displayName||g.displayName||email.split('@')[0]||(_zh()?'訪客':'Guest')}; }
 function listenAll(){ subscribeToUser(); subscribeToLedgers(); subscribeToAssets(); syncFxRates(); }
 function subscribeToUser(){
   if(userUnsub) userUnsub();
@@ -3397,7 +3395,7 @@ function applyLedgers(list,sure){
   saveCfg(); hideGate();
   if(openedLedger!==currentLedgerId()) openLedger(); else renderAll();
   document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
-  renderSettings(); if(document.getElementById('sheet-access').classList.contains('open')){ renderAccess(); if(isOwner(cfg.ledgers.find(l=>l.id===accessId))) loadInvites(); } // someone may have used a code
+  renderSettings(); if(document.getElementById('sheet-access').classList.contains('open')) renderAccess();
   if(sure&&ls.get(PENDING_JOIN)) joinLedger(ls.get(PENDING_JOIN)); else askWhoAmI();
 }
 // Signed in, but no ledger to open: a new account, or an owner whose database still has the old open rules
@@ -3528,7 +3526,7 @@ const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'
 // the link also carries the Firebase address, so a new phone needs nothing else
 function inviteLink(code){
   const c=cfg.fbConfig||{};
-  return `${location.origin}${location.pathname}#join=${code}.${b64(JSON.stringify({apiKey:c.apiKey,authDomain:c.authDomain,projectId:c.projectId,appId:c.appId}))}`;
+  return `${location.origin}${location.pathname}#join=${code}.${b64(JSON.stringify({apiKey:c.apiKey,authDomain:c.authDomain||`${c.projectId}.firebaseapp.com`,projectId:c.projectId,appId:c.appId}))}`;
 }
 function readInvite(text){
   const t=String(text||''), m=t.match(/#join=([A-Z2-9]{10})(?:\.([\w-]+))?/);
@@ -3554,13 +3552,9 @@ async function joinLedger(code){
     if(!inv) throw {msg:z?'找不到這個邀請碼':'That code doesn’t exist'};
     const have=cfg.ledgers.find(l=>l.id===inv.ledgerId);
     if(have){ switchLedger(have.id); showToast(z?'你已加入這本帳簿':'You’re already in this ledger'); return true; }
-    if(inv.usedBy) throw {msg:z?'這個邀請碼已使用':'That code has been used'};
     if(txMillis(inv.expiresAt)<Date.now()) throw {msg:z?'這個邀請碼已過期':'That code has expired'};
-    const b=writeBatch(db);
-    b.update(ref,{usedBy:me.uid,usedAt:serverTimestamp()});
-    b.update(ledgerRef(inv.ledgerId),{memberUids:arrayUnion(me.uid),[`members.${me.uid}`]:{name:me.name,personId:null,code}});
     cfg.currentLedgerId=inv.ledgerId; _asked=false;
-    await b.commit();
+    await updateDoc(ledgerRef(inv.ledgerId),{memberUids:arrayUnion(me.uid),[`members.${me.uid}`]:{name:me.name,personId:null,code}});
     showToast(z?'已加入帳簿':'You’re in'); return true;
   }catch(e){ console.warn('join',e); showToast(e.msg||(z?'未能加入帳簿':'Couldn’t join the ledger')); return false; }
 }
@@ -3572,7 +3566,7 @@ window.openAccess=function(id=currentLedgerId()){
 let accessId=null;
 async function loadInvites(){
   try{ const s=await getDocs(query(collection(db,'invites'),where('createdBy','==',me.uid)));
-    _invites=s.docs.map(d=>({code:d.id,...d.data()})).filter(i=>i.ledgerId===accessId&&!i.usedBy&&txMillis(i.expiresAt)>Date.now()); renderAccess(); }
+    _invites=s.docs.map(d=>({code:d.id,...d.data()})).filter(i=>i.ledgerId===accessId&&txMillis(i.expiresAt)>Date.now()); renderAccess(); }
   catch(e){ console.warn('invites',e); }
 }
 function renderAccess(){
@@ -3586,12 +3580,12 @@ function renderAccess(){
     ${own?`${_invites.map(i=>`<div class="sheet-inner acc-code"><div class="acc-top"><span>${z?'邀請碼':'Invitation code'}</span><span>${z?`${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}前有效`:`Until ${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}`}</span></div>
         <div class="acc-num">${showCode(i.code)}</div>
         <div class="acc-acts"><button class="btn-primary btn-sm" onclick="shareInvite('${i.code}')">${z?'分享邀請':'Share invitation'}</button><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
-      <p class="ent-note">${z?'每個邀請碼只限一人使用，7 日內有效。加入後可以新增、更改及刪除記錄。':'Each code works for one person, for 7 days. They can then add, change and delete records.'}</p>
+      <p class="ent-note">${z?'邀請碼 7 日內可供多人使用。加入後可以新增、更改及刪除記錄。':'Anyone with the code can join for 7 days, then add, change and delete records.'}</p>
       <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="makeInvite()">${z?'產生邀請碼':'Create code'}</button></div>`
     :`<div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok acc-leave" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button></div>`}`;
 }
 window.makeInvite=async function(){
-  const code=randomId(10,CODE_ABC), inv={ledgerId:accessId,createdBy:me.uid,usedBy:null,expiresAt:new Date(Date.now()+7*864e5)};
+  const code=randomId(10,CODE_ABC), inv={ledgerId:accessId,createdBy:me.uid,expiresAt:new Date(Date.now()+7*864e5)};
   if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
   try{ await setDoc(doc(db,'invites',code),{...inv,createdAt:serverTimestamp()}); _invites.unshift({code,...inv}); renderAccess(); }
   catch(e){ console.error('invite',e); showToast('Couldn’t save'); }
@@ -3599,14 +3593,19 @@ window.makeInvite=async function(){
 window.cancelInvite=async function(code){ try{ await deleteDoc(doc(db,'invites',code)); _invites=_invites.filter(i=>i.code!==code); renderAccess(); }catch(e){ showToast('Couldn’t save'); } };
 window.shareInvite=async function(code){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), url=inviteLink(code);
-  const text=z?`邀請你加入帳簿「${l.name}」。開啟連結並註冊就可以使用。邀請碼：${showCode(code)}（只限一人，7 日內有效）`:`Join the ledger “${l.name}”: open the link and sign up. Code: ${showCode(code)} (one person, 7 days)`;
+  const text=z?`邀請你加入帳簿「${l.name}」。開啟連結並登入就可以使用。邀請碼：${showCode(code)}（7 日內有效）`:`Join the ledger “${l.name}”: open the link and sign in. Code: ${showCode(code)} (valid for 7 days)`;
   if(navigator.share){ try{ await navigator.share({text,url}); return; }catch(e){ if(e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text+'\n'+url); showToast(z?'已複製邀請':'Invitation copied'); }catch(e){ uiDialog({title:showCode(code),message:url,cancel:''}); }
 };
 window.removeAccess=async function(uid){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), n=l.members[uid]?.name||'?';
-  if(!await uiConfirm(z?'對方將不能再開啟這本帳簿，已有記錄會保留。':'They won’t be able to open this ledger. Records stay.',{ok:'Remove',danger:true,title:z?`移除「${n}」？`:`Remove “${n}”?`})) return;
-  try{ await updateDoc(ledgerRef(l.id),'memberUids',arrayRemove(uid),new FieldPath('members',uid),deleteField()); }catch(e){ console.error(e); showToast('Couldn’t save'); }
+  if(!await uiConfirm(z?'對方將不能再開啟這本帳簿，現有邀請碼亦會取消。已有記錄會保留。':'They won’t be able to open this ledger, and its invitation codes are cancelled. Records stay.',{ok:'Remove',danger:true,title:z?`移除「${n}」？`:`Remove “${n}”?`})) return;
+  try{
+    const codes=(await getDocs(query(collection(db,'invites'),where('createdBy','==',me.uid)))).docs.filter(d=>d.data().ledgerId===l.id), b=writeBatch(db);
+    codes.forEach(d=>b.delete(d.ref));
+    b.update(ledgerRef(l.id),'memberUids',arrayRemove(uid),new FieldPath('members',uid),deleteField());
+    await b.commit(); _invites=[]; renderAccess();
+  }catch(e){ console.error(e); showToast('Couldn’t save'); }
 };
 window.leaveLedger=async function(){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh();
@@ -3628,29 +3627,32 @@ function forgetLocal(){
 }
 window.signOutNow=async function(){
   const z=_zh();
-  if(!await uiConfirm(pendingWrites?(z?'尚有更改未同步，登出後將會遺失。':'Some changes haven’t synced yet and will be lost.'):(z?'這部裝置上的帳簿資料會清除，再登入就會下載。':'Ledger data on this device is cleared; sign in to get it back.'),{ok:z?'登出':'Sign out',danger:true,title:z?'登出？':'Sign out?'})) return;
+  if(!await uiConfirm(me?.guest?(z?'訪客帳戶沒有登入方法，登出後將永久失去資料。請先用 Google 保存。':'A guest account can’t be opened again: signing out loses it for good. Save it with Google first.'):pendingWrites?(z?'尚有更改未同步，登出後將會遺失。':'Some changes haven’t synced yet and will be lost.'):(z?'這部裝置上的帳簿資料會清除，再登入就會下載。':'Ledger data on this device is cleared; sign in to get it back.'),{ok:z?'登出':'Sign out',danger:true,title:z?'登出？':'Sign out?'})) return;
   try{ await signOut(auth); }catch(e){ return showToast(z?'登出失敗':'Couldn’t sign out'); }
   forgetLocal(); ls.set(CLEAR_FS,'1'); location.reload();
 };
 window.accountActions=function(){
-  const z=_zh(), {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${escapeHtml(me?.email||'')}</div>
-    <button data-a="pw">${ic('edit')}${z?'更改密碼':'Change password'}</button>
+  const z=_zh(), {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${me?.guest?(z?'訪客':'Guest'):escapeHtml(me?.email||'')}</div>
+    ${me?.guest?`<button data-a="save">${ic('check')}${z?'用 Google 保存帳戶':'Save with Google'}</button>`:''}
     <button data-a="out" class="danger">${ic('x')}${z?'登出':'Sign out'}</button>
     <button data-a="cancel" class="cancel">Cancel</button></div>`);
   ov.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; close();
-    if(b.dataset.a==='pw') sendPasswordResetEmail(auth,me.email).then(()=>showToast(z?'已傳送電郵，請按連結更改密碼':'Check your email for the link')).catch(e=>showToast(authError(e)));
+    if(b.dataset.a==='save') saveGuest().catch(e=>{ const m=authError(e); if(m) showToast(m); });
     if(b.dataset.a==='out') setTimeout(signOutNow,120);
   });
 };
 
 // ── Full-screen page shown until there is a ledger to open ──
 let gateMode='';
+const AUTH_OFF=/operation-not-allowed|configuration-not-found|admin-restricted/;
 function authError(e){
   const z=_zh(), c=String(e?.code||'').replace('auth/','');
-  return ({'email-already-in-use':z?'這個電郵已註冊，請登入':'That email is registered. Log in instead.','invalid-email':z?'電郵格式不正確':'That email isn’t valid','weak-password':z?'密碼太簡單，最少 8 個字':'Use at least 8 characters',
-    'missing-password':z?'請輸入密碼':'Enter a password','missing-email':z?'請先輸入電郵':'Enter your email first','too-many-requests':z?'嘗試次數太多，請稍後再試':'Too many tries. Wait a while.','network-request-failed':z?'未能連線，請檢查網絡':'Can’t connect. Check your network.',
-    'user-disabled':z?'這個帳戶已停用':'This account is disabled','operation-not-allowed':z?'Firebase 未開啟電郵登入':'Email sign-in is off in Firebase','configuration-not-found':z?'Firebase 未開啟電郵登入':'Email sign-in is off in Firebase'})[c]
-    ||(/credential|password|user-not-found/.test(c)?(z?'電郵或密碼不正確':'Wrong email or password'):(z?`未能登入（${c||'不明'}）`:`Couldn’t sign in (${c||'unknown'})`));
+  if(/popup-closed|cancelled-popup|user-cancelled/.test(c)) return '';
+  return ({'network-request-failed':z?'未能連線，請檢查網絡':'Can’t connect. Check your network.','too-many-requests':z?'嘗試次數太多，請稍後再試':'Too many tries. Wait a while.','user-disabled':z?'這個帳戶已停用':'This account is disabled',
+    'popup-blocked':z?'登入視窗被封鎖，請用 Safari 或 Chrome 開啟':'The sign-in window was blocked. Open the app in Safari or Chrome.',
+    'credential-already-in-use':z?'這個 Google 帳戶已有資料，不能合併。請登出訪客，再用 Google 登入':'That Google account already has data and can’t be merged. Sign out, then sign in with Google.',
+    'unauthorized-domain':z?'Firebase 未允許這個網址登入':'Firebase doesn’t allow sign-in from this address'})[c]
+    ||(AUTH_OFF.test(c)?(z?'Firebase 未開啟這種登入方式':'This way of signing in is off in Firebase'):(z?`未能登入（${c||'不明'}）`:`Couldn’t sign in (${c||'unknown'})`));
 }
 function hideGate(){ gateMode=''; document.getElementById('gate').classList.remove('on'); }
 function showGate(mode){
@@ -3658,7 +3660,7 @@ function showGate(mode){
   gateMode=mode; showApp(); g.classList.add('on');
   const field=(id,label,attrs)=>`<label class="key-field"><span>${label}</span><input id="${id}" ${attrs}></label>`;
   const page=(title,text,rest)=>`<img src="logo.svg" alt="" class="gate-logo"><h1>${title}</h1>${text?`<p>${text}</p>`:''}${rest}<div id="gate-msg" class="key-status" role="alert"></div>`;
-  const out=`<button class="gate-link" type="button" onclick="signOutNow()">${z?'登出':'Sign out'} · ${escapeHtml(me?.email||'')}</button>`, spin=`<div class="loader"></div>`;
+  const out=`<button class="gate-link" type="button" onclick="signOutNow()">${z?'登出':'Sign out'} · ${me?.guest?(z?'訪客':'Guest'):escapeHtml(me?.email||'')}</button>`, spin=`<div class="loader"></div>`;
   const inviting=!!ls.get(PENDING_JOIN);
   g.innerHTML='<div class="gate-in">'+({
     load:()=>page(z?'準備中…':'Getting ready…','',spin),
@@ -3666,15 +3668,13 @@ function showGate(mode){
     retry:()=>page(z?'未能完成':'That didn’t finish',z?'資料沒有遺失，可以再試。':'Nothing was lost. You can try again.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
     connect:()=>page(z?'開始使用':'Get started',z?'貼上你收到的邀請連結。':'Paste the invitation link you received.',
       `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請連結':'Invitation link','autocomplete="off" autocapitalize="off" spellcheck="false"')}<button class="numpad-action ok">${z?'繼續':'Continue'}</button></form><button class="gate-link" onclick="openFirebaseSheet()">${z?'用自己的 Firebase':'Use my own Firebase'}</button>`),
-    login:()=>page(z?'登入':'Log in','',
-      `<form onsubmit="gateLogin(event)">${field('g-email',z?'電郵':'Email','type="email" name="email" autocomplete="username" required')}${field('g-pass',z?'密碼':'Password','type="password" name="password" autocomplete="current-password" required')}<button class="numpad-action ok">${z?'登入':'Log in'}</button></form>
-      <button class="gate-link" onclick="gateReset()">${z?'忘記密碼':'Forgot password'}</button><button class="gate-link" onclick="showGate('register')">${z?'未有帳戶？註冊':'New here? Sign up'}</button>`),
-    register:()=>page(z?'註冊':'Sign up',inviting?(z?'註冊後會自動加入帳簿。':'You’ll join the ledger after signing up.'):'',
-      `<form onsubmit="gateRegister(event)">${field('g-name',z?'名稱':'Name','name="name" autocomplete="given-name" maxlength="30" required')}${field('g-email',z?'電郵':'Email','type="email" name="email" autocomplete="username" required')}${field('g-pass',z?'密碼（最少 8 個字）':'Password (8 or more)','type="password" name="password" autocomplete="new-password" minlength="8" required')}<button class="numpad-action ok">${z?'註冊':'Sign up'}</button></form>
-      <button class="gate-link" onclick="showGate('login')">${z?'已有帳戶？登入':'Have an account? Log in'}</button>`),
+    login:()=>page(z?'登入':'Sign in',inviting?(z?'登入後會自動加入帳簿。':'You’ll join the ledger after signing in.'):'',
+      `<button class="numpad-action ok" onclick="gateGoogle()">${z?'用 Google 登入':'Sign in with Google'}</button><button class="numpad-action cancel" onclick="gateGuest()">${z?'以訪客身分使用':'Continue as a guest'}</button>
+      <p class="gate-note">${z?'訪客資料只能在這部裝置開啟，之後可用 Google 保存。':'A guest account only opens on this device. You can save it with Google later.'}</p>`),
     start:()=>page(z?'加入帳簿':'Join a ledger',z?'輸入邀請碼，或貼上邀請連結。':'Enter the code, or paste the invitation link.',
       `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請碼':'Code','autocomplete="off" autocapitalize="characters" spellcheck="false"')}<button class="numpad-action ok">${z?'加入':'Join'}</button></form><button class="numpad-action cancel" onclick="openNewLedgerSheet()">${z?'開新帳簿':'Start a new ledger'}</button>${out}`),
-    rules:()=>page(z?'鎖好現有資料':'Lock your data',z?'你的 Firebase 仍然開放，任何人有設定 JSON 都可以讀取。由 Firebase 的擁有人完成以下步驟，其他人請先等候。':'Your Firebase is still open to anyone with its config. Its owner does the steps below; everyone else waits.',
+    rules:()=>me?.guest?page(z?'請用 Google 登入':'Sign in with Google',z?'這個 Firebase 未設定好。擁有人要用 Google 登入，以免日後失去資料。':'This Firebase isn’t set up yet. Its owner needs a Google sign-in, so the data can’t be lost.',`<button class="numpad-action ok" onclick="gateSave()">${z?'用 Google 登入':'Sign in with Google'}</button>${out}`)
+      :page(z?'鎖好現有資料':'Lock your data',z?'你的 Firebase 仍然開放，任何人有設定 JSON 都可以讀取。由 Firebase 的擁有人完成以下步驟，其他人請先等候。':'Your Firebase is still open to anyone with its config. Its owner does the steps below; everyone else waits.',
       `<ol class="gate-steps"><li>${z?'複製規則':'Copy the rules'}<button class="btn-secondary btn-sm" onclick="copyRules()">${z?'複製':'Copy'}</button></li><li>${z?'在 Firebase 貼上，取代全部舊規則，然後按 Publish':'Paste them in Firebase over the old ones, then Publish'}<a class="btn-secondary btn-sm" target="_blank" rel="noopener" href="${consoleUrl('firestore/rules')}">${z?'開啟':'Open'}</a></li><li>${z?'返回這裏繼續。舊版 app 之後不能再連接':'Come back and continue. Older app versions stop working'}</li></ol>
       <button class="numpad-action ok" onclick="gateRules()">${z?'已發佈，繼續':'Published, continue'}</button>${out}`)
   })[mode]()+'</div>';
@@ -3684,16 +3684,20 @@ const gateMsg=t=>{ const e=document.getElementById('gate-msg'); if(e) e.textCont
 async function gateBusy(ev,fn){
   ev?.preventDefault?.(); const b=document.querySelector('#gate .numpad-action.ok'); gateMsg(''); if(b?.disabled) return; if(b) b.disabled=true;
   try{ await fn(); }catch(e){ console.warn('gate',e); gateMsg(authError(e));
-    if(/operation-not-allowed|configuration-not-found/.test(e?.code||'')) document.getElementById('gate-msg').insertAdjacentHTML('beforeend',`<br><a class="gate-link" target="_blank" rel="noopener" href="${consoleUrl('authentication/providers')}">${_zh()?'前往 Firebase 開啟 Email/Password':'Turn on Email/Password in Firebase'}</a>`);
+    const where=AUTH_OFF.test(e?.code||'')?'providers':/unauthorized-domain/.test(e?.code||'')?'settings':'';
+    if(where) document.getElementById('gate-msg').insertAdjacentHTML('beforeend',`<br><a class="gate-link" target="_blank" rel="noopener" href="${consoleUrl('authentication/'+where)}">${_zh()?'前往 Firebase 設定':'Change it in Firebase'}</a>`);
   }finally{ if(b) b.disabled=false; }
 }
 const gv=id=>document.getElementById(id)?.value.trim()||'';
-window.gateLogin=ev=>gateBusy(ev,()=>signInWithEmailAndPassword(auth,gv('g-email'),document.getElementById('g-pass').value));
-window.gateRegister=ev=>gateBusy(ev,async()=>{
-  _regName=gv('g-name'); const pw=document.getElementById('g-pass').value; if(pw.length<8) throw {code:'auth/weak-password'};
-  const {user}=await createUserWithEmailAndPassword(auth,gv('g-email'),pw); updateProfile(user,{displayName:_regName}).catch(()=>{});
-});
-window.gateReset=()=>gateBusy(null,async()=>{ await sendPasswordResetEmail(auth,gv('g-email')); gateMsg(_zh()?'已傳送重設密碼電郵':'Check your email to reset it'); });
+const googleProvider=()=>{ const g=new GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'}); return g; };
+window.gateGoogle=()=>gateBusy(null,()=>signInWithPopup(auth,googleProvider()));
+window.gateGuest=()=>gateBusy(null,()=>signInAnonymously(auth));
+// a guest keeps the same account id, so ledgers and assets stay when it becomes a Google account
+async function saveGuest(){
+  const {user}=await linkWithPopup(auth.currentUser,googleProvider()); setMe(user); me.guest=false;
+  showToast(_zh()?'已用 Google 保存帳戶':'Saved with Google'); renderSettings();
+}
+window.gateSave=()=>gateBusy(null,async()=>{ await saveGuest(); gateMode=''; showGate('rules'); });
 window.gateInvite=ev=>gateBusy(ev,async()=>{
   const err=takeInvite(gv('g-code')); if(err) return gateMsg(err);
   if(!db){ showGate('load'); if(!await initFb(cfg.fbConfig)) showGate('connect'); return; }
@@ -7756,7 +7760,7 @@ function renderSettings(){
 
     <div class="sec-label">${_zh()?'帳戶':'Account'}</div>
     <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="accountActions()" style="cursor:pointer"><span class="row-ic blue">${ic('users')}</span><span class="settings-lbl" data-raw style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(me?.email||'—')}</span><span class="settings-arrow">›</span></div>
+      <div class="settings-row" onclick="accountActions()" style="cursor:pointer"><span class="row-ic blue">${ic('users')}</span><span class="settings-lbl" data-raw style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${me?.guest?(_zh()?'訪客（未保存）':'Guest (not saved)'):escapeHtml(me?.email||'—')}</span><span class="settings-arrow">›</span></div>
     </div>
 
     <div class="sec-label">Connections</div>
