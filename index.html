@@ -1518,6 +1518,7 @@ body::after{content:'';display:block;height:1px}
 #settings-body .sec-label{margin:14px 0 6px 4px}
 #settings-body .card{margin-bottom:8px;border-radius:16px}
 #settings-body .settings-row{padding:10px 14px;gap:10px;min-height:0}
+#settings-body .skin-row{padding-top:8px;padding-bottom:8px} /* 44px swatches: same row height as the 40px sliders above */
 #settings-body .settings-lbl{font-size:var(--fs-body)}
 #settings-body .row-ic{width:28px;height:28px;border-radius:50%;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
 #settings-body .ent-row{padding:7px 8px 7px 14px;gap:10px}
@@ -1871,6 +1872,9 @@ body::after{content:'';display:block;height:1px}
 .gate-in p{margin:0;text-align:center;font-size:var(--fs-body);line-height:1.6;color:var(--text-2)}
 .gate-in form{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .gate-in .loader{align-self:center}
+.gate-in.wait{gap:16px;padding:0;position:relative} /* same picture as #loading-screen, which it takes over from */
+.gate-in.wait .gate-logo{width:64px;height:64px;margin-bottom:8px}
+.gate-in.wait #gate-msg{position:absolute;top:100%;left:0;right:0;margin-top:16px;text-align:center}
 .gate-in .gate-note{font-size:var(--fs-small)}
 .gate-in .numpad-action,.gate-in .numpad-action.ok{flex:none!important;width:100%}
 .gate-in .numpad-action:disabled{opacity:.5}
@@ -2441,7 +2445,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.85';
+window.APP_VER='v1.9.86';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3236,7 +3240,8 @@ function subscribeToMeta(){
   if(!db) return;
   const lid=currentLedgerId();
   metaUnsub = onSnapshot(metaDoc(lid), snap=>{
-    if(!snap.exists()||lid!==currentLedgerId()) return;
+    if(lid!==currentLedgerId()) return;
+    if(!snap.exists()){ if(!snap.metadata.fromCache) dataHere('meta',lid); else if(booting) showGate('offline'); return; }
     metaCache[lid]=snap.data()||{};
     const wasReady=bundlesReady(lid);
     applyRemoteMeta(metaCache[lid]);
@@ -3247,8 +3252,9 @@ function subscribeToMeta(){
     renderHistoryStay();
     renderSettle();
     clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
+    dataHere('meta',lid);
     askWhoAmI();
-  }, err=>{ console.error('Meta listener error:',err); });
+  }, err=>{ console.error('Meta listener error:',err); dataFailed(lid); });
 }
 
 async function initFb(config){
@@ -3376,7 +3382,7 @@ async function rulesActive(){
 
 async function onUser(u){
   if(!u){
-    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null;
+    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null; booting=true; arrived.clear();
     if(!ls.get(PENDING_JOIN)) return showGate('login');
     showGate('load'); // opened from an invitation link: go in as a guest, then ask for a name
     try{ await signInAnonymously(auth); }catch(e){ console.warn('guest',e); showGate('login'); gateMsg(authError(e)); }
@@ -3703,16 +3709,27 @@ function authError(e){
     'unauthorized-domain':z?'Firebase 未允許這個網址登入':'Firebase doesn’t allow sign-in from this address'})[c]
     ||(AUTH_OFF.test(c)?(z?'Firebase 未開啟這種登入方式':'This way of signing in is off in Firebase'):(z?`未能登入（${c||'不明'}）`:`Couldn’t sign in (${c||'unknown'})`));
 }
-function hideGate(){ gateMode=''; document.getElementById('gate').classList.remove('on'); }
+// After opening the app or signing in, the loading page stays until the ledger's totals and records are here, so it never shows 0.00 first
+let booting=true, _slowT=0; const arrived=new Set();
+function dataHere(part,lid){
+  if(!booting||lid!==currentLedgerId()) return;
+  arrived.add(part+lid); if(!arrived.has('meta'+lid)||!arrived.has('tx'+lid)) return;
+  booting=false;
+  if(gateMode==='load'||gateMode==='offline'||gateMode==='retry'){ hideGate(); window._barsAnim=true; renderAll(); if(!ls.get(PENDING_JOIN)) askWhoAmI(); }
+}
+function dataFailed(lid){ if(booting&&lid===currentLedgerId()&&gateMode==='load') showGate('retry'); }
+function hideGate(){ if(booting) return showGate('load'); clearTimeout(_slowT); gateMode=''; document.getElementById('gate').classList.remove('on'); }
 function showGate(mode){
   const g=document.getElementById('gate'), z=_zh(); if(gateMode===mode&&g.classList.contains('on')) return;
   gateMode=mode; showApp(); g.classList.add('on');
+  clearTimeout(_slowT);
+  if(mode==='load'&&!_migrating) _slowT=setTimeout(()=>{ gateMsg(_zh()?'網絡較慢，仍在載入。':'The connection is slow. Still loading.'); document.getElementById('gate-msg').insertAdjacentHTML('beforeend',`<br><button class="gate-link" onclick="location.reload()">${_zh()?'重新載入':'Reload'}</button>`); },10000);
   const field=(id,label,attrs)=>`<label class="key-field"><span>${label}</span><input id="${id}" ${attrs}></label>`;
   const page=(title,text,rest)=>`<img src="logo.svg" alt="" class="gate-logo"><h1>${title}</h1>${text?`<p>${text}</p>`:''}${rest}<div id="gate-msg" class="key-status" role="alert"></div>`;
   const out=`<button class="gate-link" type="button" onclick="signOutNow()">${z?'登出':'Sign out'} · ${me?.guest?(z?'訪客':'Guest'):escapeHtml(me?.email||'')}</button>`, spin=`<div class="loader"></div>`;
   const inviting=!!ls.get(PENDING_JOIN);
-  g.innerHTML='<div class="gate-in">'+({
-    load:()=>page(z?'準備中…':'Getting ready…','',spin),
+  g.innerHTML=`<div class="gate-in${mode==='load'?' wait':''}">`+({
+    load:()=>`<img src="logo.svg" alt="" class="gate-logo">${spin}<p role="status">${_migrating?(z?'準備中…':'Getting ready…'):(z?'載入中…':'Loading…')}</p><div id="gate-msg" class="key-status" role="alert"></div>`,
     offline:()=>page(z?'離線中':'You’re offline',z?'第一次使用需要網絡。':'The first time needs an internet connection.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
     retry:()=>page(z?'未能完成':'That didn’t finish',z?'資料沒有遺失，可以再試。':'Nothing was lost. You can try again.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
     connect:()=>page(z?'開始使用':'Get started',z?'貼上你收到的邀請連結。':'Paste the invitation link you received.',
@@ -3792,7 +3809,8 @@ function subscribeToTx(){
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
     renderAll();
     setSyncDot('ok');
-  }, err=>{ console.error(err); setSyncDot('err'); });
+    dataHere('tx',ledgerId);
+  }, err=>{ console.error(err); setSyncDot('err'); dataFailed(ledgerId); });
 }
 
 function subscribeToBundles(ledgerId){
@@ -3805,11 +3823,12 @@ function subscribeToBundles(ledgerId){
     txs=sortTxList(mergeTxLists((txs||[]).filter(t=>monthKeyOf(t.date)!==key),fresh));
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
     renderAll(); setSyncDot('ok');
+    if(key===curKey||!navigator.onLine) dataHere('tx',ledgerId);
     // self-check: if this month's count disagrees with the stats (e.g. a device on an older app version added a record), rebuild just this month
     // records saved by older versions lost their "Added" time in the bundle: rebuild that month from the records once
     const broken=fresh.some(t=>t._created?._methodName||t._updated?._methodName);
     if(!healed.has(key)&&(key===curKey||broken)){ healed.add(key); healBundleMonth(ledgerId,key,fresh,broken); }
-  },err=>{ console.error(err); setSyncDot('err'); }));
+  },err=>{ console.error(err); setSyncDot('err'); dataFailed(ledgerId); }));
   unsub=()=>unsubs.forEach(f=>f());
 }
 async function healBundleMonth(lid,key,fresh,broken=false){
@@ -8773,20 +8792,20 @@ Object.assign(window, {
   document.getElementById('ledger-name-top').textContent=currentLedger().name||'Ledger';
   npCur=baseCur();
 
-  // Show app immediately with local cache — do not wait for Firebase
+  // the copy on this phone; the loading page covers it until Firebase (or its offline copy) has answered
   const cached=loadTxLocalCache(currentLedgerId());
   if(cached.length) txs=cached;
   window._barsAnim=true;
   const link=INVITE_HASH.test(location.hash)&&location.hash;
   window.addEventListener('hashchange',()=>{ if(INVITE_HASH.test(location.hash)) location.reload(); });
   if(link){ history.replaceState(null,'',location.pathname+location.search); const err=takeInvite(link); if(err) setTimeout(()=>showToast(err),600); }
-  if(!cfg.fbConfig) showGate('connect'); else if(!cfg.uid||!cfg.ledgers.length) showGate('load'); else showApp();
+  if(!cfg.fbConfig) showGate('connect'); else showGate('load');
   renderAll();
   requestAnimationFrame(()=>{ moveTabIndicator(false); moveSegThumb(false); });
 
   // Connect Firebase in background
   if(cfg.fbConfig){
-    initFb(cfg.fbConfig).catch(e=>{ console.error('Init error:',e); setSyncDot('err'); });
+    initFb(cfg.fbConfig).then(ok=>{ if(!ok) showGate('connect'); }).catch(e=>{ console.error('Init error:',e); setSyncDot('err'); showGate('retry'); });
   } else {
     setSyncDot('err');
   }
