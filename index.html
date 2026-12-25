@@ -1514,10 +1514,14 @@ body::after{content:'';display:block;height:1px}
 /* Recurring expenses list */
 #sheet-recurring #recurring-list{background:none;box-shadow:none;border:none;margin:0 14px}
 .rcx-sum{display:flex;gap:10px;margin-bottom:12px}
-.rcx-sum>div{flex:1;background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.rcx-sum>div{flex:1;min-width:0;background:var(--light-card);border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
 .rcx-sum span{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-3)}
+@media(max-width:350px){.rcx-sum>div:first-child{flex:1.6}}
+.rcx-sum :is(span,b){white-space:nowrap}
 .rcx-sum b{font-family:var(--num);font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
-.rcx-list{background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.rcx-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.rcx-list>.rcx-wrap{background:var(--surface-solid);border:1px solid rgba(var(--ov),.08)!important;border-radius:18px;overflow:hidden}
+:root[data-theme="light"] .rcx-sum>div{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 .rcx-hd{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin:4px 4px 6px}
 .rcx{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 14px;border-bottom:1px solid var(--sep);cursor:pointer}
 .rcx:last-child{border-bottom:none}
@@ -2342,7 +2346,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.66';
+window.APP_VER='v1.9.67';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6207,7 +6211,7 @@ function renderRecurringList(){
   // monthly equivalent of everything still running, in the ledger's currency
   const perMonth={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
   const monthly=active.reduce((a,r)=>a+Number(r.amount||0)*(perMonth[r.freq]||1)*Number(fxRateForDate(r.currency||baseCur(),isoDate())||1),0);
-  box.innerHTML=`<div class="rcx-sum"><div><span>${z?'每月約':'About per month'}</span><b>${baseCur()} ${fmtBase(monthly)}</b></div><div><span>${z?'進行中':'Active'}</span><b>${active.length}</b></div></div>`
+  box.innerHTML=`<div class="rcx-sum"><div class="light-scope"><span>${z?'每月約':'About per month'}</span><b>${baseCur()} ${fmtBase(monthly)}</b></div><div class="light-scope"><span>${z?'進行中':'Active'}</span><b>${active.length}</b></div></div>`
     +(active.length?`<div class="rcx-list">${active.map(row).join('')}</div>`:'')
     +(off.length?`<div class="rcx-hd">${z?'已暫停 / 已結束':'Paused & ended'}</div><div class="rcx-list">${off.map(row).join('')}</div>`:'');
 }
