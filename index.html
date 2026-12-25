@@ -2377,7 +2377,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.73';
+window.APP_VER='v1.9.74';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -8275,7 +8275,15 @@ Object.assign(window, {
   } else {
     setSyncDot('err');
   }
+  // the PDF maker (html2pdf 0.10.1) is served with the app; the public copy is only a fallback
+  let pdfMaker=null;
+  function loadPdfMaker(){
+    if(window.html2pdf) return Promise.resolve();
+    const get=src=>new Promise((res,rej)=>{ const sc=document.createElement('script'), no=()=>{ sc.remove(); rej(new Error('Could not load the PDF maker')); }; sc.src=src; sc.onload=()=>window.html2pdf?res():no(); sc.onerror=no; document.head.appendChild(sc); });
+    return pdfMaker||(pdfMaker=get('./lib/html2pdf.bundle.min.js').catch(()=>get('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js')).catch(e=>{ pdfMaker=null; throw e; }));
+  }
   window.openPdfExportSheet=function(){
+    loadPdfMaker().catch(()=>{}); // ready by the time Create is tapped
     const now=new Date();
     const y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,'0');
     const firstDay=`${y}-${m}-01`;
@@ -8294,8 +8302,8 @@ Object.assign(window, {
     const bc=baseCur();
 
     // only recent months are kept loaded: fetch the whole period first so nothing is missing from the PDF
-    try{ await loadTxRange(dateFrom,dateTo); }
-    catch(e){ console.error('PDF load',e); showToast('Couldn’t load all records for this period'); return; }
+    try{ await loadTxRange(dateFrom,dateTo).catch(()=>new Promise(r=>setTimeout(r,800)).then(()=>loadTxRange(dateFrom,dateTo))); }
+    catch(e){ console.error('PDF load',e); showToast((_zh()?'未能載入這段時間的全部記錄':'Couldn’t load all records for this period')+` (${e?.code||e?.message||e})`); return; }
     let all=[...txs].filter(t=>t.ledgerId===currentLedgerId()||(t.ledgerId==null&&currentLedgerId()===SHARED_LEDGER_ID));
     all=all.filter(t=>t.status!=='scheduled'&&t.status!=='cancelled');
     if(dateFrom) all=all.filter(t=>String(t.date||'')>=dateFrom);
@@ -8381,9 +8389,7 @@ Object.assign(window, {
     // Build a real PDF file (no print dialog): render offscreen, convert with html2pdf, then share or download
     showToast('Creating PDF…');
     try{
-      if(!window.html2pdf){
-        await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('Could not load the PDF maker')); document.head.appendChild(sc); });
-      }
+      await loadPdfMaker();
       const holder=document.createElement('div');
       holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';
       holder.innerHTML=html; document.body.appendChild(holder);
