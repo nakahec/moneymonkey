@@ -1915,6 +1915,26 @@ body::after{content:'';display:block;height:1px}
 .glass-seg.chart-seg{width:76px}
 .glass-seg.chart-seg>.seg-btn{padding:5px 0}
 .chart-seg .ic{width:16px;height:16px;margin:0}
+.vt{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:rgba(var(--ov),.1)}
+.vt-side{display:flex;gap:6px}
+.vt-btn{position:relative;height:35px;align-items:center;padding:0 13px;font-size:var(--fs-small);font-weight:600;color:var(--text)}
+.vt-b{position:relative;display:flex;align-items:center;justify-content:center;height:27px;min-width:34px;padding:0 9px;border-radius:999px;color:var(--text-2);touch-action:manipulation}
+:is(.vt-b,.vt-btn)::before{content:'';position:absolute;inset:-9px 0}
+.vt-b .ic{width:16px;height:16px;margin:0;flex-shrink:0}
+.vt-b.on{background:#55555c;color:#fff}
+.vt-b.on .ic{color:var(--accent)}
+:root[data-theme="light"] .vt-b.on{background:#fff;color:var(--text)}
+:root[data-theme="light"] .vt-b.on .ic{color:var(--accent-ink)}
+.vt-cut{stroke:#55555c;stroke-width:6}
+:root[data-theme="light"] .vt-cut{stroke:#fff}
+.vt-l{display:grid;grid-template-columns:0fr;font-size:var(--fs-small);font-weight:600;white-space:nowrap}
+.vt-l>span{overflow:hidden;min-width:0}
+.vt-b.on .vt-l{grid-template-columns:1fr;margin-left:5px}
+.vt-b.on.fx .vt-l{animation:vtOpen .3s cubic-bezier(.22,1,.36,1)}
+.vt-b.fx:not(.on) .vt-l{animation:vtShut .24s cubic-bezier(.22,1,.36,1)}
+@keyframes vtOpen{from{grid-template-columns:0fr;margin-left:0;opacity:0}}
+@keyframes vtShut{from{grid-template-columns:1fr;margin-left:5px;opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.vt-b.fx .vt-l{animation:none!important}}
 /* plain grey at rest; the capsule turns to glass only while it is held or sliding */
 #summary-body .glass-seg.chart-seg{background:rgba(var(--ov),.1)!important;box-shadow:none!important}
 .glass-seg.chart-seg::after,.chart-seg>.deck{display:none}
@@ -2502,7 +2522,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.95';
+window.APP_VER='v1.9.96';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4215,7 +4235,7 @@ function renderTrip(body){
     ${budTotal?`<div class="trip-bar"><i style="width:${Math.min(100,total/budTotal*100).toFixed(1)}%"></i></div>`:''}
     <div class="hero-sub"><span class="trip-left">${budTotal?`<b>${over?(z?'超支 ':'Over by '):(z?'尚餘 ':'Left ')}${fmtBase(Math.abs(left))}</b> / ${whole(budTotal)}`:''}</span><span class="hero-tag">${Math.max(0,st.count)} records</span></div>
   </div>`;
-  html+=`<div class="summary-tools">${ids.length?chartToggle():'<span></span>'}<div style="display:flex;gap:5px">${isLedgerArchived()?'':`<button class="summary-toggle-btn" onclick="openBudgetSheet()" style="font-size:var(--fs-small);padding:4px 9px">${z?'預算':'Budget'}</button>`}<button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
+  html+=`<div class="summary-tools">${ids.length?chartToggle():'<span></span>'}<div class="vt-side">${isLedgerArchived()?'':`<button class="vt vt-btn" onclick="openBudgetSheet()">${z?'預算':'Budget'}</button>`}${viewToggles(false)}</div></div>`;
   if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'按右下角 ＋ 新增第一筆支出<br>或按「預算」設定上限':'Tap ＋ to add the first one,<br>or tap Budget to set limits');
   if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
   else if(ids.length&&summaryChart==='pie') html+=`<div class="card">${pieBlock(ids.map(c=>[c,st.cats[c]||0]),c=>budOf(c)?`<small>/ ${whole(budOf(c))}</small>`:'',c=>budOf(c)&&(st.cats[c]||0)>budOf(c)+0.005?' over':'')}</div>`;
@@ -4262,7 +4282,7 @@ function displayScopeForCurrentPeriod(){
   }
   return scopeForCurrentPeriod();
 }
-window.toggleSummaryExcludeRent=function(){ window._barsAnim=true;
+window.toggleSummaryExcludeRent=function(){ window._barsAnim=true; _viewFx='rent';
   summaryExcludeRent=!summaryExcludeRent;
   localStorage.setItem('summary-exclude-rent', summaryExcludeRent?'1':'0');
   const oldNum=document.querySelector('#summary-body .hero-num')?.textContent;
@@ -4271,7 +4291,7 @@ window.toggleSummaryExcludeRent=function(){ window._barsAnim=true;
   const el=document.querySelector('#summary-body .hero-num');
   if(el&&oldNum&&oldNum!==el.textContent&&!_reduceMotion()) runHeroFlip(el,oldNum,el.textContent);
 };
-window.toggleSummaryCatByPerson=function(){ window._barsAnim=true;
+window.toggleSummaryCatByPerson=function(){ window._barsAnim=true; _viewFx='person';
   summaryCatByPerson=!summaryCatByPerson;
   localStorage.setItem('summary-cat-by-person', summaryCatByPerson?'1':'0');
   renderSummary();
@@ -4367,6 +4387,13 @@ function prev3MonthKeys(monthKey){
 // ── Categories as bars or as a ring ── the choice is kept on this phone and also applies to By person and travel ledgers
 let summaryChart=localStorage.getItem('summary-chart')==='pie'?'pie':'bar';
 window.setSummaryChart=function(v){ summaryChart=v; localStorage.setItem('summary-chart',v); window._barsAnim=true; renderSummary(); };
+// leave out rent / split by person: two icons on one grey base; one that is on opens up to show its name
+let _viewFx=''; // the one just tapped, so only that one moves
+function viewToggles(rent=true){
+  const z=_zh(), fx=_viewFx; _viewFx='';
+  const b=(key,on,fn,label,d)=>`<button class="vt-b${on?' on':''}${fx===key?' fx':''}" onclick="${fn}()" aria-label="${label}" aria-pressed="${on}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span class="vt-l"><span>${label}</span></span></button>`;
+  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>')}</div>`;
+}
 function chartToggle(){
   const z=_zh(), b=(v,label,d)=>`<button class="seg-btn${summaryChart===v?' active':''}" aria-label="${label}" aria-pressed="${summaryChart===v}" onclick="segGo(this,()=>setSummaryChart('${v}'))"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`;
   return `<div class="seg-ctrl glass-seg set-seg chart-seg">${b('bar',z?'棒形圖':'Bar chart','<path d="M4 6h15M4 12h10M4 18h6"/>')}${b('pie',z?'圓形圖':'Pie chart','<path d="M11 4.5a8 8 0 1 0 8.5 8.5H11z"/><path d="M15 3.5a7.5 7.5 0 0 1 5.5 5.5H15z"/>')}</div>`;
@@ -6573,7 +6600,7 @@ function renderSummary(){
   }
 
   if(cats.length){
-    html+=`<div class="summary-tools">${chartToggle()}<div style="display:flex;gap:5px"><button class="summary-toggle-btn ${summaryExcludeRent?'active':''}" onclick="toggleSummaryExcludeRent()" style="font-size:var(--fs-small);padding:4px 9px">Excl. rent</button><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>`;
+    html+=`<div class="summary-tools">${chartToggle()}${viewToggles()}</div>`;
     if(summaryCatByPerson){
       if(statsMode==='year'){
         const cacheKey=`${currentLedgerId()}:${statsYear}`;
@@ -7427,7 +7454,7 @@ function renderTrend(body){
     <div class="hero-num">${fmtBase(sum12)}</div>
     <div class="hero-sub"><span></span><span class="hero-tag">${cnt12} records</span></div>
   </div>
-  <div class="summary-tools"><div style="display:flex;gap:5px"><button class="summary-toggle-btn ${summaryExcludeRent?'active':''}" onclick="toggleSummaryExcludeRent()" style="font-size:var(--fs-small);padding:4px 9px">Excl. rent</button><button class="summary-toggle-btn ${summaryCatByPerson?'active':''}" onclick="toggleSummaryCatByPerson()" style="font-size:var(--fs-small);padding:4px 9px">By person</button></div></div>
+  <div class="summary-tools">${viewToggles()}</div>
   <div class="card trend-card">
     <div class="trend-head"><span class="eyebrow" style="color:var(--text-2)">Monthly spending</span><span class="trend-key"><span><i class="k-dash"></i>avg in view</span>${projAll?`<span><i class="k-dot"></i>projected</span>`:''}</span></div>
     <div class="trend-scroll" data-chart="tc-all">${overall}${snapMarks(months.length)}</div>
