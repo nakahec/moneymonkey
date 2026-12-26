@@ -1202,11 +1202,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .sec-label.sec-split{display:flex;justify-content:space-between;align-items:baseline;margin-right:4px}
 
 .bp-total{font-family:var(--num);font-size:var(--fs-body);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
-.bp-net.pos{color:var(--green)}
-.bp-net.neg{color:var(--red)}
-.bp-io{display:flex;justify-content:space-between;gap:12px;margin:0 16px 4px 48px;font-size:var(--fs-small);color:var(--text-2)}
-.bp-io b{margin-left:4px;font-family:var(--num);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
-.card:has(>.bp-io:last-child){padding-bottom:8px}
 .bp-total small{font-size:var(--fs-small);font-weight:700;color:var(--text-2);letter-spacing:.04em;margin-right:4px}
 .person-bal-sub .num{font-family:var(--num);font-variant-numeric:tabular-nums}
 
@@ -2560,7 +2555,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.98';
+window.APP_VER='v1.9.99';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4260,52 +4255,56 @@ function tripDates(count){
   const f=d=>{ const x=new Date(d+'T00:00:00'); return x.toLocaleDateString(_zh()?'zh-HK':'en-AU',{day:'numeric',month:'short'}); }, a=days[0], b=days[days.length-1];
   return !a?'':a===b?f(a):`${f(a)} – ${f(b)}`;
 }
-// ── Income left: what a person earns for the work period they are in, less their share of spending on those days ──
+// ── Income of a month, by the days worked in it: pay for a work period that runs over the end of a month is shared out by days.
+// Pay still to come from a recurring rule counts too (exp marks who has some) ──
 const perMonthOf={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
-function payPeriod(pid){
-  const lid=currentLedgerId(), today=isoDate(), here=t=>t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid;
-  const baseOf=(r,d)=>(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1);
-  const mine=txs.filter(t=>t.type==='income'&&t.toPersonId===pid&&here(t));
-  const rules=activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.toPersonId===pid&&r.active!==false);
-  // the main pay (the most a month) sets the period; without one, the latest period on record does
-  const main=rules.filter(r=>r.workStart&&r.workDue).sort((a,b)=>baseOf(b,today)*(perMonthOf[b.freq]||1)-baseOf(a,today)*(perMonthOf[a.freq]||1))[0];
-  let w=null;
-  if(main){ let n=ruleNth({...main,workDue:main.workStart,anchorDay:Number(main.workStart.slice(8,10))},today)+1; do w=ruleWork(main,n--); while(w.s>today); }
-  else w=mine.map(workOf).filter(x=>x&&x.s<=today).sort((a,b)=>b.s.localeCompare(a.s))[0];
-  if(!w||w.e<daysAfter(today,-62)) return null;
-  const inW=d=>d>=w.s&&d<=w.e, sum=(list,f)=>list.reduce((a,x)=>a+f(x),0);
-  const got=sum(mine.filter(t=>inW((workOf(t)||{s:t.date}).s)),t=>Number(t.baseAmount||0)); // income without a work period counts on the day it came in
-  let due=0; // pay for this period that is still to come
+const monthEnd=key=>key+'-'+String(daysIn(+key.slice(0,4),+key.slice(5,7))).padStart(2,'0');
+function incomeOfMonth(key){
+  const lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), out={inc:{},exp:{}};
+  const rules=activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false);
+  // nothing earlier than two months before the first income: no need to look for its records
+  const first=[...Object.entries(statsForLedger(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),...rules.map(r=>r.workStart||r.nextDue)].filter(Boolean).sort()[0];
+  if(!first||key<monthKeyOf(first)) return out;
+  if(!recordsBetween(daysAfter(s,-31),daysAfter(e,62))) return null;
+  const part=w=>{ const a=w.s>s?w.s:s, b=w.e<e?w.e:e; return a>b?0:(dayDiff(a,b)+1)/(dayDiff(w.s,w.e)+1); };
+  const add=(pid,v,due)=>{ if(v&&isSummaryMemberId(pid)){ out.inc[pid]=(out.inc[pid]||0)+v; if(due) out.exp[pid]=true; } };
+  // income without a work period counts on the day it came in
+  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid) add(t.toPersonId,Number(t.baseAmount||0)*part(workOf(t)||{s:t.date,e:t.date})); });
   rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
-    for(let k=0;d&&k<60&&ruleCanOccur(r,d,done);k++){ const s=r.workStart&&r.workDue?ruleWork(r,ruleNth(r,d)).s:d; if(s>w.e) break; if(inW(s)) due+=baseOf(r,d); done++; d=addPeriod(d,r.freq,r.anchorDay); } });
-  if(got+due<0.005) return null;
-  const share=t=>{ const u=t.usedByPersonIds||[]; return u.includes(pid)?Number(t.baseAmount||0)/u.length:0; };
-  const spent=txs.filter(t=>t.type==='expense'&&here(t)&&inW(String(t.date||'')));
-  const used=sum(spent.filter(t=>t.date<=today),share), rec=sum(spent.filter(t=>t.date>today),share)+sum(recurringLeft(w.s,w.e),share);
-  return {...w,inc:got+due,expected:due>0.005,used,rec,left:Math.round((got+due-used-rec)*100)/100,days:Math.max(0,dayDiff(today,w.e)+1),len:dayDiff(w.s,w.e)+1};
+    for(let k=0;d&&k<60&&ruleCanOccur(r,d,done);k++){
+      const w=r.workStart&&r.workDue?ruleWork(r,ruleNth(r,d)):{s:d,e:d}; if(w.s>e) break;
+      add(r.toPersonId,(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1)*part(w),true); done++; d=addPeriod(d,r.freq,r.anchorDay);
+    } });
+  return out;
 }
-// Every record since this day is on the phone; if not, fetch them once
+// Every record of these days is on the phone; if not, fetch them once
 const _payLoads=new Map();
-function recordsSince(from){
-  const lid=currentLedgerId(), a=monthKeyOf(from), today=isoDate(), b=monthKeyOf(today), have={}, key=lid+a;
+function recordsBetween(from,to){
+  const lid=currentLedgerId(), today=isoDate(), a=monthKeyOf(from), b=monthKeyOf(to<today?to:today), have={}, key=[lid,a,b].join();
   if(_payLoads.get(key)==='done') return true;
   txs.forEach(t=>{ if(t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid){ const k=monthKeyOf(t.date); have[k]=(have[k]||0)+1; } });
   if(Object.entries(statsForLedger(lid).month||{}).every(([k,m])=>k<a||k>b||(have[k]||0)>=Number(m.count||0))) return true;
-  if(db&&!_payLoads.has(key)){ _payLoads.set(key,'busy'); // the months around this one normally arrive by themselves
-    setTimeout(()=>loadTxRange(a+'-01',today).then(()=>{ _payLoads.set(key,'done'); if(lid===currentLedgerId()) renderSummary(); }).catch(e=>{ _payLoads.delete(key); console.warn('pay load',e); }),3000); }
+  if(db&&!_payLoads.has(key)){ _payLoads.set(key,'busy');
+    const go=()=>loadTxRange(a+'-01',monthEnd(b)).then(()=>{ if(lid!==currentLedgerId()) return _payLoads.delete(key); _payLoads.set(key,'done'); renderSummary(); }).catch(e=>{ _payLoads.delete(key); console.warn('pay load',e); });
+    setTimeout(go,a>=monthKeyOf(daysAfter(today,-62))?3000:0); } // the months around this one normally arrive by themselves
   return false;
 }
-function payCard(){
-  const lid=currentLedgerId(), z=_zh(), since=daysAfter(isoDate(),-62);
-  if(isLedgerArchived()||!(activeRules().some(r=>r.ledgerId===lid&&r.type==='income')||txs.some(t=>t.type==='income')||hasIncome(incomeFromStats()))||!recordsSince(since)) return '';
-  const rows=visiblePeople().filter(p=>isSummaryMemberId(p.id)).map(p=>({p,w:payPeriod(p.id)})).filter(x=>x.w&&(x.w.s>=since||recordsSince(x.w.s)));
-  if(!rows.length) return '';
-  return `<div class="card pay-card">${rows.map(({p,w})=>{
-    const over=w.left<0, pct=v=>Math.min(100,v/w.inc*100).toFixed(1);
+// What each main member has left of the month's income, after their share of spending and of the recurring expenses still due
+function payCard(key){
+  const today=isoDate(), z=_zh(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key);
+  if(s>today) return '';
+  const {inc,exp}=incomeOfMonth(key)||{inc:{}}, people=visiblePeople().filter(p=>inc[p.id]>=0.005); // null: records still loading
+  if(!people.length) return '';
+  const spent=txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=s&&t.date<=e), still=recurringLeft(s,e);
+  const len=dayDiff(s,e)+1, days=Math.max(0,dayDiff(today,e)+1);
+  return `<div class="card pay-card">${people.map(p=>{
+    const sum=list=>list.reduce((a,t)=>{ const u=t.usedByPersonIds||[]; return u.includes(p.id)?a+Number(t.baseAmount||0)/u.length:a; },0);
+    const got=inc[p.id], used=sum(spent.filter(t=>t.date<=today)), rec=sum(spent.filter(t=>t.date>today))+sum(still);
+    const left=Math.round((got-used-rec)*100)/100, over=left<0, pct=v=>Math.min(100,v/got*100).toFixed(1);
     return `<div class="pay-row${over?' over':''}">
-      <div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><span>${dayRange(w.s,w.e)}</span><em>${over?(z?'超支':'Over by'):(z?'尚餘':'Left')}</em><strong>${fmtBase(Math.abs(w.left))}</strong></div>
-      <div class="pay-bar"><span><i style="width:${pct(w.used)}%"></i>${w.rec>0.005?`<i class="due" style="width:${pct(w.rec)}%"></i>`:''}</span>${w.days?`<u style="left:${((w.len-w.days+.5)/w.len*100).toFixed(1)}%"></u>`:''}</div>
-      <div class="pay-ft"><span>${w.expected?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(w.inc)}</b>${w.rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(w.rec)}</b>`:''}</span><span>${!w.days?(z?'已完結':'Ended'):`${z?`剩 ${w.days} 日`:`${w.days} day${w.days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(w.left/w.days)}</b>`}`}</span></div>
+      <div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><em>${over?(z?'超支':'Over by'):(z?'尚餘':'Left')}</em><strong>${fmtBase(Math.abs(left))}</strong></div>
+      <div class="pay-bar"><span><i style="width:${pct(used)}%"></i>${rec>0.005?`<i class="due" style="width:${pct(rec)}%"></i>`:''}</span>${days?`<u style="left:${((len-days+.5)/len*100).toFixed(1)}%"></u>`:''}</div>
+      <div class="pay-ft"><span>${exp[p.id]?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(got)}</b>${rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(rec)}</b>`:''}</span><span>${!days?`${z?'已用':'Spent'} <b>${fmtBase(used)}</b>`:`${z?`剩 ${days} 日`:`${days} day${days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(left/days)}</b>`}`}</span></div>
     </div>`; }).join('')}</div>`;
 }
 // A page with nothing in it says what to do next
@@ -4328,7 +4327,7 @@ function renderTrip(body){
   </div>`;
   html+=`<div class="summary-tools">${ids.length?chartToggle():'<span></span>'}<div class="vt-side">${isLedgerArchived()?'':`<button class="vt vt-btn" onclick="openBudgetSheet()">${z?'預算':'Budget'}</button>`}${viewToggles(false)}</div></div>`;
   if(st.count<=0) html+=emptyHint(z?'未有支出':'No spending yet',z?'按右下角 ＋ 新增第一筆支出<br>或按「預算」設定上限':'Tap ＋ to add the first one,<br>or tap Budget to set limits');
-  if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs),null,incomeFromStats());
+  if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
   else if(ids.length&&summaryChart==='pie') html+=`<div class="card">${pieBlock(ids.map(c=>[c,st.cats[c]||0]),c=>budOf(c)?`<small>/ ${whole(budOf(c))}</small>`:'',c=>budOf(c)&&(st.cats[c]||0)>budOf(c)+0.005?' over':'')}</div>`;
   else if(ids.length) html+=`<div class="card trip-card">${ids.map(c=>{
     const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
@@ -4434,15 +4433,6 @@ function pcFromStats(keys){
   }
   return out;
 }
-// Income of each main member over these months (all months when no keys are given), from the stats document
-function incomeFromStats(keys){
-  const months=statsForLedger(currentLedgerId()).month||{}, out={};
-  (keys||Object.keys(months)).forEach(k=>Object.entries(months[k]?.people||{}).forEach(([pid,d])=>{
-    const v=Number(d?.income||0); if(Math.abs(v)>=0.005&&isSummaryMemberId(pid)) out[pid]=(out[pid]||0)+v;
-  }));
-  return out;
-}
-const hasIncome=inc=>Object.values(inc).some(v=>v>=0.005);
 // Budget = each person's average spend per category over the 3 months before monthKey ("YYYY-MM")
 const _budgetLoading=new Set();
 function budgetsForMonth(monthKey){
@@ -4523,19 +4513,17 @@ window.pickSlice=function(el){
   box.querySelectorAll('.pie-row').forEach(x=>x.classList.toggle('on',!!d.c&&x.dataset.summaryCatId===d.c));
   mid.querySelector('.cat-name').textContent=d.n; mid.querySelector('b').textContent=d.p; mid.querySelector('small').textContent=d.v;
 };
-// inc: income of each member in the same period. Once anyone has some, every member shows what is left: income less spending
-function renderByPersonCats(byPerson,monthKey=null,inc={}){
+function renderByPersonCats(byPerson,monthKey=null){
   const budgets=budgetsForMonth(monthKey);
   const members=visiblePeople().filter(p=>isSummaryMemberId(p.id));
-  let html=''; const withInc=hasIncome(inc);
+  let html='';
   members.forEach(p=>{
     const pCats=byPerson[p.id]||{};
     const pTotal=Object.values(pCats).reduce((s,v)=>s+v,0);
-    const pInc=inc[p.id]||0, net=Math.round((pInc-pTotal)*100)/100;
-    if(!pTotal&&!pInc) return;
+    if(!pTotal) return;
     const pMax=Math.max(...Object.values(pCats));
     html+=`<div class="card" style="margin-bottom:10px">`;
-    html+=`<div style="padding:10px 16px 4px;display:flex;align-items:center;gap:8px"><span class="person-avatar" style="width:24px;height:24px;font-size:12px;background:${personColor(p.id)}20;color:${personColor(p.id)}">${String(p.name||'?').charAt(0)}</span><span style="font-size:var(--fs-body);font-weight:700;flex:1">${p.name}</span>${withInc?`<span class="bp-total bp-net ${net<0?'neg':'pos'}"><small>${_zh()?'結餘':'Balance'}</small>${net>0?'+':''}${fmtBase(net)}</span></div><div class="bp-io"><span>${_zh()?'收入':'Income'} <b>${fmtBase(pInc)}</b></span><span>${_zh()?'支出':'Spending'} <b>${fmtBase(pTotal)}</b></span></div>`:`<span class="bp-total"><small>${baseCur()}</small>${fmtBase(pTotal)}</span></div>`}`;
+    html+=`<div style="padding:10px 16px 4px;display:flex;align-items:center;gap:8px"><span class="person-avatar" style="width:24px;height:24px;font-size:12px;background:${personColor(p.id)}20;color:${personColor(p.id)}">${String(p.name||'?').charAt(0)}</span><span style="font-size:var(--fs-body);font-weight:700;flex:1">${p.name}</span><span class="bp-total"><small>${baseCur()}</small>${fmtBase(pTotal)}</span></div>`;
     if(summaryChart==='pie') html+=pieBlock(Object.entries(pCats).sort((a,b)=>b[1]-a[1]));
     else Object.entries(pCats).sort((a,b)=>b[1]-a[1]).forEach(([catId,amt])=>{
       const color=catColor(catId);
@@ -6742,8 +6730,8 @@ function renderSummary(){
     html+=`</div></div>`;
   }
 
-  const mKey=`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`, inc=incomeFromStats([mKey]), noSpend=()=>emptyHint(_zh()?'這個月未有支出':'No spending this month',_zh()?'按右下角 ＋ 新增一筆':'Tap ＋ to add one');
-  if(cats.length||hasIncome(inc)){
+  const mKey=`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`;
+  if(cats.length){
     html+=`<div class="summary-tools">${chartToggle()}${viewToggles()}</div>`;
     if(summaryCatByPerson){
       if(statsMode==='year'){
@@ -6756,10 +6744,9 @@ function renderSummary(){
           html+=renderByPersonCats(byPerson);
         }
       } else {
-        html+=renderByPersonCats(catsByPersonForPeriod(),mKey,inc);
+        html+=renderByPersonCats(catsByPersonForPeriod(),mKey);
       }
-    } else if(!cats.length) html+=noSpend();
-    else {
+    } else {
       html+=`<div class="card">`;
       if(summaryChart==='pie') html+=pieBlock(cats.map(([id,v])=>[id,Number(v)]));
       const bst=statsForLedger(currentLedgerId());
@@ -6772,8 +6759,8 @@ function renderSummary(){
     }
   }
 
-  else if(!count) html+=noSpend();
-  if(mKey===monthKeyOf(isoDate())) html+=payCard();
+  else if(!count) html+=emptyHint(_zh()?'這個月未有支出':'No spending this month',_zh()?'按右下角 ＋ 新增一筆':'Tap ＋ to add one');
+  html+=payCard(mKey);
 
   body.innerHTML=html;
   segThumb(body.querySelector('.chart-seg'),false);
@@ -7692,11 +7679,11 @@ function renderTrend(body){
 window.selectTrendCat=function(id){ keepTrendAnchor(()=>{ trendCat=id; window._trendKeepScroll=true; renderSummary(); }); };
 function trendByPersonHtml(sel){
   const fromStats=pcFromStats([sel.key]);
-  if(fromStats) return renderByPersonCats(Object.fromEntries(Object.entries(fromStats).map(([pid,cats])=>[pid,withoutTravel(cats)])),sel.key,incomeFromStats([sel.key]))||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
+  if(fromStats) return renderByPersonCats(Object.fromEntries(Object.entries(fromStats).map(([pid,cats])=>[pid,withoutTravel(cats)])),sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
   const yk=`${currentLedgerId()}:${sel.y}`;
   if(!_yearTxsCache[yk]){ ensureYearTxs(sel.y).then(()=>{ keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }); }).catch(()=>{}); }
   const list=(_yearTxsCache[yk]||txs||[]).filter(t=>String(t.date||'').startsWith(sel.key)&&!isTravelCat(t.categoryId));
-  return renderByPersonCats(catsByPersonFromList(list),sel.key,incomeFromStats([sel.key]))||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
+  return renderByPersonCats(catsByPersonFromList(list),sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
 }
 // keep the chart you tapped in the same spot on screen (the cards above it change height between months)
 function keepTrendAnchor(fn){
