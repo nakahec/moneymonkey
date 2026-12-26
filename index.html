@@ -1318,6 +1318,10 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 .tx-card.income{border-left:3px solid var(--green)!important}
 .tx-cat-avatar.income{background:color-mix(in srgb,var(--green) 16%,transparent)!important;color:var(--green)!important;box-shadow:none}
 .tx-sub-income{color:var(--green)}
+.priv-tag .ic{margin-right:3px}
+.priv-row{gap:10px;align-items:center;border-top:.5px solid var(--sep)}
+#d-to-wrap[style*=none]+.form-row{border-top:0!important}
+.priv-row .form-label{flex:1;width:auto;max-width:none}
 .tx-card.income:not(.expanded) .tx-amt-main{color:var(--green)}
 .tx-cat-avatar.transfer{background:rgba(183,148,246,.16)!important;color:var(--purple)!important;box-shadow:none}
 .tx-transfer-name{display:flex;align-items:center;gap:6px;min-width:0}
@@ -2015,7 +2019,7 @@ body::after{content:'';display:block;height:1px}
 .settings-lbl small{display:block;font-size:var(--fs-small);color:var(--text-2);margin-top:1px}
 </style>
 <script>
-window.ICONS={"income": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9l-6 6M14 15H9v-5\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z\"/><path d=\"M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5\"/>", "receipt": "<path d=\"M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/>", "chart": "<path d=\"M3 21h18\"/><rect x=\"5\" y=\"11\" width=\"3\" height=\"7\" rx=\"1\"/><rect x=\"10.5\" y=\"5\" width=\"3\" height=\"13\" rx=\"1\"/><rect x=\"16\" y=\"8\" width=\"3\" height=\"10\" rx=\"1\"/>", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>", "book": "<path d=\"M4 19.5v-15A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zm0 0A1.5 1.5 0 0 0 5.5 21H20v-3\"/><path d=\"M8 7h8\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "calendarRange": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4M7 14h5M12 17.5h5\"/>", "clipboard": "<path d=\"M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2\"/><rect x=\"9\" y=\"2.5\" width=\"6\" height=\"3\" rx=\"1\"/><path d=\"M9 11h6M9 15h4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "sparkles": "<path d=\"M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z\"/><path d=\"M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z\"/>", "expense": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 15l6-6M10 9h5v5\"/>", "transfer": "<path d=\"M17 3l4 4-4 4\"/><path d=\"M3 7h18\"/><path d=\"M7 21l-4-4 4-4\"/><path d=\"M21 17H3\"/>", "tag": "<path d=\"M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "alert": "<path d=\"M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "refresh": "<path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16\"/><path d=\"M3 21v-5h5\"/><path d=\"M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5\"/>", "bank": "<path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 21h18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "checkCircle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.8\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "bulb": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "loader": "<path d=\"M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5\"/>", "listChecks": "<path d=\"M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17\"/><path d=\"M11 6h10M11 12h10M11 18h10\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3\"/>", "note": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6\"/>", "repeat": "<path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"M7 22l-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "download": "<path d=\"M12 3v12M7 10l5 5 5-5M5 21h14\"/>", "deleteLeft": "<path d=\"M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z\"/><path d=\"M12 9l6 6M18 9l-6 6\"/>", "hourglass": "<path d=\"M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9\"/>", "food": "<path d=\"M6 3v6a3 3 0 0 0 6 0V3M9 3v18\"/><path d=\"M18 21V3c-2 1-3 4-3 7v4h3\"/>", "coffee": "<path d=\"M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 2.5V5M12 2.5V5\"/>", "drink": "<path d=\"M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z\"/><path d=\"M6.5 8h11\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"18\" cy=\"20\" r=\"1.4\"/><path d=\"M2.5 3h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.3h8.4a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6\"/>", "bag": "<path d=\"M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z\"/><path d=\"M9 10V6a3 3 0 0 1 6 0v4\"/>", "car": "<path d=\"M5 17H3v-5l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 7l2 5v5h-2\"/><path d=\"M3 12h18M9.5 17h5\"/><circle cx=\"7.5\" cy=\"17\" r=\"2\"/><circle cx=\"16.5\" cy=\"17\" r=\"2\"/>", "bus": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 11h16M8 21v-3M16 21v-3\"/><path d=\"M8 14.5h.01M16 14.5h.01\"/>", "train": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"M5 10h14M12 3v7M8 21l2-4M16 21l-2-4\"/><path d=\"M8.5 13.5h.01M15.5 13.5h.01\"/>", "plane": "<path d=\"M21 12a1.5 1.5 0 0 0-1.5-1.5H15L10.5 3h-2l2 7.5H6L4.5 8H3l1 4-1 4h1.5L6 13.5h4.5l-2 7.5h2l4.5-7.5h4.5A1.5 1.5 0 0 0 21 12z\"/>", "house": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "building": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1\"/><path d=\"M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "droplet": "<path d=\"M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>", "wifi": "<path d=\"M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01\"/>", "heart": "<path d=\"M12 20s-7.5-4.6-9.2-9.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9.2 4.2C19.5 15.4 12 20 12 20z\"/>", "medical": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/>", "pill": "<rect x=\"2.5\" y=\"8.25\" width=\"19\" height=\"7.5\" rx=\"3.75\" transform=\"rotate(-45 12 12)\"/><path d=\"M12 8.25v7.5\" transform=\"rotate(-45 12 12)\"/>", "film": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4\"/>", "gamepad": "<path d=\"M6 8h12a4 4 0 0 1 4 4v1a3.5 3.5 0 0 1-6.3 2.1L15 14H9l-.7 1.1A3.5 3.5 0 0 1 2 13v-1a4 4 0 0 1 4-4z\"/><path d=\"M7 10.5v3M5.5 12h3M16 11.5h.01M18 13h.01\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>", "education": "<path d=\"M22 9 12 4 2 9l10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6\"/>", "shirt": "<path d=\"M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 1.7-1.8 3-4 3S8 4.7 8 3z\"/>", "dumbbell": "<path d=\"M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11\"/>", "paw": "<circle cx=\"5.5\" cy=\"10\" r=\"2\"/><circle cx=\"9.5\" cy=\"5.5\" r=\"2\"/><circle cx=\"14.5\" cy=\"5.5\" r=\"2\"/><circle cx=\"18.5\" cy=\"10\" r=\"2\"/><path d=\"M12 11c-2.8 0-6 4.2-6 7a2.5 2.5 0 0 0 2.5 2.5c1.3 0 2.2-.7 3.5-.7s2.2.7 3.5.7A2.5 2.5 0 0 0 18 18c0-2.8-3.2-7-6-7z\"/>", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12\"/>", "umbrella": "<path d=\"M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z\"/><path d=\"M12 12v6.5a2.5 2.5 0 0 1-5 0\"/>", "briefcase": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "wallet": "<path d=\"M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6\"/><path d=\"M17 14h.01\"/>", "coins": "<ellipse cx=\"9\" cy=\"7\" rx=\"6\" ry=\"3\"/><path d=\"M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7M3 11v4c0 1.7 2.7 3 6 3 .9 0 1.7-.1 2.5-.3\"/><ellipse cx=\"17\" cy=\"15\" rx=\"4\" ry=\"2\"/><path d=\"M13 15v3c0 1.1 1.8 2 4 2s4-.9 4-2v-3\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "dots": "<path d=\"M5 12h.01M12 12h.01M19 12h.01\"/>", "noodles": "<path d=\"M4 11h16a8 8 0 0 1-16 0z\"/><path d=\"M9 11V4M13 11V3M17 11l2-7\"/><path d=\"M8 19.5h8\"/>", "pizza": "<path d=\"M12 3c3.6 0 6.9 1.4 9 3.7L12 21 3 6.7C5.1 4.4 8.4 3 12 3z\"/><path d=\"M4.6 9.2C6.7 7.8 9.3 7 12 7s5.3.8 7.4 2.2\"/><path d=\"M10 11.5h.01M14 14h.01M11.5 16h.01\"/>", "icecream": "<path d=\"M7 11a5 5 0 0 1 10 0\"/><path d=\"M6.5 11h11L12 22z\"/>", "bread": "<path d=\"M5 10a4 4 0 0 1 2-7.5h10a4 4 0 0 1 2 7.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z\"/>", "cake": "<path d=\"M4 21V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9\"/><path d=\"M4 15c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0M3 21h18M12 10V7\"/><path d=\"M12 4.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z\"/>", "apple": "<path d=\"M12 7c-1.5-1-5-1.3-6.5 1.5S5 16 7 19s3.5 2.5 5 1.8c1.5.7 3 1.2 5-1.8s3-7.7 1.5-10.5S13.5 6 12 7z\"/><path d=\"M12 7c0-2 1-3.5 3-4\"/>", "fish": "<path d=\"M3 12c3-5 9-6.5 13-4l5-3v14l-5-3c-4 2.5-10 1-13-4z\"/><path d=\"M15.5 11.5h.01\"/>", "meat": "<path d=\"M15.5 4.5a5 5 0 0 1 4 7.5l-6.5 6.5a4 4 0 0 1-6.5-1L5 19l-2-2 1.5-1.5a4 4 0 0 1-1-6.5L10 2.5a5 5 0 0 1 5.5 2z\"/><circle cx=\"14\" cy=\"9\" r=\"2\"/>", "beer": "<path d=\"M5 8h10v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z\"/><path d=\"M15 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 1 2.5 2.5 0 0 1 2 3M9 12v5M12 12v5\"/>", "bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M5.5 17l4-8h6l3 8M9.5 9 8 6H6M12 17l3.5-8\"/>", "fuel": "<path d=\"M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M4 10h11\"/><path d=\"M15 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3\"/>", "parking": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M9 17V7h4a3 3 0 0 1 0 6H9\"/>", "ship": "<path d=\"M3 17l2 4h14l2-4-9-3z\"/><path d=\"M5 15V9h14v6M9 9V5h6v4M12 3v2\"/>", "bed": "<path d=\"M3 20V6M21 20v-6a3 3 0 0 0-3-3H9v6M3 17h18\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"2\"/>", "ticket": "<path d=\"M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z\"/><path d=\"M14 6v2M14 11v2M14 16v2\"/>", "laptop": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"11\" rx=\"1.5\"/><path d=\"M2 19h20\"/>", "headphones": "<path d=\"M3 15v-3a9 9 0 0 1 18 0v3\"/><rect x=\"2\" y=\"14\" width=\"5\" height=\"7\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"5\" height=\"7\" rx=\"1.5\"/>", "baby": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M10 7.5h.01M14 7.5h.01M10.5 10c.8.6 2.2.6 3 0\"/><path d=\"M7 21v-3a5 5 0 0 1 10 0v3\"/>", "tools": "<path d=\"M14.7 6.3a4 4 0 0 0 5 5L22 9l-2-2-2.3 2.3-2-2L18 5l-2-2-2.3 2.3a4 4 0 0 0 1 1z\"/><path d=\"M15 9 4 20l-1-1L14 8\"/>", "plant": "<path d=\"M7 20h10M12 20v-8\"/><path d=\"M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5z\"/>", "tooth": "<path d=\"M12 5.5C10 3.5 6 3 4.5 5.5S4 11 5.5 13s1.5 8 3 8 1.5-5 3.5-5 2 5 3.5 5 1.5-6 3-8 2.5-5 1-7.5S14 3.5 12 5.5z\"/>", "glasses": "<circle cx=\"6.5\" cy=\"15\" r=\"3.5\"/><circle cx=\"17.5\" cy=\"15\" r=\"3.5\"/><path d=\"M10 15h4M3 15 5 6h2M21 15l-2-9h-2\"/>", "sofa": "<path d=\"M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3\"/><path d=\"M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM5 19v2M19 19v2\"/>", "washer": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"4.5\"/><path d=\"M8 6.5h.01M11 6.5h3\"/>", "flame": "<path d=\"M12 22c4 0 7-2.8 7-6.5 0-3-2-5.5-3.5-7 0 2-1 3.5-2.5 3.5C13 9 13 5 9.5 2c.5 3-1.5 5-3 7S5 12.5 5 15.5C5 19.2 8 22 12 22z\"/>", "piggy": "<path d=\"M19 9.5c1 0 2 .8 2 2M5 11.5C5 7.9 8.1 5 12 5c1.6 0 3.1.5 4.3 1.3L19 5v4c.6.8 1 1.5 1 2.5H21v3h-1.5c-.6 1.3-1.6 2.3-2.9 3V20h-3v-1.6a8 8 0 0 1-3.2 0V20h-3v-2.2C5.9 16.6 5 14.2 5 11.5z\"/><path d=\"M15.5 10h.01M3 10c0 1 .8 2 2 2\"/>", "church": "<path d=\"M12 2v4M10 4h4M6 21V11l6-5 6 5v10M3 21h18M10 21v-4a2 2 0 0 1 4 0v4\"/>", "run": "<circle cx=\"14\" cy=\"4.5\" r=\"2\"/><path d=\"M7 21l3-6 3 2v5M5 12l3-4 4-.5 3 3.5 3 1M10.5 15 9.5 9\"/>", "necessities": "<ellipse cx=\"9\" cy=\"7\" rx=\"5\" ry=\"3\"/><path d=\"M4 7v10c0 1.7 2.2 3 5 3s5-1.3 5-3V7\"/><path d=\"M14 9.5h5.5a.5.5 0 0 1 .5.5v9.5l-1.5-1-1.5 1-1.5-1-1.5 1\"/><circle cx=\"9\" cy=\"7\" r=\"1\"/>", "pot": "<path d=\"M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z\"/><path d=\"M2 11h2M20 11h2M6.5 8h11M12 5.5V8\"/>", "pulse": "<path d=\"M12 20s-7.5-4.6-9.2-9.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9.2 4.2C19.5 15.4 12 20 12 20z\"/><path d=\"M5.5 12.5h3l1.5-2.5 2 5 1.5-2.5h5\"/>", "plug": "<path d=\"M9 2v5M15 2v5\"/><path d=\"M6 7h12v4a6 6 0 0 1-12 0z\"/><path d=\"M12 17v5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4.5\"/><path d=\"M11.2 11.8 20 3M16.5 6.5l3 3M14 9l2.5 2.5\"/>", "bill": "<path d=\"M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z\"/><path d=\"M14 2v6h6\"/><path d=\"M12 10.5v8M14.2 12.3h-3a1.6 1.6 0 0 0 0 3.2h1.6a1.6 1.6 0 0 1 0 3.2H9.8\"/>", "voucher": "<path d=\"M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z\"/><path d=\"M9.5 14.5l5-5\"/><circle cx=\"9.5\" cy=\"9.8\" r=\".9\"/><circle cx=\"14.5\" cy=\"14.2\" r=\".9\"/>"};
+window.ICONS={"lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "income": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9l-6 6M14 15H9v-5\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z\"/><path d=\"M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5\"/>", "receipt": "<path d=\"M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/>", "chart": "<path d=\"M3 21h18\"/><rect x=\"5\" y=\"11\" width=\"3\" height=\"7\" rx=\"1\"/><rect x=\"10.5\" y=\"5\" width=\"3\" height=\"13\" rx=\"1\"/><rect x=\"16\" y=\"8\" width=\"3\" height=\"10\" rx=\"1\"/>", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>", "book": "<path d=\"M4 19.5v-15A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zm0 0A1.5 1.5 0 0 0 5.5 21H20v-3\"/><path d=\"M8 7h8\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "calendarRange": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4M7 14h5M12 17.5h5\"/>", "clipboard": "<path d=\"M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2\"/><rect x=\"9\" y=\"2.5\" width=\"6\" height=\"3\" rx=\"1\"/><path d=\"M9 11h6M9 15h4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "sparkles": "<path d=\"M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z\"/><path d=\"M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z\"/>", "expense": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 15l6-6M10 9h5v5\"/>", "transfer": "<path d=\"M17 3l4 4-4 4\"/><path d=\"M3 7h18\"/><path d=\"M7 21l-4-4 4-4\"/><path d=\"M21 17H3\"/>", "tag": "<path d=\"M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "alert": "<path d=\"M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "refresh": "<path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16\"/><path d=\"M3 21v-5h5\"/><path d=\"M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5\"/>", "bank": "<path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 21h18\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "checkCircle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.8\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "bulb": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "loader": "<path d=\"M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5\"/>", "listChecks": "<path d=\"M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17\"/><path d=\"M11 6h10M11 12h10M11 18h10\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3\"/>", "note": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6\"/>", "repeat": "<path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"M7 22l-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "download": "<path d=\"M12 3v12M7 10l5 5 5-5M5 21h14\"/>", "deleteLeft": "<path d=\"M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z\"/><path d=\"M12 9l6 6M18 9l-6 6\"/>", "hourglass": "<path d=\"M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9\"/>", "food": "<path d=\"M6 3v6a3 3 0 0 0 6 0V3M9 3v18\"/><path d=\"M18 21V3c-2 1-3 4-3 7v4h3\"/>", "coffee": "<path d=\"M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 2.5V5M12 2.5V5\"/>", "drink": "<path d=\"M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z\"/><path d=\"M6.5 8h11\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"18\" cy=\"20\" r=\"1.4\"/><path d=\"M2.5 3h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.3h8.4a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6\"/>", "bag": "<path d=\"M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z\"/><path d=\"M9 10V6a3 3 0 0 1 6 0v4\"/>", "car": "<path d=\"M5 17H3v-5l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 7l2 5v5h-2\"/><path d=\"M3 12h18M9.5 17h5\"/><circle cx=\"7.5\" cy=\"17\" r=\"2\"/><circle cx=\"16.5\" cy=\"17\" r=\"2\"/>", "bus": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 11h16M8 21v-3M16 21v-3\"/><path d=\"M8 14.5h.01M16 14.5h.01\"/>", "train": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"M5 10h14M12 3v7M8 21l2-4M16 21l-2-4\"/><path d=\"M8.5 13.5h.01M15.5 13.5h.01\"/>", "plane": "<path d=\"M21 12a1.5 1.5 0 0 0-1.5-1.5H15L10.5 3h-2l2 7.5H6L4.5 8H3l1 4-1 4h1.5L6 13.5h4.5l-2 7.5h2l4.5-7.5h4.5A1.5 1.5 0 0 0 21 12z\"/>", "house": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "building": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1\"/><path d=\"M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "droplet": "<path d=\"M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>", "wifi": "<path d=\"M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01\"/>", "heart": "<path d=\"M12 20s-7.5-4.6-9.2-9.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9.2 4.2C19.5 15.4 12 20 12 20z\"/>", "medical": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/>", "pill": "<rect x=\"2.5\" y=\"8.25\" width=\"19\" height=\"7.5\" rx=\"3.75\" transform=\"rotate(-45 12 12)\"/><path d=\"M12 8.25v7.5\" transform=\"rotate(-45 12 12)\"/>", "film": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4\"/>", "gamepad": "<path d=\"M6 8h12a4 4 0 0 1 4 4v1a3.5 3.5 0 0 1-6.3 2.1L15 14H9l-.7 1.1A3.5 3.5 0 0 1 2 13v-1a4 4 0 0 1 4-4z\"/><path d=\"M7 10.5v3M5.5 12h3M16 11.5h.01M18 13h.01\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>", "education": "<path d=\"M22 9 12 4 2 9l10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6\"/>", "shirt": "<path d=\"M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 1.7-1.8 3-4 3S8 4.7 8 3z\"/>", "dumbbell": "<path d=\"M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11\"/>", "paw": "<circle cx=\"5.5\" cy=\"10\" r=\"2\"/><circle cx=\"9.5\" cy=\"5.5\" r=\"2\"/><circle cx=\"14.5\" cy=\"5.5\" r=\"2\"/><circle cx=\"18.5\" cy=\"10\" r=\"2\"/><path d=\"M12 11c-2.8 0-6 4.2-6 7a2.5 2.5 0 0 0 2.5 2.5c1.3 0 2.2-.7 3.5-.7s2.2.7 3.5.7A2.5 2.5 0 0 0 18 18c0-2.8-3.2-7-6-7z\"/>", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12\"/>", "umbrella": "<path d=\"M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z\"/><path d=\"M12 12v6.5a2.5 2.5 0 0 1-5 0\"/>", "briefcase": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "wallet": "<path d=\"M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6\"/><path d=\"M17 14h.01\"/>", "coins": "<ellipse cx=\"9\" cy=\"7\" rx=\"6\" ry=\"3\"/><path d=\"M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7M3 11v4c0 1.7 2.7 3 6 3 .9 0 1.7-.1 2.5-.3\"/><ellipse cx=\"17\" cy=\"15\" rx=\"4\" ry=\"2\"/><path d=\"M13 15v3c0 1.1 1.8 2 4 2s4-.9 4-2v-3\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "dots": "<path d=\"M5 12h.01M12 12h.01M19 12h.01\"/>", "noodles": "<path d=\"M4 11h16a8 8 0 0 1-16 0z\"/><path d=\"M9 11V4M13 11V3M17 11l2-7\"/><path d=\"M8 19.5h8\"/>", "pizza": "<path d=\"M12 3c3.6 0 6.9 1.4 9 3.7L12 21 3 6.7C5.1 4.4 8.4 3 12 3z\"/><path d=\"M4.6 9.2C6.7 7.8 9.3 7 12 7s5.3.8 7.4 2.2\"/><path d=\"M10 11.5h.01M14 14h.01M11.5 16h.01\"/>", "icecream": "<path d=\"M7 11a5 5 0 0 1 10 0\"/><path d=\"M6.5 11h11L12 22z\"/>", "bread": "<path d=\"M5 10a4 4 0 0 1 2-7.5h10a4 4 0 0 1 2 7.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z\"/>", "cake": "<path d=\"M4 21V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9\"/><path d=\"M4 15c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0M3 21h18M12 10V7\"/><path d=\"M12 4.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z\"/>", "apple": "<path d=\"M12 7c-1.5-1-5-1.3-6.5 1.5S5 16 7 19s3.5 2.5 5 1.8c1.5.7 3 1.2 5-1.8s3-7.7 1.5-10.5S13.5 6 12 7z\"/><path d=\"M12 7c0-2 1-3.5 3-4\"/>", "fish": "<path d=\"M3 12c3-5 9-6.5 13-4l5-3v14l-5-3c-4 2.5-10 1-13-4z\"/><path d=\"M15.5 11.5h.01\"/>", "meat": "<path d=\"M15.5 4.5a5 5 0 0 1 4 7.5l-6.5 6.5a4 4 0 0 1-6.5-1L5 19l-2-2 1.5-1.5a4 4 0 0 1-1-6.5L10 2.5a5 5 0 0 1 5.5 2z\"/><circle cx=\"14\" cy=\"9\" r=\"2\"/>", "beer": "<path d=\"M5 8h10v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z\"/><path d=\"M15 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 1 2.5 2.5 0 0 1 2 3M9 12v5M12 12v5\"/>", "bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M5.5 17l4-8h6l3 8M9.5 9 8 6H6M12 17l3.5-8\"/>", "fuel": "<path d=\"M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M4 10h11\"/><path d=\"M15 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3\"/>", "parking": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M9 17V7h4a3 3 0 0 1 0 6H9\"/>", "ship": "<path d=\"M3 17l2 4h14l2-4-9-3z\"/><path d=\"M5 15V9h14v6M9 9V5h6v4M12 3v2\"/>", "bed": "<path d=\"M3 20V6M21 20v-6a3 3 0 0 0-3-3H9v6M3 17h18\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"2\"/>", "ticket": "<path d=\"M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z\"/><path d=\"M14 6v2M14 11v2M14 16v2\"/>", "laptop": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"11\" rx=\"1.5\"/><path d=\"M2 19h20\"/>", "headphones": "<path d=\"M3 15v-3a9 9 0 0 1 18 0v3\"/><rect x=\"2\" y=\"14\" width=\"5\" height=\"7\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"5\" height=\"7\" rx=\"1.5\"/>", "baby": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M10 7.5h.01M14 7.5h.01M10.5 10c.8.6 2.2.6 3 0\"/><path d=\"M7 21v-3a5 5 0 0 1 10 0v3\"/>", "tools": "<path d=\"M14.7 6.3a4 4 0 0 0 5 5L22 9l-2-2-2.3 2.3-2-2L18 5l-2-2-2.3 2.3a4 4 0 0 0 1 1z\"/><path d=\"M15 9 4 20l-1-1L14 8\"/>", "plant": "<path d=\"M7 20h10M12 20v-8\"/><path d=\"M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5z\"/>", "tooth": "<path d=\"M12 5.5C10 3.5 6 3 4.5 5.5S4 11 5.5 13s1.5 8 3 8 1.5-5 3.5-5 2 5 3.5 5 1.5-6 3-8 2.5-5 1-7.5S14 3.5 12 5.5z\"/>", "glasses": "<circle cx=\"6.5\" cy=\"15\" r=\"3.5\"/><circle cx=\"17.5\" cy=\"15\" r=\"3.5\"/><path d=\"M10 15h4M3 15 5 6h2M21 15l-2-9h-2\"/>", "sofa": "<path d=\"M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3\"/><path d=\"M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM5 19v2M19 19v2\"/>", "washer": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"4.5\"/><path d=\"M8 6.5h.01M11 6.5h3\"/>", "flame": "<path d=\"M12 22c4 0 7-2.8 7-6.5 0-3-2-5.5-3.5-7 0 2-1 3.5-2.5 3.5C13 9 13 5 9.5 2c.5 3-1.5 5-3 7S5 12.5 5 15.5C5 19.2 8 22 12 22z\"/>", "piggy": "<path d=\"M19 9.5c1 0 2 .8 2 2M5 11.5C5 7.9 8.1 5 12 5c1.6 0 3.1.5 4.3 1.3L19 5v4c.6.8 1 1.5 1 2.5H21v3h-1.5c-.6 1.3-1.6 2.3-2.9 3V20h-3v-1.6a8 8 0 0 1-3.2 0V20h-3v-2.2C5.9 16.6 5 14.2 5 11.5z\"/><path d=\"M15.5 10h.01M3 10c0 1 .8 2 2 2\"/>", "church": "<path d=\"M12 2v4M10 4h4M6 21V11l6-5 6 5v10M3 21h18M10 21v-4a2 2 0 0 1 4 0v4\"/>", "run": "<circle cx=\"14\" cy=\"4.5\" r=\"2\"/><path d=\"M7 21l3-6 3 2v5M5 12l3-4 4-.5 3 3.5 3 1M10.5 15 9.5 9\"/>", "necessities": "<ellipse cx=\"9\" cy=\"7\" rx=\"5\" ry=\"3\"/><path d=\"M4 7v10c0 1.7 2.2 3 5 3s5-1.3 5-3V7\"/><path d=\"M14 9.5h5.5a.5.5 0 0 1 .5.5v9.5l-1.5-1-1.5 1-1.5-1-1.5 1\"/><circle cx=\"9\" cy=\"7\" r=\"1\"/>", "pot": "<path d=\"M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z\"/><path d=\"M2 11h2M20 11h2M6.5 8h11M12 5.5V8\"/>", "pulse": "<path d=\"M12 20s-7.5-4.6-9.2-9.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9.2 4.2C19.5 15.4 12 20 12 20z\"/><path d=\"M5.5 12.5h3l1.5-2.5 2 5 1.5-2.5h5\"/>", "plug": "<path d=\"M9 2v5M15 2v5\"/><path d=\"M6 7h12v4a6 6 0 0 1-12 0z\"/><path d=\"M12 17v5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4.5\"/><path d=\"M11.2 11.8 20 3M16.5 6.5l3 3M14 9l2.5 2.5\"/>", "bill": "<path d=\"M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z\"/><path d=\"M14 2v6h6\"/><path d=\"M12 10.5v8M14.2 12.3h-3a1.6 1.6 0 0 0 0 3.2h1.6a1.6 1.6 0 0 1 0 3.2H9.8\"/>", "voucher": "<path d=\"M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z\"/><path d=\"M9.5 14.5l5-5\"/><circle cx=\"9.5\" cy=\"9.8\" r=\".9\"/><circle cx=\"14.5\" cy=\"14.2\" r=\".9\"/>"};
 window.CAT_ICON_KEYS=["voucher", "bill", "key", "plug", "pulse", "pot", "necessities", "food", "coffee", "drink", "cart", "bag", "car", "bus", "train", "plane", "house", "building", "bolt", "droplet", "phone", "wifi", "heart", "medical", "pill", "film", "gamepad", "music", "gift", "education", "shirt", "dumbbell", "paw", "scissors", "sparkles", "umbrella", "briefcase", "wallet", "coins", "card", "repeat", "noodles", "pizza", "icecream", "bread", "cake", "apple", "fish", "meat", "beer", "bike", "fuel", "parking", "ship", "bed", "ticket", "camera", "laptop", "headphones", "baby", "tools", "plant", "tooth", "glasses", "sofa", "washer", "flame", "trash", "piggy", "church", "run", "tag", "dots"];
 window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"'+(style?' style="'+style+'"':'')+'>'+p+'</svg>';};
 </script>
@@ -2241,7 +2245,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
           </div>
         </div>
       </div>
-      <div class="sheet-inner">
+      <div class="sheet-inner" id="d-who">
         <div class="form-row" style="padding-bottom:4px">
           <label class="form-label wide" style="font-weight:700;color:var(--text-2);font-size:var(--fs-body)" data-ic="wallet">Paid by</label>
         </div>
@@ -2256,6 +2260,10 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
           <label class="form-label" data-ic="note" for="d-remark">Note</label>
           <input class="form-control" id="d-remark" placeholder="Optional" autocomplete="off" style="text-align:right">
         </div>
+        <div class="form-row priv-row" id="d-priv-row">
+          <label class="form-label" data-ic="lock" for="d-private" data-zh="私人">Private</label>
+          <label class="toggle-switch"><input type="checkbox" id="d-private" onchange="setPrivateTx(this.checked)"><span class="toggle-track"></span></label>
+        </div>
       </div>
     </div>
 
@@ -2268,10 +2276,12 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         </div>
         <div class="chip-wrap" id="d-from-chips" style="padding-top:4px;padding-bottom:10px"></div>
         </div>
+        <div id="d-to-wrap">
         <div class="form-row" style="padding-bottom:4px">
           <label class="form-label wide" style="font-weight:700;color:var(--text-2);font-size:var(--fs-body)" data-ic="user" data-zh="收款人">To</label>
         </div>
         <div class="chip-wrap" id="d-to-chips" style="padding-top:4px;padding-bottom:10px"></div>
+        </div>
         <div class="form-row" style="border-top:.5px solid var(--sep)">
           <label class="form-label" data-ic="calendar">Date</label>
           <input type="date" class="form-control" id="d-tr-date" onchange="onTxDateChange('transfer')" oninput="onTxDateChange('transfer')">
@@ -2523,6 +2533,10 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         <label class="form-label" data-zh="到">To</label>
         <input type="date" class="form-control" id="pdf-to-date">
       </div>
+      <div class="form-row priv-row" id="pdf-priv-row">
+        <label class="form-label" data-ic="lock" for="pdf-private" data-zh="包括私人記錄">Include private</label>
+        <label class="toggle-switch"><input type="checkbox" id="pdf-private"><span class="toggle-track"></span></label>
+      </div>
     </div>
     <div id="pdf-status" role="status" aria-live="polite" hidden><p></p><i><b></b></i></div>
     <div style="padding:0 16px 12px;display:flex;gap:10px">
@@ -2554,7 +2568,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.12';
+window.APP_VER='v1.13';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3106,9 +3120,50 @@ function serialisableTx(t){
   if(t._imported) out._imported=true;
   return out;
 }
+// ════════════════════════════════════════════════
+// PRIVATE RECORDS — expenses and income only their owner can see, in that account's own folder:
+//   users/{uid}/private/{ledgerId}_{YYYY-MM} = { ledgerId, tx: { id: record } }
+//   users/{uid}/private/{ledgerId}_rules     = { ledgerId, recurring: [ … ] }
+// Nothing of them goes into the ledger itself: not the records, not the totals, not the recurring list.
+// On this phone they are mixed into txs, recurringRules and viewStats (private:true marks them).
+// ════════════════════════════════════════════════
+const PRIV_CACHE='splits-private-v1:';
+let priv={}, privUnsub=null; // ledger → {txs, rules}
+const privRef=(lid,part)=>doc(db,'users',me.uid,'private',lid+'_'+part);
+function privOf(lid=currentLedgerId()){
+  if(!priv[lid]){ let c=null; try{ c=JSON.parse(ls.get(PRIV_CACHE+lid)); }catch(e){} priv[lid]={txs:c?.txs||[],rules:c?.rules||[]}; }
+  return priv[lid];
+}
+// the ledger's shared records plus this account's own
+function withPriv(lid,list,want=()=>true){ const own=privOf(lid).txs, ids=new Set(own.map(t=>t.id)); return sortTxList([...list.filter(t=>!t.private&&!ids.has(t.id)),...own.filter(want)]); }
+function setTxs(list){ txs=withPriv(currentLedgerId(),list||[]); }
+function setPriv(lid,patch){
+  priv[lid]={...privOf(lid),...patch}; ls.set(PRIV_CACHE+lid,JSON.stringify(priv[lid]));
+  syncYearCache(lid,()=>false);
+  if(lid!==currentLedgerId()) return;
+  recurringRules=[...recurringRules.filter(r=>!r.private),...priv[lid].rules]; setTxs(txs);
+}
+function subscribeToPrivate(){
+  privUnsub?.(); privUnsub=null; if(!me) return; // still signing in: the ledger is opened again after that
+  const lid=currentLedgerId();
+  privUnsub=onSnapshot(query(collection(db,'users',me.uid,'private'),where('ledgerId','==',lid)),snap=>{
+    if(lid!==currentLedgerId()||(snap.metadata.fromCache&&snap.empty)) return;
+    const mine={private:true}, docs=snap.docs.map(d=>d.data());
+    setPriv(lid,{txs:docs.flatMap(d=>Object.entries(d.tx||{}).map(([id,t])=>({...t,id,ledgerId:lid,...mine}))),rules:docs.flatMap(d=>d.recurring||[]).map(r=>({...r,...mine}))});
+    renderAll(); clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
+  },e=>console.warn('private records',e));
+}
+// Save (or with rec=null delete) one private record; b can already hold a change to the shared copy, so both happen or neither
+function privSave(lid,id,rec,old,b=writeBatch(db)){
+  const key=monthKeyOf(rec?.date), was=old?.private?monthKeyOf(old.date):'';
+  if(was&&was!==key) b.set(privRef(lid,was),{ledgerId:lid,tx:{[id]:deleteField()}},{merge:true});
+  if(rec) b.set(privRef(lid,key),{ledgerId:lid,tx:{[id]:bundleRecord(rec)}},{mergeFields:['ledgerId',new FieldPath('tx',id)]});
+  fire(b.commit(),'private record');
+  setPriv(lid,{txs:[...privOf(lid).txs.filter(t=>t.id!==id),...(rec?[{...stripUndefined(rec),id}]:[])]});
+}
 function saveTxLocalCache(ledgerId=currentLedgerId(), list=txs, complete=false){
   try{
-    const payload={complete:!!complete, since:txSince[ledgerId]||0, cachedAt:new Date().toISOString(), txs:(list||[]).map(serialisableTx)};
+    const payload={complete:!!complete, since:txSince[ledgerId]||0, cachedAt:new Date().toISOString(), txs:(list||[]).filter(t=>!t.private).map(serialisableTx)};
     localStorage.setItem(txCacheKey(ledgerId), JSON.stringify(payload));
     if(complete) localFullLedgerIds.add(ledgerId);
     return true;
@@ -3132,12 +3187,12 @@ function loadTxLocalCache(ledgerId=currentLedgerId()){
 function isLedgerFullyCached(ledgerId=currentLedgerId()){ return localFullLedgerIds.has(ledgerId); }
 function upsertLocalTx(tx, ledgerId=currentLedgerId()){
   if(!tx?.id) return;
-  txs=mergeTxLists(txs,[{...tx, ledgerId}]);
+  setTxs(mergeTxLists(txs,[{...tx, ledgerId}]));
   syncYearCache(ledgerId,t=>t.id===tx.id,[{...tx, ledgerId}]);
   saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId)); // always: nothing else brings a change to an older record back after reopening
 }
 function removeLocalTx(id, ledgerId=currentLedgerId()){
-  txs=(txs||[]).filter(t=>t.id!==id);
+  setTxs((txs||[]).filter(t=>t.id!==id));
   syncYearCache(ledgerId,t=>t.id===id);
   saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
 }
@@ -3281,7 +3336,7 @@ function applyRemoteMeta(data={}){
   cfg.people = cleanMetaPeople(Array.isArray(data.people) ? data.people : []);
   cfg.categories = cleanMetaCategories(Array.isArray(data.categories) ? data.categories : []);
   ledgerStats = {...ledgerStats,[lid]:data.stats?.[lid]||makeEmptyStats()};
-  recurringRules = Array.isArray(data.recurring) ? data.recurring.filter(r=>r&&r.id) : [];
+  recurringRules = [...(Array.isArray(data.recurring) ? data.recurring.filter(r=>r&&r.id&&!r.private) : []), ...privOf(lid).rules];
   saveCfg();
 }
 
@@ -3408,6 +3463,7 @@ async function initFb(config){
 //   ledgers/{id}            name, currency… + ownerUid, memberUids[], members{uid:{name,personId}}
 //   ledgers/{id}/meta/main  this ledger's own people, categories, recurring expenses and totals
 //   users/{uid}/data/*      private to one account: assets, exchange rates
+//   users/{uid}/private/*   private to one account: its private records in each ledger
 //   invites/{code}          open a ledger to anyone who has the code, for 7 days
 // The Firestore rules (accessRules) enforce all of this on the server; the app only shows the result.
 // ════════════════════════════════════════════════
@@ -3433,7 +3489,7 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     function ledger(l) { return get(/databases/$(database)/documents/ledgers/$(l)).data; }
 
-    // your own settings and assets
+    // your own settings, assets and private records
     match /users/{u}/{rest=**} {
       allow read, write: if signedIn() && me() == u;
     }
@@ -3500,7 +3556,7 @@ async function rulesActive(){
 
 async function onUser(u){
   if(!u){
-    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub].forEach(f=>f&&f()); ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null; arrived.clear(); clearTimeout(_slowT); clearTimeout(_detailT); _detailsOn=assetsHere=false;
+    me=null; [ledgersUnsub,userUnsub,metaUnsub,assetsUnsub,keysUnsub,unsub,privUnsub].forEach(f=>f&&f()); privUnsub=ledgersUnsub=userUnsub=metaUnsub=assetsUnsub=keysUnsub=unsub=null; stockKey=''; openedLedger=null; arrived.clear(); clearTimeout(_slowT); clearTimeout(_detailT); _detailsOn=assetsHere=false;
     if(!ls.get(PENDING_JOIN)) return showGate('login');
     showGate('load'); // opened from an invitation link: go in as a guest, then ask for a name
     try{ await signInAnonymously(auth); }catch(e){ console.warn('guest',e); showGate('login'); gateMsg(authError(e)); }
@@ -3567,7 +3623,7 @@ async function noLedgers(){
 function openLedger(){
   openedLedger=currentLedgerId();
   applyRemoteMeta(lastMeta(openedLedger)||{}); watchLoad(); // totals and names from last time
-  subscribeToMeta(); subscribeToTx();
+  subscribeToMeta(); subscribeToTx(); subscribeToPrivate();
 }
 
 // ── Moving the data from before accounts existed (once, by the person who published the rules) ──
@@ -3797,11 +3853,11 @@ window.askInvite=async function(){
 
 // ── Signing out leaves nothing of the account on the phone ──
 function forgetLedger(id){
-  if(openedLedger===id){ [metaUnsub,unsub].forEach(f=>f&&f()); metaUnsub=unsub=openedLedger=null; txs=[]; } // or a late answer would write it back
-  ls.set(META_CACHE+id,null); arrived.delete('meta'+id); arrived.delete('tx'+id); try{ localStorage.removeItem(txCacheKey(id)); }catch(e){} localFullLedgerIds.delete(id); delete metaCache[id]; ls.set(CLEAR_FS,'1'); }
+  if(openedLedger===id){ [metaUnsub,unsub,privUnsub].forEach(f=>f&&f()); metaUnsub=unsub=privUnsub=openedLedger=null; txs=[]; } // or a late answer would write it back
+  ls.set(META_CACHE+id,null); ls.set(PRIV_CACHE+id,null); delete priv[id]; arrived.delete('meta'+id); arrived.delete('tx'+id); try{ localStorage.removeItem(txCacheKey(id)); }catch(e){} localFullLedgerIds.delete(id); delete metaCache[id]; ls.set(CLEAR_FS,'1'); }
 function forgetLocal(){
-  Object.keys(localStorage).filter(k=>k.startsWith(TX_LOCAL_CACHE_PREFIX)||k.startsWith(META_CACHE)).forEach(k=>localStorage.removeItem(k));
-  localFullLedgerIds.clear(); metaCache={}; arrived.clear(); txs=[]; assetData={people:{},prices:{}};
+  Object.keys(localStorage).filter(k=>[TX_LOCAL_CACHE_PREFIX,META_CACHE,PRIV_CACHE].some(p=>k.startsWith(p))).forEach(k=>localStorage.removeItem(k));
+  localFullLedgerIds.clear(); metaCache={}; priv={}; arrived.clear(); txs=[]; assetData={people:{},prices:{}};
   cfg.ledgers=[]; cfg.currentLedgerId=null; cfg.uid=null; delete cfg.stockApiKey; cfg.bundlesReady={}; saveCfg();
 }
 window.signOutNow=async function(){
@@ -3840,7 +3896,7 @@ let loadNote='', _slowT=0, _detailT=0, _detailsOn=false;
 function rememberMeta(lid,d){ ls.set(META_CACHE+lid,JSON.stringify({people:d.people||[],categories:d.categories||[],recurring:d.recurring||[],stats:d.stats||{},bundlesReady:d.bundlesReady||{}})); }
 function lastMeta(lid){ if(!metaCache[lid]){ try{ const d=JSON.parse(ls.get(META_CACHE+lid)); if(d) metaCache[lid]=d; }catch(e){} } return metaCache[lid]; }
 const basicsHere=()=>!!metaCache[currentLedgerId()]||arrived.has('meta'+currentLedgerId());
-const recordsHere=()=>arrived.has('tx'+currentLedgerId())||txs.length>0;
+const recordsHere=()=>arrived.has('tx'+currentLedgerId())||txs.some(t=>!t.private);
 function setLoadNote(v){ if(loadNote===v) return; loadNote=v; if(!basicsHere()||!recordsHere()) renderAll(); }
 function watchLoad(){ clearTimeout(_slowT); loadNote=''; _slowT=setTimeout(()=>{ if(!basicsHere()||!recordsHere()) setLoadNote(navigator.onLine?'slow':'offline'); },10000); }
 function dataHere(part,lid){
@@ -3929,7 +3985,7 @@ function subscribeToTx(){
   if(!db){ txs=[]; renderAll(); return; }
   const ledgerId=currentLedgerId();
   const cached=loadTxLocalCache(ledgerId);
-  txs=cached.length ? cached : [];
+  setTxs(cached);
   renderAll();
   if(bundlesReady(ledgerId)){ subscribeToBundles(ledgerId); return; }
   const q=query(ledgerCol(), orderBy('date','desc'), limit(TX_LIST_LIMIT));
@@ -3938,7 +3994,7 @@ function subscribeToTx(){
   const followOlder=()=>{ older=onSnapshot(query(ledgerCol(),where('_updated','>',new Date(txSince[ledgerId]||0))),snap=>{
     if(ledgerId!==currentLedgerId()) return;
     const list=snap.docChanges().filter(c=>c.type!=='removed'&&!c.doc.metadata.hasPendingWrites).map(c=>({id:c.doc.id,...c.doc.data(),ledgerId})); if(!list.length) return;
-    const ids=new Set(list.map(t=>t.id)); txs=mergeTxLists(txs,list); syncYearCache(ledgerId,t=>ids.has(t.id),list);
+    const ids=new Set(list.map(t=>t.id)); setTxs(mergeTxLists(txs,list)); syncYearCache(ledgerId,t=>ids.has(t.id),list);
     txSince[ledgerId]=Math.max(txSince[ledgerId]||0,...list.map(t=>txMillis(t._updated)||0));
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId)); renderAll();
   },err=>console.warn('older records',err)); };
@@ -3958,7 +4014,7 @@ function subscribeToTx(){
     if(!snap.docChanges().length){
       list=mergeTxLists(list, snap.docs.map(d=>({id:d.id,...d.data(),ledgerId})));
     }
-    txs=sortTxList(list);
+    setTxs(list);
     { const ids=new Set(snap.docChanges().map(c=>c.doc.id)); syncYearCache(ledgerId,t=>ids.has(t.id),txs.filter(t=>ids.has(t.id))); }
     // Persist merged list to local cache (not marked complete — only the 100 newest were fetched)
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
@@ -4123,6 +4179,15 @@ function statsForLedger(ledgerId=currentLedgerId()){
   if(!ledgerStats[ledgerId].all) ledgerStats[ledgerId].all={ total:0, count:0, cats:{}, people:{} };
   return ledgerStats[ledgerId];
 }
+// What this account sees: the ledger's totals plus its own private records. The ledger's own totals never include those.
+let _view=null;
+function viewStats(lid=currentLedgerId()){
+  const raw=statsForLedger(lid), own=privOf(lid).txs; if(!own.length) return raw;
+  if(_view?.raw===raw&&_view.own===own) return _view.st;
+  const st=JSON.parse(JSON.stringify(raw)); own.forEach(t=>addTxToStats(st,t,1));
+  Object.entries(raw.month).forEach(([k,m])=>{ if(Number(m?.count)&&!m.pc) delete st.month[k].pc; }); // totals from before per-person categories stay marked as such
+  _view={raw,own,st}; return st;
+}
 function periodKeysForTx(t){
   const d=String(t?.date||'');
   const m=d.match(/^(\d{4})-(\d{2})/);
@@ -4131,10 +4196,10 @@ function periodKeysForTx(t){
 }
 function addNum(obj,key,delta){ obj[key]=(Number(obj[key]||0)+delta); if(Math.abs(obj[key])<0.000001) delete obj[key]; }
 function personBucket(scope,pid){ if(!pid) return null; if(!scope.people) scope.people={}; if(!scope.people[pid]) scope.people[pid]={paid:0,used:0}; return scope.people[pid]; }
-function applyTxToStats(tx, sign=1, ledgerId=currentLedgerId()){
+function applyTxToStats(tx, sign=1, ledgerId=currentLedgerId()){ _view=null; addTxToStats(statsForLedger(ledgerId),tx,sign); }
+function addTxToStats(st, tx, sign){
   if(!tx || tx.status!=='completed') return;
   const keys=periodKeysForTx(tx); if(!keys) return;
-  const st=statsForLedger(ledgerId);
   const scopes=[st.all, st.year[keys.year]||(st.year[keys.year]={total:0,count:0,cats:{},people:{}}), st.month[keys.month]||(st.month[keys.month]={total:0,count:0,cats:{},people:{}})];
   const amt=Number(tx.baseAmount||0)*sign;
   scopes.forEach(scope=>{
@@ -4158,13 +4223,14 @@ function applyTxToStats(tx, sign=1, ledgerId=currentLedgerId()){
   });
 }
 function scopeForCurrentPeriod(){
-  const st=statsForLedger(currentLedgerId());
+  const st=viewStats(currentLedgerId());
   if(statsMode==='month'){
     const key=`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`;
     return st.month?.[key] || {total:0,count:0,cats:{},people:{}};
   }
   return st.year?.[String(statsYear)] || {total:0,count:0,cats:{},people:{}};
 }
+// who owes whom: private records belong to one person and stay out of it
 function allScopeForCurrentLedger(){ return statsForLedger(currentLedgerId()).all || {total:0,count:0,cats:{},people:{}}; }
 
 // Main members (主要成員), chosen in Settings → People: only their share counts in Summary, By person and Trend,
@@ -4202,7 +4268,7 @@ function summaryAllPeople(scope){
     .sort((a,b) => (Number(b[1].paid||0)+Number(b[1].used||0)) - (Number(a[1].paid||0)+Number(a[1].used||0)));
 }
 function summaryMemberPeriodTotal(mode, year, monthIndex){
-  const st=statsForLedger(currentLedgerId());
+  const st=viewStats(currentLedgerId());
   if(mode==='month'){
     const key=`${year}-${String(monthIndex+1).padStart(2,'0')}`;
     return summaryMemberUsedTotal(st.month?.[key] || {people:{}});
@@ -4263,7 +4329,7 @@ function scopeFromLoadedTxsForPeriod({mode=statsMode, year=statsYear, monthIndex
 // A month without rent, worked out from the stats so months whose records aren't loaded are right too
 // (null if the stats were built before per-person category totals existed)
 function monthScopeWithoutRent(key){
-  const RENT='cat-rent', m=statsForLedger(currentLedgerId()).month?.[key];
+  const RENT='cat-rent', m=viewStats(currentLedgerId()).month?.[key];
   if(!m||!Number(m.count)) return {total:0,count:0,cats:{},people:{}};
   const rent=Number(m.cats?.[RENT]||0);
   if(!rent) return m;
@@ -4276,7 +4342,7 @@ function monthScopeWithoutRent(key){
 }
 // Everything in the ledger, added up from the monthly stats
 function tripScope(){
-  const out={total:0,count:0,cats:{},people:{}}, months=Object.entries(statsForLedger(currentLedgerId()).month||{}).filter(([,m])=>Number(m?.count));
+  const out={total:0,count:0,cats:{},people:{}}, months=Object.entries(viewStats(currentLedgerId()).month||{}).filter(([,m])=>Number(m?.count));
   months.forEach(([,m])=>{
     out.total+=Number(m.total||0); out.count+=Number(m.count);
     Object.entries(m.cats||{}).forEach(([c,v])=>addNum(out.cats,c,Number(v)));
@@ -4305,7 +4371,7 @@ const monthEnd=key=>key+'-'+String(daysIn(+key.slice(0,4),+key.slice(5,7))).padS
 // Two months before the first income: earlier records can't matter to it
 function firstIncomeDay(){
   const lid=currentLedgerId();
-  return [...Object.entries(statsForLedger(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),
+  return [...Object.entries(viewStats(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),
     ...activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false).map(r=>r.workStart||r.nextDue)].filter(Boolean).sort()[0];
 }
 function incomeOfMonth(key){
@@ -4333,7 +4399,7 @@ function recordsBetween(from,to){
   const covered=[..._payLoads].filter(([k])=>{ const [l,x,y]=k.split(','); return l===lid&&x<=a&&y>=b; }).map(([,v])=>v);
   if(covered.includes('done')) return true;
   txs.forEach(t=>{ if(t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid){ const k=monthKeyOf(t.date); have[k]=(have[k]||0)+1; } });
-  if(Object.entries(statsForLedger(lid).month||{}).every(([k,m])=>k<a||k>b||(have[k]||0)>=Number(m.count||0))) return true;
+  if(Object.entries(viewStats(lid).month||{}).every(([k,m])=>k<a||k>b||(have[k]||0)>=Number(m.count||0))) return true;
   if(db&&!covered.length){ _payLoads.set(key,'busy');
     const go=()=>loadTxRange(a+'-01',monthEnd(b)).then(()=>{ if(lid!==currentLedgerId()) return _payLoads.delete(key); _payLoads.set(key,'done'); statsMode==='year'?keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }):renderSummary(); }).catch(e=>{ _payLoads.delete(key); console.warn('pay load',e); });
     setTimeout(go,a>=monthKeyOf(daysAfter(today,-62))?3000:0); } // the months around this one normally arrive by themselves
@@ -4480,7 +4546,7 @@ function catsByPersonForPeriod(){
 // Per-person category totals for these months, straight from the stats document (no record reads).
 // Returns null if the stats were built before these totals existed.
 function pcFromStats(keys){
-  const st=statsForLedger(currentLedgerId()), out={};
+  const st=viewStats(currentLedgerId()), out={};
   for(const k of keys){
     const m=st.month?.[k]; if(!m||!Number(m.count)) continue;
     if(!m.pc) return null;
@@ -4546,7 +4612,7 @@ function viewToggles(rent=true){
 // One month's categories as bars (against the average of the 3 months before) or as a pie
 function catCardRows(cats,key){
   if(summaryChart==='pie') return pieBlock(cats.map(([id,v])=>[id,Number(v)]));
-  const st=statsForLedger(currentLedgerId()), before=prev3MonthKeys(key);
+  const st=viewStats(currentLedgerId()), before=prev3MonthKeys(key);
   return cats.map(([id,v])=>budgetRow(id,Number(v),before.reduce((a,k)=>a+Number(st.month?.[k]?.cats?.[id]||0),0)/3)).join('');
 }
 function chartToggle(){
@@ -4604,19 +4670,19 @@ function renderByPersonCats(byPerson,monthKey=null){
 const _yearTxsCache={};
 // keep the loaded years in step with a change, so trend and by-person don't show old figures
 function syncYearCache(lid,drop,add=[]){
-  for(const k in _yearTxsCache) if(k.startsWith(lid+':')) _yearTxsCache[k]=sortTxList([..._yearTxsCache[k].filter(t=>!drop(t)),...add.filter(t=>String(t.date||'').startsWith(k.slice(lid.length+1)))]);
+  for(const k in _yearTxsCache) if(k.startsWith(lid+':')) { const inYear=t=>String(t.date||'').startsWith(k.slice(lid.length+1)); _yearTxsCache[k]=withPriv(lid,[..._yearTxsCache[k].filter(t=>!drop(t)),...add.filter(inYear)],inYear); }
 }
 function replaceMonth(lid,key,fresh){
   const ids=new Set(fresh.map(t=>t.id)), drop=t=>monthKeyOf(t.date)===key||ids.has(t.id);
-  txs=sortTxList([...(txs||[]).filter(t=>!drop(t)),...fresh]);
+  setTxs([...(txs||[]).filter(t=>!drop(t)),...fresh]);
   syncYearCache(lid,drop,fresh);
 }
 async function ensureYearTxs(year){
-  const key=`${currentLedgerId()}:${year}`;
+  const lid=currentLedgerId(), key=`${lid}:${year}`, own=list=>withPriv(lid,list,t=>String(t.date||'').startsWith(year));
   if(_yearTxsCache[key]) return _yearTxsCache[key];
-  if(bundlesReady()){ _yearTxsCache[key]=await txsFromBundles(currentLedgerId(),`${year}-01`,`${year}-12`); return _yearTxsCache[key]; }
+  if(bundlesReady()){ _yearTxsCache[key]=own(await txsFromBundles(lid,`${year}-01`,`${year}-12`)); return _yearTxsCache[key]; }
   const snap=await getDocs(query(ledgerCol(),where('date','>=',`${year}-01-01`),where('date','<=',`${year}-12-31`),orderBy('date','desc')));
-  _yearTxsCache[key]=snap.docs.map(d=>({id:d.id,...d.data()}));
+  _yearTxsCache[key]=own(snap.docs.map(d=>({id:d.id,...d.data()})));
   return _yearTxsCache[key];
 }
 function monthMemberTotalForSummary(year, monthIndex){
@@ -4625,7 +4691,7 @@ function monthMemberTotalForSummary(year, monthIndex){
     if(s) return summaryMemberUsedTotal(s);
     return summaryMemberUsedTotal(scopeFromLoadedTxsForPeriod({mode:'month', year, monthIndex, excludeRent:true}));
   }
-  const st=statsForLedger(currentLedgerId());
+  const st=viewStats(currentLedgerId());
   const key=`${year}-${String(monthIndex+1).padStart(2,'0')}`;
   return summaryMemberUsedTotal(st.month?.[key] || {people:{}});
 }
@@ -4719,6 +4785,7 @@ async function fbAdd(data){
   if(!db){showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');return false;}
   if(isLedgerArchived()){ showToast('This ledger is archived — you can’t add transactions'); return false; }
   const ledgerId=currentLedgerId();
+  if(data.private){ privSave(ledgerId,randomId(20,'abcdefghijklmnopqrstuvwxyz234567'),{...data,ledgerId,_created:Date.now()}); renderHistoryStay(); return true; }
   const saved=stripUndefined({...data,ledgerId});
   saved._created=serverTimestamp();
   const ref=doc(ledgerCol());
@@ -4745,6 +4812,13 @@ async function fbSet(id,data){
   if(!db) return;
   const ledgerId=currentLedgerId();
   const old=txs.find(t=>t.id===id);
+  const own=data.private??old?.private; data={...data}; delete data.private; // stays private unless the form says otherwise
+  if(own){
+    const b=writeBatch(db);
+    if(old&&!old.private){ b.delete(ledgerDoc(id)); bundleDel(ledgerId,id,old.date); applyTxToStats(old,-1,ledgerId); pushStatsDelta(ledgerId,[[old,-1]]); removeLocalTx(id,ledgerId); }
+    privSave(ledgerId,id,{...data,private:true,ledgerId,_created:txMillis(old?._created)||undefined,_updated:Date.now(),...(old?._imported?{_imported:true}:{})},old,b);
+    return renderHistoryStay();
+  }
   const saved=stripUndefined({...data,ledgerId});
   saved._updated=serverTimestamp();
   // keep original creation time (setDoc replaces the whole doc)
@@ -4752,22 +4826,25 @@ async function fbSet(id,data){
   if(old?._created?.toMillis) saved._created=old._created;
   else if(createdMs) saved._created=new Date(createdMs);
   if(old?._imported) saved._imported=true;
-  fire(setDoc(ledgerDoc(id),saved),'record edit');
-  if(old&&monthKeyOf(old.date)!==monthKeyOf(saved.date)) bundleDel(ledgerId,id,old.date);
+  const was=old?.private?null:old; // what the shared totals held before
+  if(old?.private){ const b=writeBatch(db); b.set(ledgerDoc(id),saved); privSave(ledgerId,id,null,old,b); }
+  else fire(setDoc(ledgerDoc(id),saved),'record edit');
+  if(was&&monthKeyOf(was.date)!==monthKeyOf(saved.date)) bundleDel(ledgerId,id,old.date);
   bundlePut(ledgerId,id,saved);
   const localTx={id,...data,ledgerId,_updated:Date.now()};
   if(old?._created!=null) localTx._created=old._created;
   if(old?._imported) localTx._imported=true;
-  if(old) applyTxToStats(old,-1,ledgerId);
+  if(was) applyTxToStats(was,-1,ledgerId);
   applyTxToStats(localTx,+1,ledgerId);
   upsertLocalTx(localTx, ledgerId);
-  pushStatsDelta(ledgerId,[...(old?[[old,-1]]:[]),[localTx,+1]]);
+  pushStatsDelta(ledgerId,[...(was?[[was,-1]]:[]),[localTx,+1]]);
   renderHistoryStay();
 }
 async function fbDel(id){
   if(!db) return;
   const ledgerId=currentLedgerId();
   const old=txs.find(t=>t.id===id);
+  if(old?.private){ privSave(ledgerId,id,null,old); return renderHistoryStay(); }
   fire(deleteDoc(ledgerDoc(id)),'delete');
   if(old) bundleDel(ledgerId,id,old.date);
   if(old){ applyTxToStats(old,-1,ledgerId); pushStatsDelta(ledgerId,[[old,-1]]); }
@@ -4790,7 +4867,7 @@ async function rebuildLedgerStats(mode){
       if(isRebuild&&usesBundles(ledgerId)) await rebuildBundles(ledgerId,all);
     }
     const snap={size:all.length};
-    txs=all;
+    setTxs(all);
     saveTxLocalCache(ledgerId, all, true);
     ledgerStats[ledgerId]=makeEmptyStats();
     all.forEach(t=>applyTxToStats(t,+1,ledgerId));
@@ -5077,7 +5154,7 @@ async function fetchRecentTx(limitN=100, showMsg=false){
   const ledgerId=currentLedgerId();
   const snap=await getDocs(query(ledgerCol(), orderBy('date','desc'), limit(limitN)));
   const recent=snap.docs.map(d=>({id:d.id,...d.data(),ledgerId}));
-  txs=sortTxList(mergeTxLists(txs||[], recent));
+  setTxs(mergeTxLists(txs||[], recent));
   if(isLedgerFullyCached(ledgerId)) saveTxLocalCache(ledgerId, txs, true);
   if(showMsg) showToast(`Loaded latest ${snap.size}`);
   return recent;
@@ -5210,7 +5287,7 @@ function openAddFlow(editId=null,fromFab=false){
       name:tx.itemName||'',categoryId:tx.categoryId||'',
       paidById:tx.paidByPersonId||'',usedByIds:tx.usedByPersonIds||[],
       date:tx.date||isoDate(),remark:tx.remark||'',
-      isTransfer:tx.type==='transfer',isIncome:tx.type==='income',inId:tx.type==='income'?tx.toPersonId||'':'',
+      private:!!tx.private,isTransfer:tx.type==='transfer',isIncome:tx.type==='income',inId:tx.type==='income'?tx.toPersonId||'':'',
       fromId:tx.fromPersonId||'',toId:tx.toPersonId||'',
       isRecurring:!!tx.recurringRuleId,
       recurringFreq:tx.recurringFreq||'monthly',
@@ -5525,7 +5602,23 @@ function chipBtn(label, selected, onclick){
   return `<div class="chip${selected?' sel':''}" onclick="${onclick}">${label}</div>`;
 }
 
+// a private record is always the account's own: paid by, used by or received by them, so there is nobody to choose
+const isPrivateForm=()=>!!flowData.private&&!flowData.isTransfer;
+window.setPrivateTx=function(on){
+  if(on&&!myPersonId()){ document.getElementById('d-private').checked=false; _asked=false; showToast(_zh()?'請先選擇你是哪位成員':'First choose which member you are'); return askWhoAmI(); }
+  // the people above come or go: keep the switch where the finger is
+  const row=document.getElementById('d-priv-row'), sheet=row.closest('.sheet'), y=row.getBoundingClientRect().top;
+  flowData.private=on; renderDetailChips();
+  sheet.scrollTop+=row.getBoundingClientRect().top-y;
+};
+function renderPrivateRow(){
+  const el=id=>document.getElementById(id), row=el('d-priv-row'), own=isPrivateForm(), note=el(flowData.isIncome?'d-tr-remark':'d-remark').closest('.form-row');
+  if(note.nextElementSibling!==row) note.after(row); // one box with the note, in whichever form is open
+  row.style.display=flowData.isTransfer?'none':''; el('d-private').checked=own; row.classList.toggle('on',own);
+  el('d-who').style.display=own?'none':''; el('d-to-wrap').style.display=own?'none':'';
+}
 function renderDetailChips(){
+  renderPrivateRow();
   const catEl=document.getElementById('d-cat-chips');
   if(catEl){
     catEl.innerHTML=cfg.categories.length ? cfg.categories.map(c=>
@@ -5561,7 +5654,7 @@ function renderDetailChips(){
       const endTxt=flowData.repeatEnd==='date'&&untilV?(z?`，到 ${fmtDate(untilV)}`:` until ${fmtDate(untilV)}`):flowData.repeatEnd==='count'?(z?`，共 ${cnt} 次`:`, ${cnt} times in total`):'';
       const nextD=fmtDate(addPeriod(d,flowData.repeat));
       hint.innerHTML=flowData.repeat?(z?`由${fmtDate(d)}起${freqLabel(flowData.repeat)}重複${endTxt} · 下次 ${nextD}。`:`Repeats ${RECUR_FREQ[flowData.repeat].toLowerCase()} from ${fmtDate(d)}${endTxt} · next ${nextD}.`)
-        +(flowData.paidById==='__ask'&&!flowData.isIncome?(z?'<br>每次到期時，總覽會詢問由誰付款。':'<br>You’ll be asked who paid on the Summary page each time it’s due.'):''):'';
+        +(flowData.paidById==='__ask'&&!flowData.isIncome&&!isPrivateForm()?(z?'<br>每次到期時，總覽會詢問由誰付款。':'<br>You’ll be asked who paid on the Summary page each time it’s due.'):''):'';
     }
   }
 
@@ -5776,6 +5869,8 @@ async function saveTxNow(){
   rate=Number(rate);
   if(!Number.isFinite(rate) || rate<=0) rate=1;
   const baseAmt=Number((v*rate).toFixed(6));
+  const own=isPrivateForm(), pid=own?myPersonId():'';
+  if(own&&!pid) return fail(_zh()?'請先選擇你是哪位成員':'First choose which member you are');
 
   let data;
   if(flowData.isTransfer){
@@ -5795,8 +5890,8 @@ async function saveTxNow(){
       status:'completed'
     };
   } else if(flowData.isIncome){
-    if(!flowData.inId) return fail(_zh()?'請選擇收款人':'Choose who received it');
-    data={type:'income',ledgerId:currentLedgerId(),toPersonId:flowData.inId,currency:npCur,amount:v,fxRate:rate,baseAmount:baseAmt,date,
+    if(!own&&!flowData.inId) return fail(_zh()?'請選擇收款人':'Choose who received it');
+    data={type:'income',ledgerId:currentLedgerId(),toPersonId:pid||flowData.inId,currency:npCur,amount:v,fxRate:rate,baseAmount:baseAmt,date,
       remark:document.getElementById('d-tr-remark').value.trim(),status:'completed'};
     const ws=document.getElementById('d-work-start').value, we=document.getElementById('d-work-end').value;
     if(!ws!==!we) return fail(_zh()?'請填寫工作期的開始及結束日期':'Fill in both work period dates');
@@ -5808,17 +5903,16 @@ async function saveTxNow(){
     const name=document.getElementById('d-name').value.trim();
     if(!name) return fail('Enter an item name');
     if(!flowData.categoryId) return fail('Choose a category');
-    if(!flowData.paidById) return fail('Choose who paid');
-    if(flowData.paidById==='__ask' && !flowData.repeat) return fail('Choose who paid');
-    if(!flowData.usedByIds?.length) return fail('Choose who it was for');
+    if(!own&&(!flowData.paidById||(flowData.paidById==='__ask'&&!flowData.repeat))) return fail('Choose who paid');
+    if(!own&&!flowData.usedByIds?.length) return fail('Choose who it was for');
 
     data={
       type:'expense',
       ledgerId:currentLedgerId(),
       itemName:name,
       categoryId:flowData.categoryId,
-      paidByPersonId:flowData.paidById,
-      usedByPersonIds:flowData.usedByIds,
+      paidByPersonId:pid||flowData.paidById,
+      usedByPersonIds:own?[pid]:flowData.usedByIds,
       currency:npCur,
       amount:v,
       fxRate:rate,
@@ -5845,6 +5939,8 @@ async function saveTxNow(){
     }
   }
 
+  if(own||old?.private) data.private=own;
+
   if(data.type!=='expense'&&!editTxId&&date===isoDate()){ const n=new Date(); data.time=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
 
   // keep fields the form doesn't show
@@ -5859,11 +5955,11 @@ async function saveTxNow(){
   }
   try{
     if(!editTxId && !flowData.isTransfer && flowData.repeat){
-      const inc=flowData.isIncome, ask=!inc&&flowData.paidById==='__ask';
+      const inc=flowData.isIncome, ask=!inc&&!own&&flowData.paidById==='__ask';
       const today=isoDate();
       const rule={
         id:'rr-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-        ledgerId:currentLedgerId(), itemName:data.itemName||'', categoryId:data.categoryId||'',
+        ...(own?{private:true}:{}), ledgerId:currentLedgerId(), itemName:data.itemName||'', categoryId:data.categoryId||'',
         paidByPersonId:ask||inc?'':data.paidByPersonId, usedByPersonIds:data.usedByPersonIds||[], ...(inc?{type:'income',toPersonId:data.toPersonId}:{}), ...(data.workStart?{workStart:data.workStart,workDue:date}:{}),
         currency:npCur, amount:v, freq:flowData.repeat, anchorDay:Number(date.slice(8,10)),
         remark:data.remark||'', active:true, createdAt:Date.now(), pending:[], nextDue:date, done:0
@@ -5918,7 +6014,7 @@ window.duplicateTx=function(id){
     name:tx.itemName||'',categoryId:tx.categoryId||'',
     paidById:tx.paidByPersonId||'',usedByIds:tx.usedByPersonIds||[],
     date:isoDate(),remark:tx.remark||'',
-    isTransfer:tx.type==='transfer',isIncome:tx.type==='income',inId:tx.type==='income'?tx.toPersonId||'':'',
+    private:!!tx.private,isTransfer:tx.type==='transfer',isIncome:tx.type==='income',inId:tx.type==='income'?tx.toPersonId||'':'',
     fromId:tx.fromPersonId||'',toId:tx.toPersonId||'',
     isRecurring:false,recurringFreq:tx.recurringFreq||'monthly',
     utilityPeriodStart:tx.utilityPeriodStart||'',
@@ -6165,7 +6261,7 @@ async function loadTxRange(from,to){
     const snap=await getDocs(query(ledgerCol(),...parts,orderBy('date','desc'))); incoming=snap.docs.map(d=>({id:d.id,...d.data(),ledgerId:lid}));
   }
   if(lid!==currentLedgerId()) return; // switched ledger while loading
-  txs=mergeTxLists(txs,incoming);
+  setTxs(mergeTxLists(txs,incoming));
 }
 async function ensureFilteredHistoryLoaded(){
   if(!db || !filterActive || filterLoadInFlight) return;
@@ -6231,7 +6327,7 @@ function openCategorySummary(catId, year){
 function renderCategorySummarySheet(){
   const catId=categorySummaryCatId;
   if(!catId) return;
-  const st=statsForLedger(currentLedgerId());
+  const st=viewStats(currentLedgerId());
   const year=Number(categorySummaryYear)||new Date().getFullYear();
   const color=catColor(catId);
   const rows=[];
@@ -6455,6 +6551,7 @@ function renderHistory(keepPage=false){
   }
 }
 
+const privTag=()=>`<span class="priv-tag">${ic('lock')}${_zh()?'私人':'Private'}</span>`;
 function renderTxCard(t){
   const isTransfer=t.type==='transfer', isIncome=t.type==='income', plus=isIncome?'+':'';
   const expandId='exp-'+t.id;
@@ -6473,12 +6570,13 @@ function renderTxCard(t){
   } else if(isIncome){
     nameHtml=`<div class="tx-name">${escapeHtml(personName(t.toPersonId))}</div>`;
     subParts.push(`<span class="tx-sub-income">Income</span>`);
+    if(t.private) subParts.push(privTag());
     if(t.remark) subParts.push(escapeHtml(String(t.remark)));
     if(t.recurringRuleId) subParts.push('<span><span class="recur-dot"></span>Recurring</span>');
   } else {
     nameHtml=`<div class="tx-name">${escapeHtml(t.itemName||'—')}</div>`;
     subParts.push(escapeHtml(catName(t.categoryId)));
-    subParts.push(t._virtual&&!t.paidByPersonId?'Ask payer when due':`Paid by ${escapeHtml(personName(t.paidByPersonId))}`);
+    subParts.push(t.private?privTag():t._virtual&&!t.paidByPersonId?'Ask payer when due':`Paid by ${escapeHtml(personName(t.paidByPersonId))}`);
     if(t.recurringRuleId) subParts.push('<span><span class="recur-dot"></span>Recurring</span>');
     if(isUtilityCategoryId(t.categoryId)&&t.utilityPeriodStart&&t.utilityPeriodEnd) subParts.push(`${fmtDateShort(t.utilityPeriodStart).replace(/ \d{4}$/,'')} – ${fmtDateShort(t.utilityPeriodEnd).replace(/ \d{4}$/,'')}`);
   }
@@ -6491,6 +6589,7 @@ function renderTxCard(t){
   const badges=[];
   if(t.status==='scheduled') badges.push(`<span class="lbl-badge">${t._virtual?'Upcoming':'Scheduled'}</span>`);
   if(t.recurringRuleId) badges.push('<span class="lbl-badge recur">Recurring</span>');
+  if(t.private) badges.push(`<span class="lbl-badge">${_zh()?'私人':'Private'}</span>`);
   if(t._imported) badges.push('<span class="lbl-badge">Imported</span>');
   const hero=badges.length?`<div class="tx-x-badges">${badges.join('')}</div>`:'';
   let rows='';
@@ -6501,7 +6600,7 @@ function renderTxCard(t){
     rows+=row('user',_zh()?'付款人':'From',personName(t.fromPersonId));
     rows+=row('user',_zh()?'收款人':'To',personName(t.toPersonId));
   } else if(isIncome){
-    rows+=row('user',_zh()?'收款人':'To',personName(t.toPersonId));
+    if(!t.private) rows+=row('user',_zh()?'收款人':'To',personName(t.toPersonId));
     const w=workOf(t); if(w) rows+=row('calendarRange',_zh()?'工作期':'Work period',dayRange(w.s,w.e));
   } else {
     rows+=row('tag','Category',`${catIcon(t.categoryId,true)} ${catName(t.categoryId)}`);
@@ -6514,9 +6613,11 @@ function renderTxCard(t){
         rows+=row('calendarRange','Bill period',`${fmtDateShort(iso(bp.ds))} – ${fmtDateShort(iso(bp.de))}<br><span class="muted">${days} days · ${baseCur()} ${fmtBase(perDay)}/day${t.utilityPeriodStart?'':' · estimated'}</span>`);
       }
     }
+    if(!t.private){
     rows+=row('wallet','Paid by',t._virtual&&!t.paidByPersonId?'<span class="muted">Ask when due</span>':personName(t.paidByPersonId));
     const share=users.length?t.baseAmount/users.length:0;
     rows+=row('users','Used by',users.length?users.map(personName).join(', '):'<span class="muted">—</span>');
+    }
   }
   if(t.shop) rows+=row('bag','Shop',escapeHtml(String(t.shop)));
   if(t.remark) rows+=row('note','Note',escapeHtml(String(t.remark)));
@@ -6795,7 +6896,7 @@ function renderSummary(){
   const pnav=document.getElementById('period-nav'); if(pnav) pnav.style.display=statsMode==='year'?'none':'';
   if(statsMode==='year'){ renderTrend(body); return; }
   if(false){
-    const st=statsForLedger(currentLedgerId());
+    const st=viewStats(currentLedgerId());
     html+=`<div class="card"><div class="month-grid">`;
     for(let m=0;m<12;m++){
       const key=`${statsYear}-${String(m+1).padStart(2,'0')}`;
@@ -6903,31 +7004,35 @@ function ruleEndText(r){
 async function mutateRecurring(mutator){
   if(!db) throw new Error('Firebase not connected');
   if(!navigator.onLine){ showToast('Recurring changes need an internet connection'); throw new Error('offline'); }
-  let out, next;
+  let out, shared, own;
+  const lid=currentLedgerId(), ref=metaDoc(lid), mine=privRef(lid,'rules'), read=snap=>{ const l=snap.exists()&&snap.data().recurring; return Array.isArray(l)?l:[]; };
   await runTransaction(db, async tx=>{
-    const ref=sharedMetaDoc();
-    const snap=await tx.get(ref);
-    const raw=snap.exists()?(snap.data()||{}).recurring:null;
-    const list=Array.isArray(raw)?JSON.parse(JSON.stringify(raw)):[];
+    const [x,y]=await Promise.all([tx.get(ref),tx.get(mine)]), a=read(x), b=read(y).map(r=>({...r,private:true})), was=JSON.stringify([a,b]);
+    const list=JSON.parse(JSON.stringify([...a,...b]));
     out=await mutator(list);
-    tx.set(ref,{recurring:list},{merge:true});
-    next=list;
+    // the ledger's rules and this account's private ones are kept apart, whichever the change made them
+    shared=list.filter(r=>!r.private); own=list.filter(r=>r.private);
+    if(JSON.stringify([shared,own])===was) return;
+    tx.set(ref,{recurring:shared},{merge:true});
+    if(own.length||b.length) tx.set(mine,{ledgerId:lid,recurring:own},{merge:true});
   });
-  recurringRules=next;
+  if(lid===currentLedgerId()) recurringRules=shared;
+  setPriv(lid,{rules:own});
   return out;
 }
 async function createRecurringTx(rule,date,payer){
-  const rate=Number(await ensureFxRateForDate(rule.currency,date,{force:false,quiet:true}))||1;
+  const rate=Number(await ensureFxRateForDate(rule.currency,date,{force:false,quiet:true}))||1, own=rule.private?{private:true}:{};
+  if(rule.private){ const pid=myPersonId()||rule.toPersonId||rule.paidByPersonId; payer=pid; rule={...rule,toPersonId:pid,usedByPersonIds:[pid]}; }
   if(rule.type==='income'){
     const amount=Number(rule.amount)||0;
-    return fbAdd({type:'income',ledgerId:rule.ledgerId,toPersonId:rule.toPersonId,currency:rule.currency,amount,fxRate:rate,baseAmount:Number((amount*rate).toFixed(6)),date,
+    return fbAdd({...own,type:'income',ledgerId:rule.ledgerId,toPersonId:rule.toPersonId,currency:rule.currency,amount,fxRate:rate,baseAmount:Number((amount*rate).toFixed(6)),date,
       remark:rule.remark||'',status:'completed',recurringRuleId:rule.id,recurringFreq:rule.freq,
       ...(rule.workStart?(w=>({workStart:w.s,workEnd:w.e}))(ruleWork(rule,ruleNth(rule,date))):{})});
   }
   const used=(rule.usedByPersonIds&&rule.usedByPersonIds.length)?rule.usedByPersonIds:[payer];
   const amount=Number(rule.amount)||0;
   return fbAdd({
-    ...(rule.utilitySub&&isUtilityCategoryId(rule.categoryId)?{utilitySub:rule.utilitySub}:{}),
+    ...own, ...(rule.utilitySub&&isUtilityCategoryId(rule.categoryId)?{utilitySub:rule.utilitySub}:{}),
     type:'expense', ledgerId:rule.ledgerId, itemName:rule.itemName, categoryId:rule.categoryId,
     paidByPersonId:payer, usedByPersonIds:used, currency:rule.currency, amount,
     fxRate:rate, baseAmount:Number((amount*rate).toFixed(6)), date,
@@ -6939,8 +7044,8 @@ async function processRecurring(){
   if(!db||_recurBusy) return;
   const lid=currentLedgerId(), today=isoDate();
   if(isLedgerArchived()) return;
-  // an older version of the app on another phone leaves income waiting for a payer: it needs none, so record it here
-  const waiting=r=>r.ledgerId===lid&&r.type==='income'&&(r.pending||[]).length>0;
+  // income left waiting for a payer by an older version of the app, or an expense made private since: it needs none, so record it here
+  const waiting=r=>r.ledgerId===lid&&(r.type==='income'||r.private)&&(r.pending||[]).length>0;
   if(!activeRules().some(r=>waiting(r)||r.ledgerId===lid&&r.active!==false&&r.nextDue&&r.nextDue<=today&&ruleCanOccur(r,r.nextDue,r.done))) return;
   _recurBusy=true;
   try{
@@ -6951,7 +7056,7 @@ async function processRecurring(){
         if(r.ledgerId!==lid||r.active===false) return;
         let guard=0;
         while(r.nextDue&&r.nextDue<=today&&guard<60&&ruleCanOccur(r,r.nextDue,r.done)){
-          if(r.paidByPersonId||r.type==='income') out.push({rule:{...r},date:r.nextDue});
+          if(r.paidByPersonId||r.type==='income'||r.private) out.push({rule:{...r},date:r.nextDue});
           else { r.pending=Array.isArray(r.pending)?r.pending:[]; if(!r.pending.includes(r.nextDue)) r.pending.push(r.nextDue); }
           r.done=(r.done||0)+1;
           r.nextDue=addPeriod(r.nextDue,r.freq,r.anchorDay); guard++;
@@ -6976,7 +7081,7 @@ function upcomingRecurring(days=90){
     while(d&&d<=limit&&k<8&&ruleCanOccur(r,d,done)){
       if(d>today){
         const rate=fxRateForDate(r.currency,d)||1;
-        out.push({id:`virt-${r.id}-${d}`,_virtual:true,type:r.type==='income'?'income':'expense',toPersonId:r.toPersonId||'',status:'scheduled',date:d,itemName:r.itemName,categoryId:r.categoryId,
+        out.push({id:`virt-${r.id}-${d}`,_virtual:true,...(r.private?{private:true}:{}),type:r.type==='income'?'income':'expense',toPersonId:r.toPersonId||'',status:'scheduled',date:d,itemName:r.itemName,categoryId:r.categoryId,
           paidByPersonId:r.paidByPersonId||'',usedByPersonIds:r.usedByPersonIds||[],currency:r.currency,amount:Number(r.amount)||0,
           baseAmount:(Number(r.amount)||0)*rate,fxRate:rate,recurringRuleId:r.id,recurringFreq:r.freq,remark:r.remark||'',ledgerId:lid});
       }
@@ -7063,7 +7168,7 @@ function flyElToRecords({box,r}){
 function renderDuePanel(){
   const lid=currentLedgerId();
   const items=[];
-  activeRules().forEach(r=>{ if(r.ledgerId===lid&&r.type!=='income') (r.pending||[]).forEach(d=>items.push({r:{...r,...((r.pendingSnap||{})[d]||{})},d})); });
+  activeRules().forEach(r=>{ if(r.ledgerId===lid&&r.type!=='income'&&!r.private) (r.pending||[]).forEach(d=>items.push({r:{...r,...((r.pendingSnap||{})[d]||{})},d})); });
   if(!items.length) return '';
   items.sort((a,b)=>a.d.localeCompare(b.d));
   const people=duePeople(), z=_zh();
@@ -7137,9 +7242,9 @@ function renderRecurringList(){
     const open=_recOpen===r.id;
     const dl=(icn,k,v)=>`<div class="rcx-dl"><span>${ic(icn)}${k}</span><b>${v}</b></div>`;
     const detail=`<div class="rcx-x${open?' open':''}" id="rcx-x-${r.id}" onclick="event.stopPropagation()">
-        ${inc?dl('user',z?'收款人':'To',escapeHtml(payer)):`${dl('tag',z?'種類':'Category',`${catIcon(r.categoryId,true)} ${escapeHtml(catName(r.categoryId))}`)}
+        ${inc?r.private?'':dl('user',z?'收款人':'To',escapeHtml(payer)):`${dl('tag',z?'種類':'Category',`${catIcon(r.categoryId,true)} ${escapeHtml(catName(r.categoryId))}`)}${r.private?'':`
         ${dl('wallet',z?'付款人':'Paid by',escapeHtml(payer))}
-        ${dl('users',z?'使用者':'Used by',escapeHtml((r.usedByPersonIds||[]).map(personName).join(', ')||'—'))}`}
+        ${dl('users',z?'使用者':'Used by',escapeHtml((r.usedByPersonIds||[]).map(personName).join(', ')||'—'))}`}`}
         ${dl('repeat',z?'重複':'Repeats',freqLabel(r.freq))}
         ${dl('calendar',z?'下次日期':'Next date',r.ended?'—':fmtDateLong(r.nextDue))}
         ${inc&&r.workStart&&r.workDue&&!r.ended?dl('calendarRange',z?'工作期':'Work period',(w=>dayRange(w.s,w.e))(ruleWork(r,ruleNth(r,r.nextDue)))):''}
@@ -7155,7 +7260,7 @@ function renderRecurringList(){
       <div class="rcx-ic" style="background:${tint};color:${col}">${inc?ic('income'):txIcon(r)}</div>
       <div class="rcx-main">
         <div class="rcx-top"><span class="rec-name">${escapeHtml(title)}</span>${pend?`<span class="rcx-pend">${pend} ${z?'待處理':'due'}</span>`:''}</div>
-        <div class="rcx-sub"><span class="rcx-freq">${freqLabel(r.freq)}</span><span>${escapeHtml(payer)}</span>${ruleEndText(r)?`<span>${ruleEndText(r)}</span>`:''}</div>
+        <div class="rcx-sub"><span class="rcx-freq">${freqLabel(r.freq)}</span>${r.private?privTag():`<span>${escapeHtml(payer)}</span>`}${ruleEndText(r)?`<span>${ruleEndText(r)}</span>`:''}</div>
         <div class="rcx-when${off?'':' on'}">${when}</div>
       </div>
       <div class="rcx-amt">${r.currency!==baseCur()?`<small>${r.currency}</small>`:''}${inc?'+':''}${fmt(r.amount,r.currency)}</div>
@@ -7231,7 +7336,7 @@ window.backfillRecurring=async function(ruleId,fromDate,toDate){
 };
 window.openRecurringEdit=function(id){
   const r=recurringRules.find(x=>x.id===id); if(!r) return;
-  recEdit={id, income:r.type==='income', toPersonId:r.toPersonId||'', itemName:r.itemName||'', amount:r.amount, currency:r.currency||baseCur(), categoryId:r.categoryId||'',
+  recEdit={id, private:!!r.private, income:r.type==='income', toPersonId:r.toPersonId||'', itemName:r.itemName||'', amount:r.amount, currency:r.currency||baseCur(), categoryId:r.categoryId||'',
     paidByPersonId:r.paidByPersonId||'__ask', usedByPersonIds:[...(r.usedByPersonIds||[])], freq:r.freq||'monthly',
     nextDue:(r.nextDue&&r.nextDue>=isoDate())?r.nextDue:addPeriod(isoDate(),r.freq||'monthly',r.anchorDay),
     end:r.endDate?'date':r.endCount?'count':'', endDate:r.endDate||'', endCount:r.endCount||12, done:r.done||0, remark:r.remark||''};
@@ -7247,7 +7352,8 @@ function renderRecurringEdit(){
   const body=document.getElementById('rec-edit-body');
   const base=(Number(e.amount)||0)*(fxRateForDate(e.currency,isoDate())||1);
   const lbl=(icon,text)=>`<label class="form-label">${ic(icon)}${text}</label>`, head=(icon,text)=>`<div class="form-row"><label class="form-label wide">${ic(icon)}${text}</label></div>`;
-  const line=' style="border-top:.5px solid var(--sep)"';
+  const line=' style="border-top:.5px solid var(--sep)"', z=_zh();
+  const own=`<div class="form-row priv-row${e.private?' on':''}">${`<label class="form-label" for="rec-private">${ic('lock')}${z?'私人':'Private'}</label>`}<label class="toggle-switch"><input type="checkbox" id="rec-private" ${e.private?'checked':''} onchange="recEditPrivate(this.checked)"><span class="toggle-track"></span></label></div>`;
   body.innerHTML=`
     <div class="sheet-inner pass" id="rec-amt-box"><div onclick="openRecurringAmount()" style="cursor:pointer">
       <div class="eyebrow-row"><span class="eyebrow">Amount</span><span class="eyebrow">Edit ›</span></div>
@@ -7255,18 +7361,18 @@ function renderRecurringEdit(){
       <div style="font-size:var(--fs-small);margin-top:3px" id="rec-aud-show">${e.currency!==baseCur()?`≈ ${baseCur()} ${fmtBase(base)}`:''}</div>
     </div></div>
     <div class="sheet-inner">
-      ${e.income?`${head('user',_zh()?'收款人':'To')}<div class="chip-wrap">${people.map(p=>recChip(escapeHtml(p.name),e.toPersonId===p.id,`recEditSet('toPersonId','${p.id}')`)).join('')}</div>`:`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>`}
-      <div class="form-row"${line}>${lbl('calendar','Next date')}<input type="date" class="form-control" value="${e.nextDue}" oninput="recEditType('nextDue',this.value)"></div>
+      ${e.income?`${e.private?'':`${head('user',_zh()?'收款人':'To')}<div class="chip-wrap">${people.map(p=>recChip(escapeHtml(p.name),e.toPersonId===p.id,`recEditSet('toPersonId','${p.id}')`)).join('')}</div>`}`:`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>`}
+      <div class="form-row"${e.income&&e.private?'':line}>${lbl('calendar','Next date')}<input type="date" class="form-control" value="${e.nextDue}" oninput="recEditType('nextDue',this.value)"></div>
       ${e.income?`<div class="form-row"${line}>${lbl('calendarRange',_zh()?'工作期開始':'Work period from')}<input type="date" class="form-control" value="${e.workStart}" oninput="recEditType('workStart',this.value);recWorkHint()"></div><div class="repeat-hint" id="rec-work-hint"></div>`:''}
     </div>
     ${e.income?'':`<div class="sheet-inner"><div class="chip-wrap" id="rec-cat-chips">${cfg.categories.map(c=>recChip(`<span class="chip-emoji">${catIcon(c.id)}</span><span class="chip-label">${escapeHtml(catLabel(c))}</span>`,e.categoryId===c.id,`recEditSet('categoryId','${c.id}')`)).join('')}</div></div>
-    <div class="sheet-inner">
+    ${e.private?'':`<div class="sheet-inner">
       ${head('wallet','Paid by')}
       <div class="chip-wrap">${people.map(p=>recChip(escapeHtml(p.name),e.paidByPersonId===p.id,`recEditSet('paidByPersonId','${p.id}')`)).join('')}${recChip('Ask when due',e.paidByPersonId==='__ask',`recEditSet('paidByPersonId','__ask')`,' ask')}</div>
       ${head('users','Used by')}
       <div class="chip-wrap">${people.map(p=>recChip(escapeHtml(p.name),e.usedByPersonIds.includes(p.id),`recEditToggleUsed('${p.id}')`)).join('')}</div>
-    </div>`}
-    <div class="sheet-inner"><div class="form-row remark-row">${lbl('note','Note')}<input class="form-control" value="${escapeHtml(e.remark)}" oninput="recEditType('remark',this.value)" placeholder="Optional" autocomplete="off" style="text-align:right"></div></div>
+    </div>`}`}
+    <div class="sheet-inner"><div class="form-row remark-row">${lbl('note','Note')}<input class="form-control" value="${escapeHtml(e.remark)}" oninput="recEditType('remark',this.value)" placeholder="Optional" autocomplete="off" style="text-align:right"></div>${own}</div>
     <div class="sheet-inner">
       ${head('repeat','Repeat')}
       <div class="chip-wrap">${[['weekly','Weekly'],['fortnightly','Fortnightly'],['every28','Every 28 days'],['monthly','Monthly']].map(([v,l])=>recChip(l,e.freq===v,`recEditSet('freq','${v}')`)).join('')}</div>
@@ -7294,9 +7400,14 @@ window.openRecurringAmount=function(){
 };
 window.recEditType=function(k,v){ if(recEdit) recEdit[k]=v; }; // typed fields: page handlers can't see recEdit itself
 window.recEditSet=function(k,v){ if(!recEdit) return; recEdit[k]=v; renderRecurringEdit(); };
+window.recEditPrivate=function(on){
+  const pid=myPersonId(); if(on&&!pid){ _asked=false; renderRecurringEdit(); showToast(_zh()?'請先選擇你是哪位成員':'First choose which member you are'); return askWhoAmI(); }
+  recEditSet('private',on);
+};
 window.recEditToggleUsed=function(pid){ if(!recEdit) return; const a=recEdit.usedByPersonIds; const i=a.indexOf(pid); if(i>=0) a.splice(i,1); else a.push(pid); renderRecurringEdit(); };
 window.saveRecurringEdit=async function(){
   const e=recEdit; if(!e) return;
+  if(e.private){ const pid=myPersonId(); if(!pid) return showToast(_zh()?'請先選擇你是哪位成員':'First choose which member you are'); e.toPersonId=e.paidByPersonId=pid; e.usedByPersonIds=[pid]; }
   const name=String(e.itemName||'').trim();
   const amount=Number(e.amount);
   if(!name&&!e.income) return showToast('Enter an item name');
@@ -7311,6 +7422,7 @@ window.saveRecurringEdit=async function(){
       const r=list.find(x=>x.id===e.id); if(!r) return;
       // already-due items waiting for a payer keep their original details
       (r.pending||[]).forEach(d=>{ r.pendingSnap=r.pendingSnap||{}; if(!r.pendingSnap[d]) r.pendingSnap[d]={itemName:r.itemName,amount:r.amount,currency:r.currency,categoryId:r.categoryId,usedByPersonIds:r.usedByPersonIds,remark:r.remark||''}; });
+      if(e.private) r.private=true; else delete r.private;
       r.itemName=name; r.amount=amount; r.currency=e.currency; r.categoryId=e.categoryId;
       r.paidByPersonId=e.income||e.paidByPersonId==='__ask'?'':e.paidByPersonId; if(e.income){ r.toPersonId=e.toPersonId; if(e.workStart){ r.workStart=e.workStart; r.workDue=e.nextDue; } else { delete r.workStart; delete r.workDue; } }
       r.usedByPersonIds=[...e.usedByPersonIds]; r.freq=e.freq; r.remark=String(e.remark||'').trim();
@@ -7322,7 +7434,7 @@ window.saveRecurringEdit=async function(){
       r.ended=!can; if(!can) r.active=false; else if(wasEnded) r.active=true;
     });
     closeSheet('sheet-recurring-edit');
-    renderRecurringList(); renderSettings(); renderSummary(); renderHistoryStay();
+    renderRecurringList(); renderSettings(); renderSummary(); renderHistoryStay(); setTimeout(processRecurring,300);
     showToast(e.income?(_zh()?'已更新定期收入':'Recurring income updated'):'Recurring expense updated');
   }catch(err){ console.error('saveRecurringEdit',err); showToast('Update failed'); }
 };
@@ -7349,13 +7461,13 @@ function isTravelCat(id){ const c=catObj(id); return !!c && /旅行|travel/i.tes
 function withoutTravel(cats){ return Object.fromEntries(Object.entries(cats||{}).filter(([id])=>!isTravelCat(id))); }
 // The main members' share of this month's travel spending (the part of the Trend total to leave out)
 function travelShareForMonth(key){
-  const pc=statsForLedger(currentLedgerId()).month?.[key]?.pc;
+  const pc=viewStats(currentLedgerId()).month?.[key]?.pc;
   if(pc) return Object.entries(pc).reduce((s,[pid,cats])=>isSummaryMemberId(pid)?s+Object.entries(cats||{}).reduce((a,[c,v])=>isTravelCat(c)?a+Number(v||0):a,0):s,0);
   return (txs||[]).filter(t=>t.status==='completed'&&t.type==='expense'&&isTravelCat(t.categoryId)&&String(t.date||'').startsWith(key))
     .reduce((s,t)=>s+(t.usedByPersonIds||[]).filter(isSummaryMemberId).length*Number(t.baseAmount||0)/((t.usedByPersonIds||[]).length||1),0);
 }
 function trendMonths(){
-  const st=statsForLedger(currentLedgerId());
+  const st=viewStats(currentLedgerId());
   const keys=Object.keys(st.month||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)&&Number(st.month[k]?.count||0)>0).sort();
   const now=new Date();
   const endKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -7395,7 +7507,7 @@ const TC={COL:58,H:196,TOP:30,BOT:40,PADX:26};
 function monthTxsIfComplete(key){
   const lid=currentLedgerId();
   const list=(txs||[]).filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||lid)===lid&&String(t.date||'').startsWith(key));
-  return list.length>=Number(statsForLedger(lid).month?.[key]?.count||0)?list:null;
+  return list.length>=Number(viewStats(lid).month?.[key]?.count||0)?list:null;
 }
 // Trend compares and projects from this month's and last month's records: fetch them once if some are missing
 const _trendLoads=new Set();
@@ -7648,7 +7760,7 @@ function renderTrend(body){
   // opening Trend always starts on the latest month (selected and scrolled into view)
   if(window._trendAnim){ trendSel=null; window._trendKeepScroll=false; }
   if(trendSel==null||!months.some(x=>x.key===trendSel)) trendSel=months[months.length-1].key;
-  const st=statsForLedger(currentLedgerId());
+  const st=viewStats(currentLedgerId());
   const curKey=months[months.length-1].key;
   const last12=months.slice(-12);
   const sum12=last12.reduce((a,x)=>a+x.total,0);
@@ -9238,7 +9350,7 @@ Object.assign(window, {
 
   // show the page with what this phone remembers; Firebase is fetched afterwards
   const cached=loadTxLocalCache(currentLedgerId());
-  if(cached.length) txs=cached;
+  setTxs(cached);
   window._barsAnim=true;
   const link=INVITE_HASH.test(location.hash)&&location.hash;
   window.addEventListener('hashchange',()=>{ if(INVITE_HASH.test(location.hash)) location.reload(); });
@@ -9272,7 +9384,7 @@ Object.assign(window, {
     go.disabled=!!msg&&!kind;
     go.textContent=kind==='err'?(z?'再試':'Try again'):kind==='done'?(z?'分享 PDF':'Share PDF'):(z?'製作 PDF':'Create PDF');
   }
-  ['pdf-from-date','pdf-to-date'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ pdfRun++; pdfReady=null; pdfStatus(''); }));
+  ['pdf-from-date','pdf-to-date','pdf-private'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ pdfRun++; pdfReady=null; pdfStatus(''); }));
   const withTimeout=(job,ms)=>{ let t; return Promise.race([job,new Promise((_,no)=>{ t=setTimeout(()=>no(new Error('timeout')),ms); })]).finally(()=>clearTimeout(t)); };
   function savePdfFile({blob,name}){
     const url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -9297,6 +9409,7 @@ Object.assign(window, {
     const y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,'0');
     const firstDay=`${y}-${m}-01`;
     const lastDay=isoDate(new Date(y,now.getMonth()+1,0));
+    document.getElementById('pdf-private').checked=false; document.getElementById('pdf-priv-row').style.display=privOf().txs.length?'':'none'; // a report is usually for others: private records only when asked
     const f=document.getElementById('pdf-from-date');
     const t=document.getElementById('pdf-to-date');
     if(f&&!f.value) f.value=firstDay;
@@ -9324,6 +9437,7 @@ Object.assign(window, {
     if(!alive()) return;
     let all=[...txs].filter(t=>t.ledgerId===currentLedgerId()||(t.ledgerId==null&&currentLedgerId()===SHARED_LEDGER_ID));
     all=all.filter(t=>t.status!=='scheduled'&&t.status!=='cancelled');
+    if(!document.getElementById('pdf-private').checked) all=all.filter(t=>!t.private);
     if(dateFrom) all=all.filter(t=>String(t.date||'')>=dateFrom);
     if(dateTo)   all=all.filter(t=>String(t.date||'')<=dateTo);
     // oldest → newest
