@@ -40,7 +40,7 @@
 <script>
 (function(){
   if(window.UI_LANG!=='zh') return;
-  var D={"Next month":"下一個月","Scan":"掃描","Twelve Data API key":"Twelve Data API Key","Gemini API key":"Gemini API Key","Optional":"選填","Firebase config JSON":"Firebase 設定 JSON","Connect Firebase":"連接 Firebase","Creating PDF…":"製作 PDF 中…","PDF saved":"已儲存 PDF","Rename / base currency":"改名 / 基礎貨幣","Archive":"封存","Unarchive":"取消封存","Drag to reorder":"拖動排序"," · Archived":" · 已封存","Icon & colour":"圖示及顏色","Move up":"上移","Move down":"下移","More":"更多","Show assets in":"資產顯示貨幣","Ticker":"代號","Add at least one holding":"請加入最少一項持倉","Enter the number of units for each holding":"請輸入每項持倉的數量","Price not loaded yet — it will update automatically":"未有價格，會自動更新","Stock prices":"股票價格","Yahoo only":"只用 Yahoo","Closing prices · ":"收市價 · ","No price found — check the ticker or enter the value":"找不到價格，請檢查代號或輸入市值","Currency":"貨幣","Refresh":"更新","Updating prices…":"更新價格中…","Prices not loaded yet":"未載入價格","Ticker or name":"股票代號或名稱","Looking up…":"搜尋中…","No live price — enter the value":"找不到即時價格，請輸入市值","Assets":"資產","Net worth":"淨資產","Bank":"銀行","Credit card":"信用卡","Investment":"投資","Add asset":"新增資產","Edit asset":"編輯資產","Holdings":"持倉","Add holding":"新增持倉","Or total value":"或輸入總值","Amount owing":"欠款","Balance":"結餘","Units":"數量","Value":"市值","Enter a name":"請輸入名稱","This asset will be removed.":"這項資產將會刪除。","Remove holding":"移除持倉","Electricity":"電費","Gas":"煤氣","Broadband":"上網","Other bills":"其他帳單","Bill type":"帳單類型","Choose the bill type":"請選擇帳單類型","Projected":"預計","Possible duplicate":"可能重複","Save anyway":"仍然儲存","Save this one anyway?":"仍要儲存這筆記錄？","You already have this record:":"已有這筆記錄：","You already have these records:":"已有以下記錄：","Recurring changes need an internet connection":"更改定期支出需要網絡","Back online — syncing":"已恢復連線，同步中","Offline · changes will sync when you’re back online":"離線 · 恢復連線後會自動同步","All time":"全部時間","This month":"本月","Last month":"上月","Last 3 months":"近 3 個月","This year":"今年","Custom":"自訂","Everyone":"所有人","Reset":"重設","Show results":"顯示結果","Minimum amount":"最低金額","Maximum amount":"最高金額","Every 28 days":"每 28 日","Edit recurring":"編輯定期支出","Next date":"下次日期","Changes apply to future occurrences only. Past records stay as they are.":"只會影響日後的支出，已有記錄不變。","Recurring expense updated":"已更新定期支出","Choose a next date from today on":"下次日期不可早於今日","Clear filters and search":"清除篩選及搜尋","Switch ledger":"切換帳簿","Items":"項目","Receipt":"收據","Set time":"選擇時間","Set date":"選擇日期","Time":"時間","Shop":"商店","Shop name":"商店名稱","Add a Gemini API key in Settings first (aistudio.google.com/apikey)": "請先在設定輸入 Gemini API Key (aistudio.google.com/apikey)", "Add a Gemini API key in Settings first": "請先在設定輸入 Gemini API Key", "Load all records? This reads every record in this ledger, caches it on this device and rebuilds the summary.": "將讀取這本帳簿的全部記錄，儲存到這部裝置，並重建總覽。繼續？", "Archive this ledger? You can still view records but can't add new ones.": "封存後仍可查看記錄，但不能新增。確定封存？", "Export reads every transaction in this ledger once. Continue?": "匯出時會讀取這本帳簿的全部記錄一次。繼續？", "Add failed — check your Firestore rules": "新增失敗：請檢查 Firestore Rules", "Reloaded people and categories": "已重新載入成員及種類", "Rate update failed — using saved rates": "更新匯率失敗，暫用已儲存的匯率", "Too many records to cache fully on this device": "記錄太多，未能全部儲存到這部裝置", "✗ Connection failed — check the config": "✗ 連接失敗，請檢查設定", "Import failed — check the spreadsheet columns": "匯入失敗，請檢查 Excel 欄位", "This ledger is archived — you can't add transactions": "帳簿已封存，不能新增記錄", "This ledger is archived — you can't import": "帳簿已封存，不能匯入記錄", "2. Add a Web App → copy the config JSON": "2. 新增 Web App → 複製設定 JSON", "3. Firestore → Create → Test mode": "3. Firestore → 建立 → Test mode", "4. Paste it below → Connect": "4. 貼入下方 → 連接", "→ Create a project": "→ 建立專案", "Last 12 months": "近 12 個月", "Spending": "本期支出", "Monthly spending": "每月支出", "Amount": "金額", "not recorded (older entry)": "未有記錄（舊資料）", "Categories look right — nothing to change": "種類正確，無需更改", "Rename / change base currency": "改名 / 基礎貨幣", "Sender and receiver can't be the same": "付款人及收款人不能相同", "Choose who sent and who received": "請選擇付款人及收款人", "Export this ledger as PDF": "匯出這本帳簿 PDF 結單", "Import transactions (Excel / CSV)": "匯入記錄（Excel / CSV）", "Export this ledger as CSV": "匯出這本帳簿 CSV", "Export all ledgers as CSV": "匯出全部帳簿 CSV", "Downloading all ledger CSVs": "已開始下載全部帳簿 CSV", "Firebase config JSON": "Firebase 設定 JSON", "No upcoming transactions": "未有未來記錄", "No expenses in this period": "這段時間未有支出", "Nothing to add": "沒有需要新增的項目", "No spending this month": "這個月未有支出", "No importable rows found": "找不到可匯入的記錄", "Could not load people or categories": "未能載入成員及種類", "Could not load filtered records": "未能載入篩選記錄", "(leave blank to keep)": "（留空即不更改）", "No changes selected": "未選擇任何更改", "Firebase connected": "已連接 Firebase", "Loaded latest 100": "已載入最近 100 筆記錄", "Fill in both bill period dates": "請填完整帳單期", "Bill period ends before it starts": "帳單期的結束日期早於開始日期", "Enter an item name": "請輸入項目名稱", "AI category review": "AI 檢查種類", "Reconcile bank statement": "核對銀行結單", "Check bank statement": "核對銀行結單", "Category style updated": "已更新種類樣式", "Apply to selected": "套用到已選項目", "Apply selected changes": "套用已選更改", "Save selected": "儲存已選記錄", "Save ledger": "儲存", "Edit current ledger": "編輯帳簿", "＋ New ledger": "＋ 新增帳簿", "Update rates now": "立即更新匯率", "Choose a date range": "請選擇日期範圍", "No ledgers to export": "沒有帳簿可匯出", "Nothing selected": "未選擇任何記錄", "Pick an icon and colour": "選擇圖示及顏色", "Enter new items": "輸入新增項目", "All settled up": "已全部結清", "Untitled ledger": "未命名帳簿", "Delete this record?": "刪除這筆記錄？", "Connect Firebase first": "請先連接 Firebase", "Firebase not connected": "未連接 Firebase", "Connect Firebase": "連接 Firebase", "Loading records": "載入記錄中…", "Load all records": "載入全部記錄", "Loading data…": "載入資料中…", "View month →": "查看該月 →", "‹ swipe ›": "‹ 左右滑動 ›", "Avg / month": "每月平均", "Hide matched": "隱藏已配對", "Names completed": "已補完名稱", "That name already exists": "名稱已存在", "Exchange rates": "匯率", "Rate source": "匯率來源", "Last updated": "最後更新", "Download sample CSV": "下載範例 CSV", "Export PDF report": "匯出 PDF 結單", "Refresh failed": "更新失敗", "Invalid JSON": "JSON 格式錯誤", "AI analysing…": "AI 分析中…", "AI settings": "AI 設定", "AI tools": "AI 工具", "Setup steps": "設定步驟", "Manage people": "管理成員", "Manage categories": "管理種類", "Rebuild stats": "重建統計", "Suggested payments": "建議付款", "Excl. rent": "不計租金", "Year total": "全年總額", "Monthly avg": "每月平均", "Utilities": "水電雜費", "No records found": "找不到記錄", "Category summary": "種類總覽", "Category style": "種類樣式", "Ledger settings": "帳簿設定", "New ledger": "新增帳簿", "Ledger updated": "已更新帳簿", "Ledger created": "已新增帳簿", "Item name": "項目名稱", "Category name": "種類名稱", "Records": "記錄", "Recently added": "最近新增", "Scan receipt": "掃描收據", "Scan failed": "掃描失敗", "Analysis failed": "分析失敗", "Could not read the statement": "讀取結單失敗", "Completing…": "補完名稱中…", "Could not complete names": "補完名稱失敗", "Complete names": "補完名稱", "Start analysis": "開始分析", "Start date": "開始日期", "End date": "結束日期", "Create PDF": "製作 PDF", "View records": "查看記錄", "New expense": "新增支出", "New transaction": "新增記錄", "Edit transaction": "編輯記錄", "Edit amount": "更改金額", "Edit ›": "更改 ›", "Continue →": "繼續 →", "Next →": "下一步 →", "← Back": "← 返回", "Invalid calculation": "算式無效", "Enter an amount": "請輸入金額", "Enter a name": "請輸入名稱", "Invalid amount": "金額無效", "Choose a date": "請選擇日期", "Choose a category": "請選擇種類", "Choose who paid": "請選擇付款人", "Choose who it was for": "請選擇使用者", "Select items first": "請先選擇項目", "Save failed:": "儲存失敗：", "Saving…": "儲存中…", "Updating…": "更新中…", "Applying…": "套用中…", "Connecting…": "連接中…", "Loading…": "載入中…", "Reconciliation done": "已完成核對", "Loading failed": "載入失敗", "Export failed": "匯出失敗", "Reorder failed": "排序失敗", "Rename failed": "改名失敗", "Remove failed": "移除失敗", "Update failed": "更新失敗", "Renamed to": "已改名為 ", "Added": "新增", "Removed": "已移除 ", "Unarchive": "取消封存", "Archived": "已封存", "Archive": "封存", "e.g. Daily, Travel": "例：日常、旅行", "Base currency": "基礎貨幣", "Search names…": "搜尋名稱…", "Search…": "搜尋…", "Uncategorised": "未分類", "(untitled)": "(未命名)", "Untitled": "未命名", "No ledgers yet": "未有帳簿", "No categories yet": "未有種類", "No people yet": "未有成員", "No records": "未有記錄", "Connected": "已連接", "Not connected": "未連接", "Set": "已設定", "Not set": "未設定", "In use": "使用中", "Previous year": "上一年", "Next year": "下一年", "Never": "不會結束", "just now": "剛剛", "Today": "今日", "Yesterday": "昨日", "Scheduled": "未來", "Recurring": "定期", "Select all": "全選", "Exists": "已有", "＋Add": "＋新增", "−Skip": "−略過", "Bank": "銀行", "Ledger": "帳簿", "Applied": "已套用", "Updated": "已更新", "Saved": "已儲存", "Deleted": "已刪除", "Bill period": "帳單期", "From": "由", "To": "到", "Used by": "使用者", "By person": "按人", "Month": "月份", "Trend": "走勢", "Past": "過去", "Upcoming": "未來", "Clear": "清除", "Summary": "總覽", "Balance": "結餘", "Data": "資料", "Settings": "設定", "Sync": "同步", "Add": "新增", "Delete": "刪除", "Cancel": "取消", "Details": "詳情", "Expense": "支出", "Transfer": "轉帳", "Item": "項目", "Date": "日期", "Note": "備註", "Optional": "選填", "Save": "儲存", "Select": "選擇", "Name": "名稱", "Connect": "連接", "Done": "完成", "Manage": "管理", "Category": "種類", "Filter": "篩選", "All": "全部", "Person": "成員", "Type": "類型", "Currency": "貨幣", "Apply": "套用", "Close": "關閉", "Retry": "再試", "Rename": "改名", "Style": "樣式", "Remove": "移除", "Show": "顯示", "Hide": "隱藏", "Edit": "編輯", "Duplicate": "複製", "Update": "更新", "Current": "使用中", "Import": "匯入", "Export": "匯出", "Paid by": "付款人", "Share as image": "分享為圖片", "Share": "分享", "Paid": "已付", "Used": "已用", "Transfers": "轉帳", "Use": "已用", "Ledgers": "帳簿", "People": "成員", "Categories": "種類", "avg in view": "畫面內平均", "projected": "預計", "By category": "按種類", "Bills": "帳單", "12-mo total": "12 個月總額", "Due · who paid?": "到期 · 由誰付款？", "Who paid this one?": "這次由誰付款？", "Who paid? Pick everyone who chipped in": "由誰付款？請選擇所有付款人", "Split": "分帳", "Cancel split": "取消分帳", "Save split": "儲存分帳", "Skip": "略過", "Pick at least two people": "請選擇至少兩人", "Each pays": "每人", "Repeat": "重複", "Off": "關", "Weekly": "每週", "Fortnightly": "每兩週", "Monthly": "每月", "Yearly": "每年", "Ends": "結束", "On date": "指定日期", "After": "指定次數", "Last date": "結束日期", "Number of times": "次數", "Ask when due": "到期時再問", "Ask payer when due": "到期時再問付款人", "Recurring expenses": "定期支出", "Repeats": "重複", "Manage recurring": "管理定期支出", "Pause": "暫停", "Resume": "恢復", "Ended": "已結束", "Paused": "已暫停", "Total": "總計", "Edited": "更改", "estimated": "估算", "Not recorded (older entry)": "未有記錄（舊資料）", "Imported": "匯入", "Upcoming ": "未來", "Appearance": "外觀", "Language": "語言", "Theme": "主題", "Dark": "深色", "Light": "淺色", "Auto": "自動", "Tools": "工具", "Connections": "連接", "Rebuild stats?": "重建統計？", "Rebuild": "重建", "Load all": "全部載入", "Load all records?": "載入全部記錄？", "This reads every record in this ledger once and recalculates the totals.": "將讀取這本帳簿的全部記錄一次，並重新計算總額。", "This reads every record in this ledger, caches it on this device and rebuilds the summary.": "將讀取這本帳簿的全部記錄，儲存到這部裝置，並重建總覽。", "This can’t be undone.": "此操作無法復原。", "Skip this occurrence?": "略過這一期？", "It won’t be recorded.": "這次不會記錄。", "Past records stay.": "舊記錄會保留。", "Archive ledger": "封存帳簿", "Archive this ledger? You can still view records but can’t add new ones.": "封存後仍可查看記錄，但不能新增。", "New people and categories will be added and synced to all devices.": "新成員及種類會自動加入，並同步到所有裝置。", "Old transactions keep its ID but may show “?”.": "舊記錄會保留，但名稱可能顯示為「?」。", "OK": "確定", "Rebuilding stats…": "重建統計中…", "Loading all records…": "載入全部記錄中…", "Recurring expense saved": "已儲存定期支出", "Recurring expense saved — assign the payer on Summary": "已儲存定期支出，請在總覽選擇付款人", "Recurring expense deleted": "已刪除定期支出", "Already handled on another device": "已在其他裝置處理", "Could not save": "儲存失敗", "Could not skip": "略過失敗", "Delete failed": "刪除失敗", "Choose the last date": "請選擇結束日期", "The last date is before the first one": "結束日期早於開始日期", "No category data yet.": "未有種類資料。", "No recurring expenses yet. Turn on “Repeat” when adding an expense.": "未有定期支出。新增支出時開啟「重複」即可。", "AI": "AI", "Firebase": "Firebase", "so far": "至今","Water": "水費", "· estimated": " · 估算", "No bills found in the loaded records. Bills are expenses in the Utilities category; tap “Load all records” on the Records page to include older ones.": "已載入的記錄中未有帳單。帳單指「水電雜費」種類的支出；在「記錄」頁按「載入全部記錄」可包括舊記錄。", "Clear search": "清除搜尋", "Next": "下一個", "Previous": "上一個", "Previous month": "上一個月", "You’re offline — this needs an internet connection": "離線中，此功能需要網絡", "✓ Connected": "✓ 已連接", "Ledger archived": "已封存帳簿", "Ledger unarchived": "已取消封存帳簿", "Paid By": "付款人", "Used By": "使用者", "Save transaction failed": "儲存記錄失敗", "Rate": "匯率", "Use this ledger": "使用這本帳簿", "Rebuild failed": "重建統計失敗", "Save failed": "儲存失敗", "Couldn’t save": "儲存失敗", "Couldn’t create the PDF": "製作 PDF 失敗", "Couldn’t load all records for this period": "未能載入這段時間的全部記錄", "Could not load the PDF maker": "未能載入 PDF 工具", "No records in this period": "這段時間未有記錄", "Total by person": "按人總計", "Net": "淨額", "Total spending": "總支出", "No JSON in response": "AI 回應格式錯誤", "No JSON array in response": "AI 回應格式錯誤", "No JSON array": "AI 回應格式錯誤", "Empty result": "找不到任何項目", "Who paid?": "由誰付款？", "Possible duplicate of": "可能與以下記錄重複：", " — unticked": "（已取消勾選）", "— unticked": "（已取消勾選）", "Bulk apply": "整批套用", "The CSV file is empty": "CSV 檔案沒有內容", "Could not find a date column in the CSV": "CSV 內找不到日期欄", "Could not find an amount column in the CSV": "CSV 內找不到金額欄", "No spending lines found in the CSV": "CSV 內找不到支出記錄", "Bank transaction": "銀行交易", "Add a Gemini API key in Settings to read photos or PDFs — or import a CSV instead": "讀取相片或 PDF 前，請先在設定輸入 Gemini API Key，或改用 CSV 匯入", "Could not load older records — matches may be incomplete": "未能載入舊記錄，配對結果可能不完整", "new record": "新增記錄", "bundle": "每月資料", "delete": "刪除", "record edit": "更改記錄", "stats update": "更新統計", "change": "更改"};
+  var D={"Edit name":"更改名稱","Next month":"下一個月","Scan":"掃描","Twelve Data API key":"Twelve Data API Key","Gemini API key":"Gemini API Key","Optional":"選填","Firebase config JSON":"Firebase 設定 JSON","Connect Firebase":"連接 Firebase","Creating PDF…":"製作 PDF 中…","PDF saved":"已儲存 PDF","Rename / base currency":"改名 / 基礎貨幣","Archive":"封存","Unarchive":"取消封存","Drag to reorder":"拖動排序"," · Archived":" · 已封存","Icon & colour":"圖示及顏色","Move up":"上移","Move down":"下移","More":"更多","Show assets in":"資產顯示貨幣","Ticker":"代號","Add at least one holding":"請加入最少一項持倉","Enter the number of units for each holding":"請輸入每項持倉的數量","Price not loaded yet — it will update automatically":"未有價格，會自動更新","Stock prices":"股票價格","Yahoo only":"只用 Yahoo","Closing prices · ":"收市價 · ","No price found — check the ticker or enter the value":"找不到價格，請檢查代號或輸入市值","Currency":"貨幣","Refresh":"更新","Updating prices…":"更新價格中…","Prices not loaded yet":"未載入價格","Ticker or name":"股票代號或名稱","Looking up…":"搜尋中…","No live price — enter the value":"找不到即時價格，請輸入市值","Assets":"資產","Net worth":"淨資產","Bank":"銀行","Credit card":"信用卡","Investment":"投資","Add asset":"新增資產","Edit asset":"編輯資產","Holdings":"持倉","Add holding":"新增持倉","Or total value":"或輸入總值","Amount owing":"欠款","Balance":"結餘","Units":"數量","Value":"市值","Enter a name":"請輸入名稱","This asset will be removed.":"這項資產將會刪除。","Remove holding":"移除持倉","Electricity":"電費","Gas":"煤氣","Broadband":"上網","Other bills":"其他帳單","Bill type":"帳單類型","Choose the bill type":"請選擇帳單類型","Projected":"預計","Possible duplicate":"可能重複","Save anyway":"仍然儲存","Save this one anyway?":"仍要儲存這筆記錄？","You already have this record:":"已有這筆記錄：","You already have these records:":"已有以下記錄：","Recurring changes need an internet connection":"更改定期支出需要網絡","Back online — syncing":"已恢復連線，同步中","Offline · changes will sync when you’re back online":"離線 · 恢復連線後會自動同步","All time":"全部時間","This month":"本月","Last month":"上月","Last 3 months":"近 3 個月","This year":"今年","Custom":"自訂","Everyone":"所有人","Reset":"重設","Show results":"顯示結果","Minimum amount":"最低金額","Maximum amount":"最高金額","Every 28 days":"每 28 日","Edit recurring":"編輯定期支出","Next date":"下次日期","Changes apply to future occurrences only. Past records stay as they are.":"只會影響日後的支出，已有記錄不變。","Recurring expense updated":"已更新定期支出","Choose a next date from today on":"下次日期不可早於今日","Clear filters and search":"清除篩選及搜尋","Switch ledger":"切換帳簿","Items":"項目","Receipt":"收據","Set time":"選擇時間","Set date":"選擇日期","Time":"時間","Shop":"商店","Shop name":"商店名稱","Add a Gemini API key in Settings first (aistudio.google.com/apikey)": "請先在設定輸入 Gemini API Key (aistudio.google.com/apikey)", "Add a Gemini API key in Settings first": "請先在設定輸入 Gemini API Key", "Load all records? This reads every record in this ledger, caches it on this device and rebuilds the summary.": "將讀取這本帳簿的全部記錄，儲存到這部裝置，並重建總覽。繼續？", "Archive this ledger? You can still view records but can't add new ones.": "封存後仍可查看記錄，但不能新增。確定封存？", "Export reads every transaction in this ledger once. Continue?": "匯出時會讀取這本帳簿的全部記錄一次。繼續？", "Add failed — check your Firestore rules": "新增失敗：請檢查 Firestore Rules", "Reloaded people and categories": "已重新載入成員及種類", "Rate update failed — using saved rates": "更新匯率失敗，暫用已儲存的匯率", "Too many records to cache fully on this device": "記錄太多，未能全部儲存到這部裝置", "✗ Connection failed — check the config": "✗ 連接失敗，請檢查設定", "Import failed — check the spreadsheet columns": "匯入失敗，請檢查 Excel 欄位", "This ledger is archived — you can't add transactions": "帳簿已封存，不能新增記錄", "This ledger is archived — you can't import": "帳簿已封存，不能匯入記錄", "2. Add a Web App → copy the config JSON": "2. 新增 Web App → 複製設定 JSON", "3. Firestore → Create → Test mode": "3. Firestore → 建立 → Test mode", "4. Paste it below → Connect": "4. 貼入下方 → 連接", "→ Create a project": "→ 建立專案", "Last 12 months": "近 12 個月", "Spending": "本期支出", "Monthly spending": "每月支出", "Amount": "金額", "not recorded (older entry)": "未有記錄（舊資料）", "Categories look right — nothing to change": "種類正確，無需更改", "Rename / change base currency": "改名 / 基礎貨幣", "Sender and receiver can't be the same": "付款人及收款人不能相同", "Choose who sent and who received": "請選擇付款人及收款人", "Export this ledger as PDF": "匯出這本帳簿 PDF 結單", "Import transactions (Excel / CSV)": "匯入記錄（Excel / CSV）", "Export this ledger as CSV": "匯出這本帳簿 CSV", "Export all ledgers as CSV": "匯出全部帳簿 CSV", "Downloading all ledger CSVs": "已開始下載全部帳簿 CSV", "Firebase config JSON": "Firebase 設定 JSON", "No upcoming transactions": "未有未來記錄", "No expenses in this period": "這段時間未有支出", "Nothing to add": "沒有需要新增的項目", "No spending this month": "這個月未有支出", "No importable rows found": "找不到可匯入的記錄", "Could not load people or categories": "未能載入成員及種類", "Could not load filtered records": "未能載入篩選記錄", "(leave blank to keep)": "（留空即不更改）", "No changes selected": "未選擇任何更改", "Firebase connected": "已連接 Firebase", "Loaded latest 100": "已載入最近 100 筆記錄", "Fill in both bill period dates": "請填完整帳單期", "Bill period ends before it starts": "帳單期的結束日期早於開始日期", "Enter an item name": "請輸入項目名稱", "AI category review": "AI 檢查種類", "Reconcile bank statement": "核對銀行結單", "Check bank statement": "核對銀行結單", "Category style updated": "已更新種類樣式", "Apply to selected": "套用到已選項目", "Apply selected changes": "套用已選更改", "Save selected": "儲存已選記錄", "Save ledger": "儲存", "Edit current ledger": "編輯帳簿", "＋ New ledger": "＋ 新增帳簿", "Update rates now": "立即更新匯率", "Choose a date range": "請選擇日期範圍", "No ledgers to export": "沒有帳簿可匯出", "Nothing selected": "未選擇任何記錄", "Pick an icon and colour": "選擇圖示及顏色", "Enter new items": "輸入新增項目", "All settled up": "已全部結清", "Untitled ledger": "未命名帳簿", "Delete this record?": "刪除這筆記錄？", "Connect Firebase first": "請先連接 Firebase", "Firebase not connected": "未連接 Firebase", "Connect Firebase": "連接 Firebase", "Loading records": "載入記錄中…", "Load all records": "載入全部記錄", "Loading data…": "載入資料中…", "View month →": "查看該月 →", "‹ swipe ›": "‹ 左右滑動 ›", "Avg / month": "每月平均", "Hide matched": "隱藏已配對", "Names completed": "已補完名稱", "That name already exists": "名稱已存在", "Exchange rates": "匯率", "Rate source": "匯率來源", "Last updated": "最後更新", "Download sample CSV": "下載範例 CSV", "Export PDF report": "匯出 PDF 結單", "Refresh failed": "更新失敗", "Invalid JSON": "JSON 格式錯誤", "AI analysing…": "AI 分析中…", "AI settings": "AI 設定", "AI tools": "AI 工具", "Setup steps": "設定步驟", "Manage people": "管理成員", "Manage categories": "管理種類", "Rebuild stats": "重建統計", "Suggested payments": "建議付款", "Excl. rent": "不計租金", "Year total": "全年總額", "Monthly avg": "每月平均", "Utilities": "水電雜費", "No records found": "找不到記錄", "Category summary": "種類總覽", "Category style": "種類樣式", "Ledger settings": "帳簿設定", "New ledger": "新增帳簿", "Ledger updated": "已更新帳簿", "Ledger created": "已新增帳簿", "Item name": "項目名稱", "Category name": "種類名稱", "Records": "記錄", "Recently added": "最近新增", "Scan receipt": "掃描收據", "Scan failed": "掃描失敗", "Analysis failed": "分析失敗", "Could not read the statement": "讀取結單失敗", "Completing…": "補完名稱中…", "Could not complete names": "補完名稱失敗", "Complete names": "補完名稱", "Start analysis": "開始分析", "Start date": "開始日期", "End date": "結束日期", "Create PDF": "製作 PDF", "View records": "查看記錄", "New expense": "新增支出", "New transaction": "新增記錄", "Edit transaction": "編輯記錄", "Edit amount": "更改金額", "Edit ›": "更改 ›", "Continue →": "繼續 →", "Next →": "下一步 →", "← Back": "← 返回", "Invalid calculation": "算式無效", "Enter an amount": "請輸入金額", "Enter a name": "請輸入名稱", "Invalid amount": "金額無效", "Choose a date": "請選擇日期", "Choose a category": "請選擇種類", "Choose who paid": "請選擇付款人", "Choose who it was for": "請選擇使用者", "Select items first": "請先選擇項目", "Save failed:": "儲存失敗：", "Saving…": "儲存中…", "Updating…": "更新中…", "Applying…": "套用中…", "Connecting…": "連接中…", "Loading…": "載入中…", "Reconciliation done": "已完成核對", "Loading failed": "載入失敗", "Export failed": "匯出失敗", "Reorder failed": "排序失敗", "Rename failed": "改名失敗", "Remove failed": "移除失敗", "Update failed": "更新失敗", "Renamed to": "已改名為 ", "Added": "新增", "Removed": "已移除 ", "Unarchive": "取消封存", "Archived": "已封存", "Archive": "封存", "e.g. Daily, Travel": "例：日常、旅行", "Base currency": "基礎貨幣", "Search names…": "搜尋名稱…", "Search…": "搜尋…", "Uncategorised": "未分類", "(untitled)": "(未命名)", "Untitled": "未命名", "No ledgers yet": "未有帳簿", "No categories yet": "未有種類", "No people yet": "未有成員", "No records": "未有記錄", "Connected": "已連接", "Not connected": "未連接", "Set": "已設定", "Not set": "未設定", "In use": "使用中", "Previous year": "上一年", "Next year": "下一年", "Never": "不會結束", "just now": "剛剛", "Today": "今日", "Yesterday": "昨日", "Scheduled": "未來", "Recurring": "定期", "Select all": "全選", "Exists": "已有", "＋Add": "＋新增", "−Skip": "−略過", "Bank": "銀行", "Ledger": "帳簿", "Applied": "已套用", "Updated": "已更新", "Saved": "已儲存", "Deleted": "已刪除", "Bill period": "帳單期", "From": "由", "To": "到", "Used by": "使用者", "By person": "按人", "Month": "月份", "Trend": "走勢", "Past": "過去", "Upcoming": "未來", "Clear": "清除", "Summary": "總覽", "Balance": "結餘", "Data": "資料", "Settings": "設定", "Sync": "同步", "Add": "新增", "Delete": "刪除", "Cancel": "取消", "Details": "詳情", "Expense": "支出", "Transfer": "轉帳", "Item": "項目", "Date": "日期", "Note": "備註", "Optional": "選填", "Save": "儲存", "Select": "選擇", "Name": "名稱", "Connect": "連接", "Done": "完成", "Manage": "管理", "Category": "種類", "Filter": "篩選", "All": "全部", "Person": "成員", "Type": "類型", "Currency": "貨幣", "Apply": "套用", "Close": "關閉", "Retry": "再試", "Rename": "改名", "Style": "樣式", "Remove": "移除", "Show": "顯示", "Hide": "隱藏", "Edit": "編輯", "Duplicate": "複製", "Update": "更新", "Current": "使用中", "Import": "匯入", "Export": "匯出", "Paid by": "付款人", "Share as image": "分享為圖片", "Share": "分享", "Paid": "已付", "Used": "已用", "Transfers": "轉帳", "Use": "已用", "Ledgers": "帳簿", "People": "成員", "Categories": "種類", "avg in view": "畫面內平均", "projected": "預計", "By category": "按種類", "Bills": "帳單", "12-mo total": "12 個月總額", "Due · who paid?": "到期 · 由誰付款？", "Who paid this one?": "這次由誰付款？", "Who paid? Pick everyone who chipped in": "由誰付款？請選擇所有付款人", "Split": "分帳", "Cancel split": "取消分帳", "Save split": "儲存分帳", "Skip": "略過", "Pick at least two people": "請選擇至少兩人", "Each pays": "每人", "Repeat": "重複", "Off": "關", "Weekly": "每週", "Fortnightly": "每兩週", "Monthly": "每月", "Yearly": "每年", "Ends": "結束", "On date": "指定日期", "After": "指定次數", "Last date": "結束日期", "Number of times": "次數", "Ask when due": "到期時再問", "Ask payer when due": "到期時再問付款人", "Recurring expenses": "定期支出", "Repeats": "重複", "Manage recurring": "管理定期支出", "Pause": "暫停", "Resume": "恢復", "Ended": "已結束", "Paused": "已暫停", "Total": "總計", "Edited": "更改", "estimated": "估算", "Not recorded (older entry)": "未有記錄（舊資料）", "Imported": "匯入", "Upcoming ": "未來", "Appearance": "外觀", "Language": "語言", "Theme": "主題", "Dark": "深色", "Light": "淺色", "Auto": "自動", "Tools": "工具", "Connections": "連接", "Rebuild stats?": "重建統計？", "Rebuild": "重建", "Load all": "全部載入", "Load all records?": "載入全部記錄？", "This reads every record in this ledger once and recalculates the totals.": "將讀取這本帳簿的全部記錄一次，並重新計算總額。", "This reads every record in this ledger, caches it on this device and rebuilds the summary.": "將讀取這本帳簿的全部記錄，儲存到這部裝置，並重建總覽。", "This can’t be undone.": "此操作無法復原。", "Skip this occurrence?": "略過這一期？", "It won’t be recorded.": "這次不會記錄。", "Past records stay.": "舊記錄會保留。", "Archive ledger": "封存帳簿", "Archive this ledger? You can still view records but can’t add new ones.": "封存後仍可查看記錄，但不能新增。", "New people and categories will be added and synced to all devices.": "新成員及種類會自動加入，並同步到所有裝置。", "Old transactions keep its ID but may show “?”.": "舊記錄會保留，但名稱可能顯示為「?」。", "OK": "確定", "Rebuilding stats…": "重建統計中…", "Loading all records…": "載入全部記錄中…", "Recurring expense saved": "已儲存定期支出", "Recurring expense saved — assign the payer on Summary": "已儲存定期支出，請在總覽選擇付款人", "Recurring expense deleted": "已刪除定期支出", "Already handled on another device": "已在其他裝置處理", "Could not save": "儲存失敗", "Could not skip": "略過失敗", "Delete failed": "刪除失敗", "Choose the last date": "請選擇結束日期", "The last date is before the first one": "結束日期早於開始日期", "No category data yet.": "未有種類資料。", "No recurring expenses yet. Turn on “Repeat” when adding an expense.": "未有定期支出。新增支出時開啟「重複」即可。", "AI": "AI", "Firebase": "Firebase", "so far": "至今","Water": "水費", "· estimated": " · 估算", "No bills found in the loaded records. Bills are expenses in the Utilities category; tap “Load all records” on the Records page to include older ones.": "已載入的記錄中未有帳單。帳單指「水電雜費」種類的支出；在「記錄」頁按「載入全部記錄」可包括舊記錄。", "Clear search": "清除搜尋", "Next": "下一個", "Previous": "上一個", "Previous month": "上一個月", "You’re offline — this needs an internet connection": "離線中，此功能需要網絡", "✓ Connected": "✓ 已連接", "Ledger archived": "已封存帳簿", "Ledger unarchived": "已取消封存帳簿", "Paid By": "付款人", "Used By": "使用者", "Save transaction failed": "儲存記錄失敗", "Rate": "匯率", "Use this ledger": "使用這本帳簿", "Rebuild failed": "重建統計失敗", "Save failed": "儲存失敗", "Couldn’t save": "儲存失敗", "Couldn’t create the PDF": "製作 PDF 失敗", "Couldn’t load all records for this period": "未能載入這段時間的全部記錄", "Could not load the PDF maker": "未能載入 PDF 工具", "No records in this period": "這段時間未有記錄", "Total by person": "按人總計", "Net": "淨額", "Total spending": "總支出", "No JSON in response": "AI 回應格式錯誤", "No JSON array in response": "AI 回應格式錯誤", "No JSON array": "AI 回應格式錯誤", "Empty result": "找不到任何項目", "Who paid?": "由誰付款？", "Possible duplicate of": "可能與以下記錄重複：", " — unticked": "（已取消勾選）", "— unticked": "（已取消勾選）", "Bulk apply": "整批套用", "The CSV file is empty": "CSV 檔案沒有內容", "Could not find a date column in the CSV": "CSV 內找不到日期欄", "Could not find an amount column in the CSV": "CSV 內找不到金額欄", "No spending lines found in the CSV": "CSV 內找不到支出記錄", "Bank transaction": "銀行交易", "Add a Gemini API key in Settings to read photos or PDFs — or import a CSV instead": "讀取相片或 PDF 前，請先在設定輸入 Gemini API Key，或改用 CSV 匯入", "Could not load older records — matches may be incomplete": "未能載入舊記錄，配對結果可能不完整", "new record": "新增記錄", "bundle": "每月資料", "delete": "刪除", "record edit": "更改記錄", "stats update": "更新統計", "change": "更改"};
   var P=[["^This downloads one CSV for each of (\\d+) ledgers and reads all transactions once\\. Continue\\?$", "會為 $1 本帳簿各下載一個 CSV，並讀取全部記錄一次。繼續？"], ["^Rates updated \\((\\d+)/(\\d+)\\)$", "已更新匯率（$1/$2）"], ["^Loaded latest ([\\d,]+)$", "已載入最近 $1 筆記錄"], ["^(Person|Category|People|Categories) already exists$", "名稱已存在"], ["^Last updated: (\\d{4}-\\d{2}-\\d{2})$", "最後更新：$1"], ["^Show ([\\d,]+) records?$", "顯示 $1 筆記錄"], ["^Items · (\\d+)$", "項目 · $1"], ["^Paid by (.+)$", "$1 付款"], ["^([\\d,]+) records$", "$1 筆記錄"], ["^Avg / month (.+)$", "每月平均 $1"], ["^Loaded all ([\\d,]+) records$", "已載入全部 $1 筆記錄"], ["^Stats rebuilt from ([\\d,]+) records$", "已用 $1 筆記錄重建統計"], ["^Saved ([\\d,]+) transactions$", "已儲存 $1 筆記錄"], ["^Saved · paid by (.+)$", "已儲存 · $1 付款"], ["^Saved · split between (.+)$", "已儲存 · 由 $1 分帳"], ["^Found ([\\d,]+) items — check them, then save:$", "找到 $1 項，請確認後儲存："], ["^([\\d,]+) of ([\\d,]+) items · (.+)$", "$1/$2 項 · $3"], ["^([\\d,]+) pending$", "$1 項待處理"], ["^(\\d+) min ago$", "$1 分鐘前"], ["^(\\d+) h ago$", "$1 小時前"], ["^(\\d+) d ago$", "$1 日前"], ["^(\\d+) mo ago$", "$1 個月前"], ["^(\\d+) y ago$", "$1 年前"], ["^Each (.+)$", "每人 $1"], ["^([▲▼]) (\\d+)% vs (\\w+) · ([\\d,]+) records$", "$1 $2% 較 $3 · $4 筆記錄"], ["^Added ([\\d,]+) recurring expenses?$", "已新增 $1 筆定期支出"], ["^(\\d+) days · (.+)/day( · estimated)?$", "$1 日 · 每日 $2$3"], ["^(.+) · so far$", "$1 · 至今"], ["^Next (.+)$", "下次 $1"], ["^(\\d+)/(\\d+) times$", "$1/$2 次"], ["^Rename “(.+)”$", "將「$1」改名"], ["^Delete “(.+)”\\?$", "刪除「$1」？"], ["^Remove “(.+)”\\?$", "移除「$1」？"], ["^Import ([\\d,]+) transactions\\?$", "匯入 $1 筆記錄？"], ["^Updated ([\\d,]+) categories$", "已更新 $1 筆記錄的種類"], ["^Exported ([\\d,]+) transactions$", "已匯出 $1 筆記錄"], ["^Imported ([\\d,]+) transactions$", "已匯入 $1 筆記錄"], ["^Added (.+)$", "已新增 $1"], ["^Removed (.+)$", "已移除 $1"], ["^Renamed to (.+)$", "已改名為 $1"], ["^Balance \\((.+)\\)$", "結餘（$1）"], ["^(.+) style$", "$1 樣式"], ["^Save failed: (.+)$", "儲存失敗：$1"], ["^Repeats (weekly|fortnightly|every 28 days|monthly|yearly) from (.+?)( until .+?)?(, \\d+ times in total)? · next (.+)\\.$", "由 $2 起$3$4重複（$1）· 下次 $5。"], ["^You’ll be asked who paid on the Summary page each time it’s due\\.$", "每次到期時，總覽會詢問由誰付款。"], ["^≈ (.+) · rate ([\\d.]+) · (\\S+)(?: · source (\\S+))?$", "≈ $1 · 匯率 $2 · $3"], ["^(Water|Electricity|Gas|Broadband|Other bills): (.+)$", "$1：$2"], ["^Show 1 record$", "顯示 1 筆記錄"], ["^3-month average (.+)$", "近 3 個月平均 $1"], ["^avg (.+)$", "平均 $1"], ["^(\\d+) already done$", "已完成 $1 次"], ["^(\\d+) items?$", "$1 項"], ["^(\\d+) matched · (\\d+) to add · (\\d+) skipped$", "$1 項已配對 · $2 項待新增 · $3 項略過"], ["^Bulk apply \\((\\d+) selected\\)$", "整批套用（已選 $1 項）"], ["^(\\d+) items to add — check them, then save:$", "有 $1 項要新增，請確認後儲存："], ["^Offline · (\\d+) changes? will sync later$", "離線 · $1 項更改稍後會同步"], ["^Syncing (\\d+) changes?…$", "同步 $1 項更改中…"], ["^(.+ · )?Split payment (\\d+)/(\\d+)$", "$1分帳 $2/$3"], ["^Item (\\d+)$", "項目 $1"], ["^Couldn’t sync a (.+?): (.+)$", "同步失敗（$1）：$2"], ["^Gemini (?:API )?error (\\d+)$", "Gemini 出錯（$1）"], ["^(Rebuild failed|Loading failed|Couldn’t save|Couldn’t create the PDF): (.+)$", "$1：$2"]].map(function(p){ return [new RegExp(p[0]), p[1]]; });
   var W={weekly:'每週',fortnightly:'每兩週','every 28 days':'每 28 日',monthly:'每月',yearly:'每年'};
   function tr(str){
@@ -1267,12 +1267,27 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 #summary-body .trip-row .cat-val small{display:inline;font-size:var(--fs-micro);color:var(--text-3);margin:0 0 0 4px}
 #summary-body .trip-row.over .cat-val small{color:inherit}
 .trip-row.over .cat-val{color:var(--red)}
-.nl-type-row,.nl-cur-row{border-bottom:0!important}
-.nl-cur-row{padding-bottom:4px!important}
-#nl-base-cur{margin:4px 16px 16px!important}
-#nl-base-cur>.seg-btn{padding:8px 0}
-#nl-type-hint{padding:0 16px 12px;margin:0}
-.nl-type-row .set-seg{margin:0 0 0 auto!important}
+.nl-head{display:flex;align-items:center;gap:2px;margin:0 16px 14px}
+.nl-w{position:relative;min-width:0;flex:1}
+.nl-w>input,.nl-w::after{font:inherit;font-size:16px;min-width:0}
+.nl-w>input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:rgba(var(--ov),.05);color:var(--text);outline:none}
+.nl-pen{display:none;width:44px;height:44px;flex-shrink:0;align-items:center;justify-content:center;color:var(--accent-ink)}
+.nl-pen .ic{width:18px;height:18px}
+.edit .nl-pen{display:flex}
+/* an existing ledger: its name is the title, and is edited in place */
+#sheet-new-ledger.edit .sheet-title{display:none}
+.edit .nl-head{margin:-8px 8px 6px 20px}
+.edit .nl-w{flex:0 1 auto}
+.edit .nl-w::after{content:attr(data-v);display:block;visibility:hidden;white-space:pre;overflow:hidden;height:44px;padding-right:3px}
+.edit .nl-w>input,.edit .nl-w::after{font-size:var(--fs-title);font-weight:800}
+.edit .nl-w>input{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:none;min-height:44px;text-overflow:ellipsis}
+.edit .nl-w:focus-within{flex-grow:1;box-shadow:inset 0 -2px 0 var(--accent)}
+#sheet-new-ledger:not(.edit) #nl-arch{display:none}
+#sheet-ledgers .numpad-action{flex:none!important;width:calc(50% - 4px);box-sizing:border-box}
+.nl-cur-lbl{padding:0 24px 6px;font-size:var(--fs-small);color:var(--text-2)}
+#nl-type{margin:0 16px 14px!important}
+#nl-base-cur{margin:0 16px 16px!important}
+#nl-type>.seg-btn,#nl-base-cur>.seg-btn{padding:8px 0}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{display:inline-flex;align-items:center}
 .rec-row{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center}
 .rec-row .rec-main{min-width:0}
@@ -1515,7 +1530,6 @@ body::after{content:'';display:block;height:1px}
 .led-ic{background:rgba(var(--ov),.06);color:var(--text-2)}
 .led-ic .ic{width:17px;height:17px}
 .led-main{flex-direction:row;align-items:center;gap:12px}
-.led-txt{display:flex;flex-direction:column;min-width:0}
 .led-old .led-main{opacity:.55}
 .led-fold{display:flex;align-items:center;gap:6px;min-height:44px;margin:0 16px 4px;padding:0 6px;color:var(--text-2);font-size:var(--fs-body);font-weight:600}
 .led-fold .ic{width:15px;height:15px;transition:transform .2s}
@@ -1934,15 +1948,12 @@ body::after{content:'';display:block;height:1px}
 .gate-steps li+li{border-top:1px solid var(--sep)}
 .gate-steps li::before{content:counter(s);flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-light);color:var(--accent-ink);font-size:var(--fs-small);font-weight:700}
 .gate-steps .btn-sm{margin-left:auto;flex-shrink:0;text-decoration:none}
-.acc-lbl{padding:0 24px 8px;font-size:var(--fs-small);color:var(--text-2)}
-#sheet-access{z-index:215}
-#sheet-access .person-avatar{background:var(--accent-light);color:var(--accent-ink)}
+#sheet-new-ledger .person-avatar{background:var(--accent-light);color:var(--accent-ink)}
 .acc-code{padding:14px 16px!important}
 .acc-top{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-small);color:var(--text-2)}
-#nl-access .row-ic{width:28px;height:28px;border-radius:50%;background:rgba(var(--ov),.07);color:var(--text-2);display:flex;align-items:center;justify-content:center}
-#nl-access .row-ic .ic{width:16px;height:16px}
 .acc-num{font-family:var(--num);font-size:24px;font-weight:700;letter-spacing:2px;padding:8px 0 12px}
 .acc-acts{display:flex;gap:8px}
+.acc-new{display:block;margin:0 auto 14px}
 .btn-secondary.acc-del{background:var(--red-light);color:var(--red)}
 .acc-out{display:block;margin:0 auto calc(8px + var(--safe-b));color:var(--red)}
 .acc-foot{display:flex;gap:8px;padding:4px 16px calc(12px + var(--safe-b))}
@@ -2274,38 +2285,24 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 <div class="overlay" id="sheet-new-ledger">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-title">Ledger settings</div>
-    <div class="sheet-inner">
-      <div class="form-row"><label class="form-label">Name</label><input class="form-control left" id="nl-name" placeholder="e.g. Daily, Travel"></div>
-      <div class="form-row nl-type-row"><label class="form-label">Type</label>
-        <div class="seg-ctrl glass-seg set-seg" id="nl-type">
-          <button class="seg-btn active" data-v="daily" data-zh="日常" onclick="setLedgerType('daily')">Daily</button>
-          <button class="seg-btn" data-v="travel" data-zh="旅行" onclick="setLedgerType('travel')">Travel</button>
-        </div></div>
-      <div class="repeat-hint" id="nl-type-hint"></div>
-      <div class="form-row nl-cur-row"><label class="form-label">Base currency</label></div>
-      <div class="seg-ctrl glass-seg" id="nl-base-cur">
-        <button class="seg-btn active" data-v="AUD" onclick="setLedgerCur('AUD')">AUD</button>
-        <button class="seg-btn" data-v="HKD" onclick="setLedgerCur('HKD')">HKD</button>
-        <button class="seg-btn" data-v="JPY" onclick="setLedgerCur('JPY')">JPY</button>
-        <button class="seg-btn" data-v="NTD" onclick="setLedgerCur('NTD')">NTD</button>
-        <button class="seg-btn" data-v="USD" onclick="setLedgerCur('USD')">USD</button>
-      </div>
+    <div class="sheet-title">New ledger</div>
+    <div class="nl-head"><label class="nl-w" data-raw><input id="nl-name" size="1" autocomplete="off" enterkeyhint="done" aria-label="Name" placeholder="e.g. Daily, Travel" oninput="nlFit()" onkeydown="if(event.key==='Enter')this.blur()"></label><button class="nl-pen" onclick="editLedgerName()" aria-label="Edit name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
+    <div class="seg-ctrl glass-seg" id="nl-type">
+      <button class="seg-btn active" data-v="daily" data-zh="日常" onclick="setLedgerType('daily')">Daily</button>
+      <button class="seg-btn" data-v="travel" data-zh="旅行" onclick="setLedgerType('travel')">Travel</button>
     </div>
-    <div class="sheet-inner" id="nl-access"><div class="settings-row" role="button" onclick="openAccess(editingLedgerIdNow())"><span class="row-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6"/></svg></span><span class="settings-lbl" style="flex:1" data-zh="共用帳簿">Share this ledger</span><span class="settings-val" id="nl-access-n"></span><span class="settings-arrow">›</span></div></div>
-    <div style="padding:12px">
-      <button onclick="createLedger()" class="numpad-action ok" style="width:100%">Save ledger</button>
-    </div>
-    <div style="height:8px"></div>
-  </div>
-</div>
-
-<!-- Who can use a ledger, and invitations -->
-<div class="overlay" id="sheet-access">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-title" id="access-title" data-raw></div>
+    <!-- who can use the ledger, and invitations -->
     <div id="access-body"></div>
+    <div class="nl-cur-lbl">Base currency</div>
+    <div class="seg-ctrl glass-seg" id="nl-base-cur">
+      <button class="seg-btn active" data-v="AUD" onclick="setLedgerCur('AUD')">AUD</button>
+      <button class="seg-btn" data-v="HKD" onclick="setLedgerCur('HKD')">HKD</button>
+      <button class="seg-btn" data-v="JPY" onclick="setLedgerCur('JPY')">JPY</button>
+      <button class="seg-btn" data-v="NTD" onclick="setLedgerCur('NTD')">NTD</button>
+      <button class="seg-btn" data-v="USD" onclick="setLedgerCur('USD')">USD</button>
+    </div>
+    <div class="acc-foot"><button class="numpad-action cancel" id="nl-arch" onclick="archiveFromSheet()"></button><button onclick="createLedger()" class="numpad-action ok">Save ledger</button></div>
+    <div id="nl-leave"></div>
   </div>
 </div>
 
@@ -2499,7 +2496,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.93';
+window.APP_VER='v1.9.94';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3492,7 +3489,7 @@ function applyLedgers(list,sure){
   saveCfg(); hideGate();
   if(openedLedger!==currentLedgerId()) openLedger(); else renderAll();
   showLedgerName();
-  renderSettings(); if(document.getElementById('sheet-access').classList.contains('open')) renderAccess();
+  renderSettings(); if(document.getElementById('sheet-new-ledger').classList.contains('open')&&editingLedgerId) renderAccess();
   if(sure&&ls.get(PENDING_JOIN)) openInvite(); else askWhoAmI();
 }
 // Signed in, but no ledger to open: a new account, or an owner whose database still has the old open rules
@@ -3677,10 +3674,6 @@ async function joinLedger(code){
   }catch(e){ console.warn('join',e); showToast(e.msg||(z?'未能加入帳簿':'Couldn’t join the ledger')); return false; }
 }
 let _invites=[];
-window.openAccess=function(id=currentLedgerId()){
-  accessId=id; _invites=[]; closeSheet('sheet-new-ledger'); renderAccess(); openSheet('sheet-access');
-  loadInvites();
-};
 let accessId=null;
 async function loadInvites(){
   const id=accessId, own=isOwner(cfg.ledgers.find(l=>l.id===id)); // the owner sees everyone's invitations, others their own
@@ -3690,21 +3683,21 @@ async function loadInvites(){
   catch(e){ console.warn('invites',e); }
 }
 function renderAccess(){
-  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), box=document.getElementById('access-body'); if(!l) return closeSheet('sheet-access');
-  document.getElementById('access-title').textContent=l.name;
+  if(!editingLedgerId||editingLedgerId!==accessId) return;
+  const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh(), box=document.getElementById('access-body'); if(!l) return closeSheet('sheet-new-ledger');
+  if(!db||!me){ box.innerHTML=document.getElementById('nl-leave').innerHTML=''; return; }
   const own=isOwner(l);
-  box.innerHTML=`<div class="acc-lbl">${z?'可使用這本帳簿的帳戶':'Accounts that can use this ledger'}</div>
-    <div class="sheet-inner">${(l.memberUids||[]).map(u=>{ const m=l.members[u]||{}, role=[u===l.ownerUid?(z?'擁有人':'Owner'):'',u===me.uid?(z?'你':'You'):''].filter(Boolean).join(' · ');
+  box.innerHTML=`<div class="sheet-inner">${(l.memberUids||[]).map(u=>{ const m=l.members[u]||{}, role=[u===l.ownerUid?(z?'擁有人':'Owner'):'',u===me.uid?(z?'你':'You'):''].filter(Boolean).join(' · ');
       return `<div class="ent-row"><span class="person-avatar ent-ic">${escapeHtml(String(m.name||'?').charAt(0))}</span><span class="ent-main"><span class="ent-name">${escapeHtml(m.name||'?')}</span>${role?`<span class="ent-alt">${role}</span>`:''}</span>
         ${own&&u!==me.uid?`<button class="btn-secondary btn-sm acc-del" onclick="removeAccess('${u}')">${z?'移除':'Remove'}</button>`:''}</div>`; }).join('')}</div>
     ${_invites.map(i=>`<div class="sheet-inner acc-code"><div class="acc-top"><span>${z?'邀請碼':'Invitation code'}</span><span>${z?`${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}前有效`:`Until ${fmtDate(isoDate(new Date(txMillis(i.expiresAt))))}`}</span></div>
         <div class="acc-num">${showCode(i.code)}</div>
-        <div class="acc-acts"><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
-      <p class="ent-note">${z?'任何人開啟連結，輸入名稱就會直接進入這本帳簿，不用帳戶。7 日內可供多人使用。加入後可以新增、更改及刪除記錄。':'Anyone who opens the link enters a name and goes straight into this ledger, no account needed. It works for 7 days. They can then add, change and delete records.'}</p>
-      <div class="acc-foot"><button class="numpad-action cancel" onclick="closeSheet('sheet-access')">${z?'關閉':'Close'}</button><button class="numpad-action ok" onclick="shareLedger()">${z?'分享連結':'Share link'}</button></div>
-    ${own?'':`<button class="gate-link acc-out" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button>`}`;
+        <div class="acc-acts"><button class="btn-secondary btn-sm" onclick="shareLedger('${i.code}')">${z?'分享連結':'Share link'}</button><button class="btn-secondary btn-sm acc-del" onclick="cancelInvite('${i.code}')">${z?'取消邀請':'Cancel it'}</button></div></div>`).join('')}
+    ${_invites.length?'':`<button class="btn-secondary btn-sm acc-new" onclick="shareLedger()">${z?'分享邀請連結':'Share invitation link'}</button>`}`;
+  document.getElementById('nl-leave').innerHTML=own?'':`<button class="gate-link acc-out" onclick="leaveLedger()">${z?'離開帳簿':'Leave ledger'}</button>`;
 }
-window.shareLedger=function(){
+window.shareLedger=function(code){
+  if(code) return shareLink(inviteLink(code));
   if(!navigator.onLine) return showToast('You’re offline — this needs an internet connection');
   if(!_invites.length){
     const code=randomId(10,CODE_ABC), l=cfg.ledgers.find(x=>x.id===accessId), inv={ledgerId:accessId,ledgerName:l.name,ownerUid:l.ownerUid,createdBy:me.uid,expiresAt:new Date(Date.now()+7*864e5)};
@@ -3732,7 +3725,7 @@ window.removeAccess=async function(uid){
 window.leaveLedger=async function(){
   const l=cfg.ledgers.find(x=>x.id===accessId), z=_zh();
   if(!await uiConfirm(z?'離開後要有新的邀請碼才可以再加入。已有記錄會保留。':'You’ll need a new code to join again. Records stay.',{ok:z?'離開':'Leave',danger:true,title:z?`離開「${l.name}」？`:`Leave “${l.name}”?`})) return;
-  try{ await updateDoc(ledgerRef(l.id),'memberUids',arrayRemove(me.uid),new FieldPath('members',me.uid),deleteField()); closeSheet('sheet-access'); }catch(e){ console.error(e); showToast('Couldn’t save'); }
+  try{ await updateDoc(ledgerRef(l.id),'memberUids',arrayRemove(me.uid),new FieldPath('members',me.uid),deleteField()); closeSheet('sheet-new-ledger'); }catch(e){ console.error(e); showToast('Couldn’t save'); }
 };
 window.askInvite=async function(){
   const z=_zh(), v=await uiDialog({title:z?'加入帳簿':'Join a ledger',message:z?'輸入邀請碼，或貼上邀請連結。':'Enter the code, or paste the invitation link.',ok:z?'加入':'Join',input:''}); if(!v) return;
@@ -4926,7 +4919,6 @@ window.selectBox=function(groupId,value){
 // LEDGER
 // ════════════════════════════════════════════════
 let editingLedgerId=null;
-window.editingLedgerIdNow=()=>editingLedgerId;
 // every page shows the ledger's name at the top right
 function showLedgerName(){ document.querySelectorAll('.ledger-name-top').forEach(e=>e.textContent=currentLedger().name||'Ledger'); }
 window.switchLedger=function(id){ _tripLoads.clear();
@@ -4941,9 +4933,8 @@ window.switchLedger=function(id){ _tripLoads.clear();
   renderAll();
 };
 window.setLedgerType=function(v,animate=true){
-  const seg=document.getElementById('nl-type'), z=_zh();
+  const seg=document.getElementById('nl-type');
   seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===v)); if(animate) segThumb(seg);
-  document.getElementById('nl-type-hint').textContent=v==='travel'?(z?'一頁顯示整個旅行的支出，可按種類設定預算':'The whole trip on one page, with a budget per category'):(z?'按月份顯示支出及走勢':'Spending by month, with Trend');
 };
 window.setLedgerCur=function(v,animate=true){
   const seg=document.getElementById('nl-base-cur');
@@ -4953,7 +4944,7 @@ window.openNewLedgerSheet=function(){
   editingLedgerId=null;
   setLedgerCur(baseCur(),false);
   document.getElementById('nl-name').value=''; setLedgerType('daily',false);
-  document.querySelector('#sheet-new-ledger .sheet-title').textContent='New ledger'; document.getElementById('nl-access').style.display='none';
+  document.getElementById('sheet-new-ledger').classList.remove('edit'); document.getElementById('access-body').innerHTML=document.getElementById('nl-leave').innerHTML='';
   openSheet('sheet-new-ledger');
 };
 window.openEditLedgerSheet=function(id=currentLedgerId()){
@@ -4961,9 +4952,17 @@ window.openEditLedgerSheet=function(id=currentLedgerId()){
   const l=cfg.ledgers.find(x=>x.id===id)||currentLedger();
   setLedgerCur(l.baseCurrency||SHARED_LEDGER_BASE_CURRENCY,false);
   document.getElementById('nl-name').value=l.name||''; setLedgerType(l.type==='travel'?'travel':'daily',false);
-  document.querySelector('#sheet-new-ledger .sheet-title').textContent='Ledger settings';
-  document.getElementById('nl-access').style.display=''; document.getElementById('nl-access-n').textContent=l.memberUids?.length||'';
+  document.getElementById('sheet-new-ledger').classList.add('edit'); nlFit();
+  document.getElementById('nl-arch').textContent=l.archived?'Unarchive':'Archive';
+  accessId=l.id; _invites=[]; renderAccess(); if(db&&me) loadInvites();
   openSheet('sheet-new-ledger');
+};
+// the name's field is as wide as the name, so the pencil sits right beside it
+window.nlFit=function(){ const i=document.getElementById('nl-name'); i.parentElement.dataset.v=i.value||i.placeholder; };
+window.editLedgerName=function(){ const i=document.getElementById('nl-name'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); };
+window.archiveFromSheet=async function(){
+  if(sheetDirty('sheet-new-ledger')&&!await askDiscard()) return;
+  closeSheet('sheet-new-ledger'); toggleLedgerArchive(editingLedgerId);
 };
 window.createLedger=async function(){
   const name=document.getElementById('nl-name').value.trim();
@@ -7890,9 +7889,9 @@ function renderLedgersManage(){
   if(!box) return;
   const row=l=>`<div class="ent-row led-row${l.id===currentLedgerId()?' cur':''}"${l.archived?'':` data-id="${l.id}"`}>
         ${l.archived?'':`<span class="ent-drag" data-drag aria-label="Drag to reorder"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg></span>`}
-        <button class="ent-main led-main" onclick="switchLedger('${l.id}')"><span class="ent-ic led-ic">${ic(l.type==='travel'?'plane':'book')}</span><span class="led-txt"><span class="ent-name">${escapeHtml(l.name||'Ledger')}</span><span class="ent-alt">${l.type==='travel'?(_zh()?'旅行 · ':'Travel · '):''}${l.baseCurrency}</span></span></button>
+        <button class="ent-main led-main" onclick="switchLedger('${l.id}')"><span class="ent-ic led-ic">${ic(l.type==='travel'?'plane':'book')}</span><span class="ent-name">${escapeHtml(l.name||'Ledger')}</span></button>
         ${l.id===currentLedgerId()?`<span class="led-badge">In use</span>`:''}
-        <button class="ent-more" onclick="ledgerActions('${l.id}')" aria-label="More"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
+        <button class="ent-more" onclick="openEditLedgerSheet('${l.id}')" aria-label="More"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
       </div>`;
   box.innerHTML=cfg.ledgers.filter(l=>!l.archived).map(row).join('')||`<div class="settings-row"><span class="settings-lbl" style="color:var(--text-2)">No ledgers yet</span></div>`;
   const old=cfg.ledgers.filter(l=>l.archived);
@@ -8031,23 +8030,6 @@ document.addEventListener('change',e=>{
   const on=inp.checked, a=on?0:16, b=on?16:0;
   try{ tr.animate([{transform:`translateX(${a}px)`,width:'34px'},{transform:`translateX(${Math.min(a,b)}px)`,width:'46px',offset:.45},{transform:`translateX(${b}px)`,width:'34px'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)',pseudoElement:'::after'}); }catch(_){}
 },true);
-window.ledgerActions=function(id){
-  const l=cfg.ledgers.find(x=>x.id===id); if(!l) return;
-  if(db&&me){ accessId=id; _invites=[]; loadInvites(); } // so that a code still in force is shared again
-  const {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${escapeHtml(l.name||'Ledger')}</div>
-    <button data-a="edit"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>${_zh()?'編輯':'Edit'}</button>
-    ${db&&me?`<button data-a="link"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>${_zh()?'分享邀請連結':'Share invitation link'}</button>`:''}
-    <button data-a="share"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6"/></svg>${_zh()?'共用帳簿':'Share this ledger'}</button>
-    <button data-a="arch"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>${l.archived?'Unarchive':'Archive'}</button>
-    <button data-a="cancel" class="cancel">Cancel</button></div>`);
-  ov.addEventListener('click',ev=>{ const b=ev.target.closest('[data-a]'); if(!b) return; close(); const a=b.dataset.a;
-    if(a==='link') shareLedger(); // straight away: iPhone only opens the share menu right after the tap
-    if(a==='edit') setTimeout(()=>openEditLedgerSheet(id),120);
-    if(a==='share') setTimeout(()=>openAccess(id),120);
-    if(a==='arch') setTimeout(()=>toggleLedgerArchive(id),120);
-  });
-};
-
 window.togglePersonVisibility=async function(id, visible){
   await _swWait();
   if(db){
