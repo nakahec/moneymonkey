@@ -1947,7 +1947,6 @@ body::after{content:'';display:block;height:1px}
 .acc-out{display:block;margin:0 auto calc(8px + var(--safe-b));color:var(--red)}
 .acc-foot{display:flex;gap:8px;padding:4px 16px calc(12px + var(--safe-b))}
 .numpad-action.ok.acc-leave{background:var(--red);color:#2b0605}
-.acc-join{padding:0 16px 12px}
 .skins{display:flex;margin-right:-8px}
 .skin{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .skin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(var(--ov),.22)}
@@ -2340,9 +2339,8 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title">Ledgers</div>
     <div class="sheet-inner ent-list" id="ledger-sort"></div>
     <div id="ledger-archived"></div>
-    <div class="acc-join"><button class="btn-secondary btn-sm" onclick="askInvite()" data-zh="輸入邀請碼">Enter an invitation code</button></div>
     <div style="padding:0 16px 12px;display:flex;gap:8px">
-      <button onclick="closeSheet('sheet-ledgers')" class="numpad-action cancel" style="background:rgba(var(--ov),0.077);color:var(--text-2);border:none">Close</button>
+      <button onclick="askInvite()" class="numpad-action cancel" style="background:rgba(var(--ov),0.077);color:var(--text-2);border:none" data-zh="加入帳簿">Join a ledger</button>
       <button onclick="closeSheet('sheet-ledgers');openNewLedgerSheet()" class="numpad-action ok" style="background:var(--accent);color:var(--on-accent);border:none">＋ New ledger</button>
     </div>
     <div style="height:8px"></div>
@@ -2501,7 +2499,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.92';
+window.APP_VER='v1.9.93';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3685,8 +3683,9 @@ window.openAccess=function(id=currentLedgerId()){
 };
 let accessId=null;
 async function loadInvites(){
-  const own=isOwner(cfg.ledgers.find(l=>l.id===accessId)); // the owner sees everyone's invitations, others their own
+  const id=accessId, own=isOwner(cfg.ledgers.find(l=>l.id===id)); // the owner sees everyone's invitations, others their own
   try{ const s=await getDocs(query(collection(db,'invites'),where(own?'ownerUid':'createdBy','==',me.uid)));
+    if(id!==accessId||_invites.length) return;
     _invites=s.docs.map(d=>({code:d.id,...d.data()})).filter(i=>i.ledgerId===accessId&&txMillis(i.expiresAt)>Date.now()); renderAccess(); }
   catch(e){ console.warn('invites',e); }
 }
@@ -3736,7 +3735,7 @@ window.leaveLedger=async function(){
   try{ await updateDoc(ledgerRef(l.id),'memberUids',arrayRemove(me.uid),new FieldPath('members',me.uid),deleteField()); closeSheet('sheet-access'); }catch(e){ console.error(e); showToast('Couldn’t save'); }
 };
 window.askInvite=async function(){
-  const z=_zh(), v=await uiDialog({title:z?'輸入邀請碼':'Enter the code',message:z?'亦可貼上整條邀請連結':'Or paste the whole invitation link',ok:z?'加入':'Join',input:''}); if(!v) return;
+  const z=_zh(), v=await uiDialog({title:z?'加入帳簿':'Join a ledger',message:z?'輸入邀請碼，或貼上邀請連結。':'Enter the code, or paste the invitation link.',ok:z?'加入':'Join',input:''}); if(!v) return;
   const err=takeInvite(v); if(err) return showToast(err);
   closeSheet('sheet-ledgers'); openInvite();
 };
@@ -8034,12 +8033,15 @@ document.addEventListener('change',e=>{
 },true);
 window.ledgerActions=function(id){
   const l=cfg.ledgers.find(x=>x.id===id); if(!l) return;
+  if(db&&me){ accessId=id; _invites=[]; loadInvites(); } // so that a code still in force is shared again
   const {ov,close}=pickerShell(`<div class="ent-menu"><div class="ent-menu-title">${escapeHtml(l.name||'Ledger')}</div>
     <button data-a="edit"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>${_zh()?'編輯':'Edit'}</button>
+    ${db&&me?`<button data-a="link"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>${_zh()?'分享邀請連結':'Share invitation link'}</button>`:''}
     <button data-a="share"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6"/></svg>${_zh()?'共用帳簿':'Share this ledger'}</button>
     <button data-a="arch"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>${l.archived?'Unarchive':'Archive'}</button>
     <button data-a="cancel" class="cancel">Cancel</button></div>`);
   ov.addEventListener('click',ev=>{ const b=ev.target.closest('[data-a]'); if(!b) return; close(); const a=b.dataset.a;
+    if(a==='link') shareLedger(); // straight away: iPhone only opens the share menu right after the tap
     if(a==='edit') setTimeout(()=>openEditLedgerSheet(id),120);
     if(a==='share') setTimeout(()=>openAccess(id),120);
     if(a==='arch') setTimeout(()=>toggleLedgerArchive(id),120);
