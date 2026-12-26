@@ -2555,7 +2555,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.100';
+window.APP_VER='v1.9.101';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3058,6 +3058,7 @@ let txs=[];  // transactions loaded for current ledger; starts with recent 150, 
 const TX_LIST_LIMIT = 100;
 const TX_LOCAL_CACHE_PREFIX = 'splits-tx-cache-v2:';
 let localFullLedgerIds = new Set();
+const txSince={}; // ledger → time of the last change to an older record this device has taken in (0 = never checked)
 let ledgerStats = {}; // aggregate summary cache from Firebase meta/config; keeps Summary accurate without reading every tx
 
 function txCacheKey(ledgerId=currentLedgerId()){ return TX_LOCAL_CACHE_PREFIX + ledgerId; }
@@ -3108,7 +3109,7 @@ function serialisableTx(t){
 }
 function saveTxLocalCache(ledgerId=currentLedgerId(), list=txs, complete=false){
   try{
-    const payload={complete:!!complete, cachedAt:new Date().toISOString(), txs:(list||[]).map(serialisableTx)};
+    const payload={complete:!!complete, since:txSince[ledgerId]||0, cachedAt:new Date().toISOString(), txs:(list||[]).map(serialisableTx)};
     localStorage.setItem(txCacheKey(ledgerId), JSON.stringify(payload));
     if(complete) localFullLedgerIds.add(ledgerId);
     return true;
@@ -3125,6 +3126,7 @@ function loadTxLocalCache(ledgerId=currentLedgerId()){
     const payload=JSON.parse(raw);
     const list=Array.isArray(payload?.txs)?payload.txs:[];
     if(payload?.complete) localFullLedgerIds.add(ledgerId);
+    txSince[ledgerId]=Number(payload?.since)||0;
     return sortTxList(list);
   }catch(e){ console.warn('Cannot load local tx cache', e); return []; }
 }
@@ -3132,11 +3134,13 @@ function isLedgerFullyCached(ledgerId=currentLedgerId()){ return localFullLedger
 function upsertLocalTx(tx, ledgerId=currentLedgerId()){
   if(!tx?.id) return;
   txs=mergeTxLists(txs,[{...tx, ledgerId}]);
-  if(isLedgerFullyCached(ledgerId)) saveTxLocalCache(ledgerId, txs, true);
+  syncYearCache(ledgerId,t=>t.id===tx.id,[{...tx, ledgerId}]);
+  saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId)); // always: nothing else brings a change to an older record back after reopening
 }
 function removeLocalTx(id, ledgerId=currentLedgerId()){
   txs=(txs||[]).filter(t=>t.id!==id);
-  if(isLedgerFullyCached(ledgerId)) saveTxLocalCache(ledgerId, txs, true);
+  syncYearCache(ledgerId,t=>t.id===id);
+  saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
 }
 
 function ledgerCol(){ return collection(db,'ledgers',currentLedgerId(),'transactions'); }
@@ -3930,7 +3934,17 @@ function subscribeToTx(){
   renderAll();
   if(bundlesReady(ledgerId)){ subscribeToBundles(ledgerId); return; }
   const q=query(ledgerCol(), orderBy('date','desc'), limit(TX_LIST_LIMIT));
-  unsub=onSnapshot(q, snap=>{
+  // edits to records older than the newest 100
+  let older=null;
+  const followOlder=()=>{ older=onSnapshot(query(ledgerCol(),where('_updated','>',new Date(txSince[ledgerId]||0))),snap=>{
+    if(ledgerId!==currentLedgerId()) return;
+    const list=snap.docChanges().filter(c=>c.type!=='removed'&&!c.doc.metadata.hasPendingWrites).map(c=>({id:c.doc.id,...c.doc.data(),ledgerId})); if(!list.length) return;
+    const ids=new Set(list.map(t=>t.id)); txs=mergeTxLists(txs,list); syncYearCache(ledgerId,t=>ids.has(t.id),list);
+    txSince[ledgerId]=Math.max(txSince[ledgerId]||0,...list.map(t=>txMillis(t._updated)||0));
+    saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId)); renderAll();
+  },err=>console.warn('older records',err)); };
+  const newest=onSnapshot(q, snap=>{
+    if(!older&&snap.docs.length>=TX_LIST_LIMIT) followOlder();
     // Always merge with existing local cache — never drop old records not in this snapshot
     let list=[...(txs||[])];
     snap.docChanges().forEach(ch=>{
@@ -3946,25 +3960,27 @@ function subscribeToTx(){
       list=mergeTxLists(list, snap.docs.map(d=>({id:d.id,...d.data(),ledgerId})));
     }
     txs=sortTxList(list);
+    { const ids=new Set(snap.docChanges().map(c=>c.doc.id)); syncYearCache(ledgerId,t=>ids.has(t.id),txs.filter(t=>ids.has(t.id))); }
     // Persist merged list to local cache (not marked complete — only the 100 newest were fetched)
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
     dataHere('tx',ledgerId);
     renderAll();
     setSyncDot('ok');
   }, err=>{ console.error(err); setSyncDot('err'); dataFailed(ledgerId); });
+  unsub=()=>{ newest(); older?.(); };
 }
 
 function subscribeToBundles(ledgerId){
   const now=new Date(), keys=[-2,-1,0,1,2].map(k=>{ const d=new Date(now.getFullYear(),now.getMonth()+k,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });
   const curKey=keys[2], healed=new Set();
-  const unsubs=[], answered=new Set(); let othersT=0;
+  const unsubs=[], answered=new Set(); let othersT=0, off=false;
   // this month first; the months around it follow once it is here
-  const otherMonths=()=>{ clearTimeout(othersT); if(othersT===null) return; othersT=null; keys.filter(k=>k!==curKey).forEach(listen); };
+  const otherMonths=()=>{ clearTimeout(othersT); if(othersT===null) return; othersT=null; keys.filter(k=>k!==curKey).forEach(listen); followOlder(); };
   const listen=key=>unsubs.push(onSnapshot(bundleRef(ledgerId,key),snap=>{
     if(ledgerId!==currentLedgerId()) return;
     // replace this month's records with the bundle's (covers adds, edits and deletes from any device)
     const fresh=snap.exists()?bundleList(snap,ledgerId):[];
-    txs=sortTxList(mergeTxLists((txs||[]).filter(t=>monthKeyOf(t.date)!==key),fresh));
+    replaceMonth(ledgerId,key,fresh);
     saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId));
     answered.add(key); if(fresh.length||answered.size===keys.length) dataHere('tx',ledgerId); // a new month may be empty: wait for the others before saying so
     if(key===curKey) otherMonths();
@@ -3974,8 +3990,36 @@ function subscribeToBundles(ledgerId){
     const broken=fresh.some(t=>t._created?._methodName||t._updated?._methodName);
     if(!healed.has(key)&&arrived.has('meta'+ledgerId)&&(key===curKey||broken)){ healed.add(key); healBundleMonth(ledgerId,key,fresh,broken); }
   },err=>{ console.error(err); setSyncDot('err'); dataFailed(ledgerId); }));
+  // older months: only the bundles changed since this device last looked
+  const followOlder=async()=>{
+    if(!txSince[ledgerId]) await checkOldMonths(ledgerId,keys).catch(e=>console.warn('old months',e));
+    if(off||ledgerId!==currentLedgerId()) return;
+    unsubs.push(onSnapshot(query(collection(db,'ledgers',ledgerId,'meta'),where('at','>',new Date(txSince[ledgerId]||0))),snap=>{
+      if(ledgerId!==currentLedgerId()) return;
+      let hit=false, last=txSince[ledgerId]||0;
+      snap.docChanges().forEach(({type,doc:d})=>{
+        if(type==='removed'||d.metadata.hasPendingWrites||!d.id.startsWith('bundle-')) return; // this device's own change is already in the list
+        last=Math.max(last,d.data().at?.toMillis?.()||0);
+        const key=d.id.slice(7); if(!keys.includes(key)){ replaceMonth(ledgerId,key,bundleList(d,ledgerId)); hit=true; }
+      });
+      if(txSince[ledgerId]) txSince[ledgerId]=last;
+      if(hit){ saveTxLocalCache(ledgerId, txs, isLedgerFullyCached(ledgerId)); renderAll(); }
+    },err=>console.warn('older months',err)));
+  };
   listen(curKey); othersT=setTimeout(otherMonths,1500);
-  unsub=()=>{ clearTimeout(othersT); othersT=null; unsubs.forEach(f=>f()); };
+  unsub=()=>{ off=true; clearTimeout(othersT); othersT=null; unsubs.forEach(f=>f()); };
+}
+// Once per device: compare the older months it holds with the ledger (changes made before bundles carried a time)
+async function checkOldMonths(lid,live){
+  const held=[...new Set((txs||[]).map(t=>monthKeyOf(t.date)))].filter(k=>/^\d{4}-\d{2}$/.test(k)&&!live.includes(k)).sort();
+  if(held.length){
+    const snap=await getDocs(query(collection(db,'ledgers',lid,'meta'),where(documentId(),'>=','bundle-'+held[0]),where(documentId(),'<=','bundle-'+held.at(-1))));
+    if(snap.metadata.fromCache||lid!==currentLedgerId()) return; // offline: try again next time
+    const months=Object.fromEntries(snap.docs.map(d=>[d.id.slice(7),bundleList(d,lid)]));
+    held.forEach(k=>replaceMonth(lid,k,months[k]||[]));
+  }
+  txSince[lid]=1; saveTxLocalCache(lid, txs, isLedgerFullyCached(lid));
+  if(held.length) renderAll();
 }
 async function healBundleMonth(lid,key,fresh,broken=false){
   try{
@@ -3985,7 +4029,7 @@ async function healBundleMonth(lid,key,fresh,broken=false){
     const [y,m]=key.split('-').map(Number), end=`${key}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
     const snap=await getDocs(query(ledgerCol(),where('date','>=',`${key}-01`),where('date','<=',end)));
     const tx={}; snap.docs.forEach(d=>{ tx[d.id]=bundleRecord({...d.data(),ledgerId:lid}); });
-    await setDoc(bundleRef(lid,key),{tx,builtAt:serverTimestamp()});
+    await setDoc(bundleRef(lid,key),{tx,builtAt:serverTimestamp(),at:serverTimestamp()});
     console.info('bundle repaired',key,snap.size);
   }catch(e){ console.warn('bundle heal',e); }
 }
@@ -4537,6 +4581,15 @@ function renderByPersonCats(byPerson,monthKey=null){
 
 // Cache for full-year tx lists (keyed by "ledgerId:year")
 const _yearTxsCache={};
+// keep the loaded years in step with a change, so trend and by-person don't show old figures
+function syncYearCache(lid,drop,add=[]){
+  for(const k in _yearTxsCache) if(k.startsWith(lid+':')) _yearTxsCache[k]=sortTxList([..._yearTxsCache[k].filter(t=>!drop(t)),...add.filter(t=>String(t.date||'').startsWith(k.slice(lid.length+1)))]);
+}
+function replaceMonth(lid,key,fresh){
+  const ids=new Set(fresh.map(t=>t.id)), drop=t=>monthKeyOf(t.date)===key||ids.has(t.id);
+  txs=sortTxList([...(txs||[]).filter(t=>!drop(t)),...fresh]);
+  syncYearCache(lid,drop,fresh);
+}
 async function ensureYearTxs(year){
   const key=`${currentLedgerId()}:${year}`;
   if(_yearTxsCache[key]) return _yearTxsCache[key];
@@ -4612,11 +4665,11 @@ function bundleRecord(rec){ const r={...rec}; delete r.id; return stripUndefined
 function bundlePut(lid,id,rec){
   const key=monthKeyOf(rec.date); if(!usesBundles(lid)||!/^\d{4}-\d{2}$/.test(key)) return;
   const ref=bundleRef(lid,key), val=bundleRecord(rec);
-  fire(updateDoc(ref,new FieldPath('tx',id),val).catch(()=>setDoc(ref,{tx:{[id]:val}},{merge:true})),'bundle');
+  fire(updateDoc(ref,new FieldPath('tx',id),val,'at',serverTimestamp()).catch(()=>setDoc(ref,{tx:{[id]:val},at:serverTimestamp()},{merge:true})),'bundle');
 }
 function bundleDel(lid,id,date){
   const key=monthKeyOf(date); if(!usesBundles(lid)||!/^\d{4}-\d{2}$/.test(key)) return;
-  fire(updateDoc(bundleRef(lid,key),new FieldPath('tx',id),deleteField()).catch(()=>{}),'bundle');
+  fire(updateDoc(bundleRef(lid,key),new FieldPath('tx',id),deleteField(),'at',serverTimestamp()).catch(()=>{}),'bundle');
 }
 const bundleList=(snapDoc,lid)=>Object.entries(snapDoc.data({serverTimestamps:'estimate'})?.tx||{}).map(([id,r])=>({id,...r,ledgerId:lid}));
 // all records for these months, from bundles (one read per month)
@@ -4633,7 +4686,7 @@ async function rebuildBundles(lid,all){
   const existing=(await getDocs(query(collection(db,'ledgers',lid,'meta'),where(documentId(),'>=','bundle-0000-00'),where(documentId(),'<=','bundle-9999-99')))).docs.map(d=>d.id.slice(7));
   let batch=writeBatch(db), n=0;
   const flush=async()=>{ if(n){ await batch.commit(); batch=writeBatch(db); n=0; } };
-  for(const [k,tx] of Object.entries(byMonth)){ batch.set(bundleRef(lid,k),{tx,builtAt:serverTimestamp()}); if(++n>=200) await flush(); }
+  for(const [k,tx] of Object.entries(byMonth)){ batch.set(bundleRef(lid,k),{tx,builtAt:serverTimestamp(),at:serverTimestamp()}); if(++n>=200) await flush(); }
   for(const k of existing) if(!byMonth[k]){ batch.delete(bundleRef(lid,k)); if(++n>=200) await flush(); }
   await flush();
   cfg.bundlesReady={...(cfg.bundlesReady||{}),[lid]:Date.now()}; saveCfg();
