@@ -698,6 +698,7 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-scroll::-webkit-scrollbar{display:none}
 .trend-svg{display:block}
 .trend-svg .t-grid{stroke:rgba(var(--ov),.06);stroke-width:1}
+.trend-svg .t-zero{stroke:rgba(var(--ov),.22);stroke-width:1}
 .trend-svg .t-line{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .trend-svg .t-area{fill:url(#trendFill)}
 .trend-svg .t-pt{fill:var(--bg);stroke:var(--accent);stroke-width:2}
@@ -707,7 +708,7 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-svg .t-lbl{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-3);letter-spacing:.5px}
 .trend-svg .t-lbl.sel{fill:var(--text)}
 .trend-svg .t-yr{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-2);letter-spacing:.8px}
-.trend-svg .t-val{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-2)}
+.trend-svg .t-val{paint-order:stroke;stroke:var(--surface-solid);stroke-width:3px;stroke-linejoin:round;font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-2)}
 .trend-svg .t-val.sel{fill:var(--accent-ink);font-weight:700}
 .trend-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:.5px solid var(--sep)}
 .trend-sel .m{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-2)}
@@ -1234,6 +1235,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 .fchips{row-gap:13px!important}
 .person-avatar{color:var(--text)!important}
 :root[data-theme="light"] .trend-12 .n{color:var(--text)!important}
+:root .trend-12 .n.neg.neg{color:var(--red)!important}
 .key-field :is(input,textarea)::placeholder{color:var(--text-2)!important;opacity:1}
 .empty-hint{padding:18px 24px;text-align:center;font-size:var(--fs-body);line-height:1.6;color:var(--text-2)}
 .empty-hint b{display:block;color:var(--text);font-weight:600}
@@ -1245,11 +1247,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 body.trip #page-summary.active~#bar-summary{display:none!important}
 body.trip #page-summary>.page-scroll{padding-top:14px}
 /* income left in this work period: one row per person */
-.pay-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pay-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0;font-size:var(--fs-small);color:var(--text-2)}
-.pay-top b{font-weight:600}
-.pay-top span{color:var(--accent-ink)}
-.pay-wait{font-size:var(--fs-small);color:var(--text-2)}
 .pay-row{padding:12px 16px}
 .pay-row+.pay-row{border-top:.5px solid var(--sep)}
 .pay-hd{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:var(--fs-small);color:var(--text-2)}
@@ -1762,7 +1759,7 @@ body::after{content:'';display:block;height:1px}
 /* summary category bars: even rhythm, longer bars, amounts snug to the right */
 .card:has(> :is(.bp-row,.pie-list)){padding:4px 0}
 .card:has(> .trend-sel){padding:0}
-.card:has(> .trend-sel):has(> .bp-row){padding-bottom:4px}
+.card:has(> .trend-sel):has(> :is(.bp-row,.pie-list)){padding-bottom:4px}
 .trend-sel+.bp-row{margin-top:4px}
 .bp-row{padding:6px 16px!important;gap:12px}
 .bp-row .cat-swatch{display:none}
@@ -2557,7 +2554,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.11';
+window.APP_VER='v1.12';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4305,24 +4302,26 @@ function tripDates(count){
 // Pay still to come from a recurring rule counts too (exp marks who has some) ──
 const perMonthOf={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
 const monthEnd=key=>key+'-'+String(daysIn(+key.slice(0,4),+key.slice(5,7))).padStart(2,'0');
-const incomeOfMonth=key=>incomeBetween(key+'-01',monthEnd(key));
-// expected: also the pay still to come. from: the first day each person's pay covers
-function incomeBetween(s,e,expected=true){
-  const lid=currentLedgerId(), out={inc:{},exp:{},from:{}};
+// Two months before the first income: earlier records can't matter to it
+function firstIncomeDay(){
+  const lid=currentLedgerId();
+  return [...Object.entries(statsForLedger(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),
+    ...activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false).map(r=>r.workStart||r.nextDue)].filter(Boolean).sort()[0];
+}
+function incomeOfMonth(key){
+  const lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), out={inc:{},exp:{}};
   const rules=activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false);
-  // nothing earlier than two months before the first income: no need to look for its records
-  const first=[...Object.entries(statsForLedger(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),...rules.map(r=>r.workStart||r.nextDue)].filter(Boolean).sort()[0];
-  if(!first||monthKeyOf(e)<monthKeyOf(first)) return out;
+  const first=firstIncomeDay(); if(!first||key<monthKeyOf(first)) return out;
   const lo=daysAfter(s,-31), begin=first.slice(0,7)+'-01';
   if(!recordsBetween(lo>begin?lo:begin,daysAfter(e,62))) return null;
   const part=w=>{ const a=w.s>s?w.s:s, b=w.e<e?w.e:e; return a>b?0:(dayDiff(a,b)+1)/(dayDiff(w.s,w.e)+1); };
-  const add=(pid,v,w,due)=>{ v*=part(w); if(v&&isSummaryMemberId(pid)){ out.inc[pid]=(out.inc[pid]||0)+v; if(due) out.exp[pid]=true; const a=w.s>s?w.s:s; if(!out.from[pid]||a<out.from[pid]) out.from[pid]=a; } };
+  const add=(pid,v,due)=>{ if(v&&isSummaryMemberId(pid)){ out.inc[pid]=(out.inc[pid]||0)+v; if(due) out.exp[pid]=true; } };
   // income without a work period counts on the day it came in
-  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid) add(t.toPersonId,Number(t.baseAmount||0),workOf(t)||{s:t.date,e:t.date}); });
-  if(expected) rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
+  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid) add(t.toPersonId,Number(t.baseAmount||0)*part(workOf(t)||{s:t.date,e:t.date})); });
+  rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
     for(let k=0;d&&k<60&&ruleCanOccur(r,d,done);k++){
       const w=r.workStart&&r.workDue?ruleWork(r,ruleNth(r,d)):{s:d,e:d}; if(w.s>e) break;
-      add(r.toPersonId,(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1),w,true); done++; d=addPeriod(d,r.freq,r.anchorDay);
+      add(r.toPersonId,(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1)*part(w),true); done++; d=addPeriod(d,r.freq,r.anchorDay);
     } });
   return out;
 }
@@ -4330,51 +4329,42 @@ function incomeBetween(s,e,expected=true){
 const _payLoads=new Map();
 function recordsBetween(from,to){
   const lid=currentLedgerId(), today=isoDate(), a=monthKeyOf(from), b=monthKeyOf(to<today?to:today), have={}, key=[lid,a,b].join();
-  if(_payLoads.get(key)==='done') return true;
+  // a load that covers these months serves them too
+  const covered=[..._payLoads].filter(([k])=>{ const [l,x,y]=k.split(','); return l===lid&&x<=a&&y>=b; }).map(([,v])=>v);
+  if(covered.includes('done')) return true;
   txs.forEach(t=>{ if(t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid){ const k=monthKeyOf(t.date); have[k]=(have[k]||0)+1; } });
   if(Object.entries(statsForLedger(lid).month||{}).every(([k,m])=>k<a||k>b||(have[k]||0)>=Number(m.count||0))) return true;
-  if(db&&!_payLoads.has(key)){ _payLoads.set(key,'busy');
-    const go=()=>loadTxRange(a+'-01',monthEnd(b)).then(()=>{ if(lid!==currentLedgerId()) return _payLoads.delete(key); _payLoads.set(key,'done'); renderSummary(); }).catch(e=>{ _payLoads.delete(key); console.warn('pay load',e); });
+  if(db&&!covered.length){ _payLoads.set(key,'busy');
+    const go=()=>loadTxRange(a+'-01',monthEnd(b)).then(()=>{ if(lid!==currentLedgerId()) return _payLoads.delete(key); _payLoads.set(key,'done'); statsMode==='year'?keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }):renderSummary(); }).catch(e=>{ _payLoads.delete(key); console.warn('pay load',e); });
     setTimeout(go,a>=monthKeyOf(daysAfter(today,-62))?3000:0); } // the months around this one normally arrive by themselves
   return false;
 }
-// What each main member has left of the month's income, after their share of spending and of the recurring expenses still due.
-// Tapped: what they saved over the whole year.
-let payYear=false;
-window.togglePayYear=()=>{ payYear=!payYear; renderSummary(); };
-const payHead=(p,over,label,v)=>`<div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><em>${over?(_zh()?'超支':'Over by'):label}</em><strong>${fmtBase(Math.abs(v))}</strong></div>`;
+// What each main member has left of a month's income, after their share of spending and of the recurring expenses still due.
+// null: records still loading. The month page and Trend both read it, so they always agree.
+function monthLeft(key){
+  const r=incomeOfMonth(key); if(!r) return null;
+  const today=isoDate(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), still=recurringLeft(s,e);
+  const spent=txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=s&&t.date<=e);
+  return Object.fromEntries(visiblePeople().filter(p=>isSummaryMemberId(p.id)).map(p=>{
+    const sum=list=>list.reduce((a,t)=>a+personShare(t,p.id),0), got=r.inc[p.id]||0;
+    const used=sum(spent.filter(t=>t.date<=today)), rec=sum(spent.filter(t=>t.date>today))+sum(still);
+    return [p.id,{got,used,rec,exp:!!r.exp[p.id],left:Math.round((got-used-rec)*100)/100}];
+  }));
+}
+const personShare=(t,pid)=>{ const u=t.usedByPersonIds||[]; return u.includes(pid)?Number(t.baseAmount||0)/u.length:0; };
 function payCard(key){
-  const today=isoDate(), z=_zh(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), y=key.slice(0,4);
+  const today=isoDate(), z=_zh(), s=key+'-01', e=monthEnd(key);
   if(s>today) return '';
-  const {inc,exp}=incomeOfMonth(key)||{inc:{}}, people=visiblePeople().filter(p=>inc[p.id]>=0.005); // null: records still loading
+  const all=monthLeft(key)||{}, people=visiblePeople().filter(p=>all[p.id]?.got>=0.005);
   if(!people.length) return '';
-  const spentIn=(a,b)=>txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=a&&t.date<=b);
-  const shareOf=(p,list)=>list.reduce((a,t)=>{ const u=t.usedByPersonIds||[]; return u.includes(p.id)?a+Number(t.baseAmount||0)/u.length:a; },0);
-  const month=z?`${+key.slice(5)}月`:new Date(s+'T00:00:00').toLocaleDateString('en-AU',{month:'long'}), year=z?`${y}年`:y, soFar=y===today.slice(0,4)?(z?'至今':' so far'):'';
-  const card=rows=>`<div class="card pay-card" role="button" tabindex="0" aria-label="${payYear?(z?'顯示本月尚餘':'Show the month'):(z?'顯示全年儲蓄':'Show the year')}" onclick="togglePayYear()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePayYear()}">
-    <div class="pay-top"><b>${payYear?year+soFar:month}</b><span>${payYear?month:(z?'全年':'Year')} ›</span></div>${rows}</div>`;
-  if(payYear){
-    const all=incomeBetween(y+'-01-01',y+'-12-31',false); // only pay that has come in
-    if(!all) return card(`<div class="pay-row pay-wait" role="status">${z?'載入中…':'Loading…'}</div>`);
-    const list=spentIn(y+'-01-01',y+'-12-31').filter(t=>t.date<=today);
-    return card(visiblePeople().filter(p=>all.inc[p.id]>=0.005||inc[p.id]>=0.005).map(p=>{
-      const got=all.inc[p.id]||0, from=all.from[p.id]; // spending from before their first pay was recorded would only distort it
-      if(!from) return `<div class="pay-row">${payHead(p,false,z?'已儲':'Saved',0)}<div class="pay-ft"><span>${z?'未有收入記錄':'No income received yet'}</span></div></div>`;
-      const used=shareOf(p,list.filter(t=>t.date>=from)), left=Math.round((got-used)*100)/100, over=left<0;
-      return `<div class="pay-row${over?' over':''}">${payHead(p,over,z?'已儲':'Saved',left)}
-      <div class="pay-bar"><span><i style="width:${Math.min(100,used/got*100).toFixed(1)}%"></i></span></div>
-      <div class="pay-ft"><span>${z?'收入':'Income'} <b>${fmtBase(got)}</b> · ${z?'支出':'Spent'} <b>${fmtBase(used)}</b></span>${from>y+'-01-01'?`<span>${z?`${+from.slice(5,7)}月${+from.slice(8)}日起`:`from ${dayRange(from,from)}`}</span>`:''}</div>
-    </div>`; }).join(''));
-  }
-  const spent=spentIn(s,e), still=recurringLeft(s,e), len=dayDiff(s,e)+1, days=Math.max(0,dayDiff(today,e)+1);
-  return card(people.map(p=>{
-    const got=inc[p.id], used=shareOf(p,spent.filter(t=>t.date<=today)), rec=shareOf(p,spent.filter(t=>t.date>today))+shareOf(p,still);
-    const left=Math.round((got-used-rec)*100)/100, over=left<0, pct=v=>Math.min(100,v/got*100).toFixed(1);
+  const len=dayDiff(s,e)+1, days=Math.max(0,dayDiff(today,e)+1);
+  return `<div class="card pay-card">${people.map(p=>{
+    const {got,used,rec,exp,left}=all[p.id], over=left<0, pct=v=>Math.min(100,v/got*100).toFixed(1);
     return `<div class="pay-row${over?' over':''}">
-      ${payHead(p,over,z?'尚餘':'Left',left)}
+      <div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><em>${over?(z?'超支':'Over by'):(z?'尚餘':'Left')}</em><strong>${fmtBase(Math.abs(left))}</strong></div>
       <div class="pay-bar"><span><i style="width:${pct(used)}%"></i>${rec>0.005?`<i class="due" style="width:${pct(rec)}%"></i>`:''}</span>${days?`<u style="left:${((len-days+.5)/len*100).toFixed(1)}%"></u>`:''}</div>
-      <div class="pay-ft"><span>${exp[p.id]?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(got)}</b>${rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(rec)}</b>`:''}</span><span>${!days?`${z?'已用':'Spent'} <b>${fmtBase(used)}</b>`:`${z?`剩 ${days} 日`:`${days} day${days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(left/days)}</b>`}`}</span></div>
-    </div>`; }).join(''));
+      <div class="pay-ft"><span>${exp?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(got)}</b>${rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(rec)}</b>`:''}</span><span>${!days?`${z?'已用':'Spent'} <b>${fmtBase(used)}</b>`:`${z?`剩 ${days} 日`:`${days} day${days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(left/days)}</b>`}`}</span></div>
+    </div>`; }).join('')}</div>`;
 }
 // A page with nothing in it says what to do next
 function emptyHint(title,hint){ return `<div class="card empty-hint"><b>${title}</b>${isLedgerArchived()?'':hint}</div>`; }
@@ -4545,13 +4535,19 @@ function prev3MonthKeys(monthKey){
 }
 // ── Categories as bars or as a ring ── the choice is kept on this phone and also applies to By person and travel ledgers
 let summaryChart=localStorage.getItem('summary-chart')==='pie'?'pie':'bar';
-window.setSummaryChart=function(v){ summaryChart=v; localStorage.setItem('summary-chart',v); window._barsAnim=true; renderSummary(); };
+window.setSummaryChart=function(v){ summaryChart=v; localStorage.setItem('summary-chart',v); window._barsAnim=true; statsMode==='year'?keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }):renderSummary(); };
 // leave out rent / split by person: two icons on one grey base; one that is on opens up to show its name
 let _viewFx=''; // the one just tapped, so only that one moves
 function viewToggles(rent=true){
   const z=_zh(), fx=_viewFx; _viewFx='';
   const b=(key,on,fn,label,d)=>`<button class="vt-b${on?' on':''}${fx===key?' fx':''}" onclick="${fn}()" aria-label="${label}" aria-pressed="${on}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span class="vt-l"><span>${label}</span></span></button>`;
   return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>')}</div>`;
+}
+// One month's categories as bars (against the average of the 3 months before) or as a pie
+function catCardRows(cats,key){
+  if(summaryChart==='pie') return pieBlock(cats.map(([id,v])=>[id,Number(v)]));
+  const st=statsForLedger(currentLedgerId()), before=prev3MonthKeys(key);
+  return cats.map(([id,v])=>budgetRow(id,Number(v),before.reduce((a,k)=>a+Number(st.month?.[k]?.cats?.[id]||0),0)/3)).join('');
 }
 function chartToggle(){
   const z=_zh(), b=(v,label,d)=>`<button class="seg-btn${summaryChart===v?' active':''}" aria-label="${label}" aria-pressed="${summaryChart===v}" onclick="segGo(this,()=>setSummaryChart('${v}'))"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`;
@@ -6828,13 +6824,7 @@ function renderSummary(){
       }
     } else {
       html+=`<div class="card">`;
-      if(summaryChart==='pie') html+=pieBlock(cats.map(([id,v])=>[id,Number(v)]));
-      const bst=statsForLedger(currentLedgerId());
-      const bkeys=prev3MonthKeys(`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`);
-      if(summaryChart!=='pie') cats.forEach(([catId,amt])=>{
-        const bud=bkeys.reduce((a,k)=>a+Number(bst.month?.[k]?.cats?.[catId]||0),0)/3;
-        html+=budgetRow(catId,Number(amt),bud);
-      });
+      html+=catCardRows(cats,mKey);
       html+=`</div>`;
     }
   }
@@ -7395,6 +7385,7 @@ function smoothPath(pts){
   return d;
 }
 function shortNum(v){
+  if(v<0) return '−'+shortNum(-v);
   if(v>=10000) return (v/1000).toFixed(v>=100000?0:1)+'k';
   return Math.round(v).toLocaleString('en-US');
 }
@@ -7459,35 +7450,39 @@ function lineChart(id, months, series, opts={}){
   const {COL,H,TOP,BOT,PADX}=TC;
   const W=PADX*2+COL*(months.length-1);
   const proj=opts.proj;
-  const max=Math.max(1,...series.flatMap(s=>s.vals.map(v=>Number(v)||0)),proj?proj.val:0)*1.08;
-  const yOf=v=>+(TOP+(1-(Number(v)||0)/max)*(H-TOP-BOT)).toFixed(1);
+  const all=[...series.flatMap(s=>s.vals.map(v=>Number(v)||0)),proj?proj.val:0];
+  const max=Math.max(1,...all)*1.08, min=Math.min(0,...all), low=min<0?min-(max-min)*.19:0; // below zero: leave room for the labels under the line
+  const yOf=v=>+(TOP+(1-((Number(v)||0)-low)/(max-low))*(H-TOP-BOT)).toFixed(1), y0=yOf(0);
   const xOf=i=>PADX+i*COL;
   const gid='g-'+id;
   let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-    <defs>${series.filter(s=>s.area).map((s,k)=>`<linearGradient id="${gid}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".26"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
-    <line class="t-grid" x1="0" x2="${W}" y1="${H-BOT}" y2="${H-BOT}"/>`;
+    <defs>${series.filter(s=>s.area).map((s,k)=>low?`<linearGradient id="${gid}-${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="${H-BOT}"><stop offset="0" stop-color="${s.color}" stop-opacity=".26"/><stop offset="${((y0-TOP)/(H-TOP-BOT)).toFixed(3)}" stop-color="${s.color}" stop-opacity=".04"/><stop offset="1" stop-color="${s.color}" stop-opacity=".26"/></linearGradient>`:`<linearGradient id="${gid}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".26"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
+    <line class="t-grid" x1="0" x2="${W}" y1="${H-BOT}" y2="${H-BOT}"/>${low?`<line class="t-zero" x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`:''}`;
   months.forEach((x,i)=>{ if(x.key===trendSel) svg+=`<rect class="t-sel-bar" x="${xOf(i)-COL/2+1}" y="8" width="${COL-2}" height="${H-16}" rx="12"/>`; });
   // average line for months in view (positioned by syncAvg on scroll)
   if(opts.avg) svg+=`<g class="t-avg" id="${id}-avg"><line x1="0" x2="${W}" y1="0" y2="0" style="stroke:rgba(var(--ov),.28)" stroke-dasharray="2 5" stroke-width="1.2"/><rect class="t-avg-bg" x="0" y="0" width="0" height="16" rx="8"/><text class="t-avg-lbl" x="0" y="-6" text-anchor="middle"></text></g>`;
+  let labels=''; // on top of every line, so a minus sign is never hidden
   series.forEach((s,k)=>{
-    const pts=s.vals.map((v,i)=>[xOf(i),yOf(v)]);
+    const pts=s.vals.map((v,i)=>v==null?null:[xOf(i),yOf(v)]).filter(Boolean); if(!pts.length) return;
     const line=smoothPath(pts);
-    if(s.area) svg+=`<path class="t-areaf" d="${line} L${pts[pts.length-1][0]},${H-BOT} L${pts[0][0]},${H-BOT} Z" fill="url(#${gid}-${series.filter(z=>z.area).indexOf(s)})"/>`;
+    if(s.area) svg+=`<path class="t-areaf" d="${line} L${pts[pts.length-1][0]},${y0} L${pts[0][0]},${y0} Z" fill="url(#${gid}-${series.filter(z=>z.area).indexOf(s)})"/>`;
     svg+=`<path ${s.dash?'':'class="t-draw" pathLength="1"'} d="${line}" fill="none" stroke="${s.color}" stroke-width="${s.w||2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''} opacity="${s.op||1}"/>`;
     if(s.points!==false) s.vals.forEach((v,i)=>{
+      if(v==null) return;
       const sel=months[i].key===trendSel;
       svg+=`<circle cx="${xOf(i)}" cy="${yOf(v)}" r="${sel?5:3.2}" fill="${sel?s.color:'var(--bg)'}" stroke="${sel?'var(--bg)':s.color}" stroke-width="2"/>`;
-      if(s.labels&&Number(v)>0) svg+=`<text class="t-val${sel?' sel':''}" x="${xOf(i)}" y="${yOf(v)-11}" text-anchor="middle" ${sel?`style="fill:color-mix(in srgb,${s.color} 50%,var(--text))"`:''}>${shortNum(v)}</text>`;
+      if(s.labels&&(Number(v)>0||opts.signed)) labels+=`<text class="t-val${sel?' sel':''}" x="${xOf(i)}" y="${v<0&&!(proj&&i===months.length-1&&proj.val<v)?yOf(v)+18:yOf(v)-11}" text-anchor="middle" ${sel?`style="fill:color-mix(in srgb,${s.color} 50%,var(--text))"`:''}>${shortNum(v)}</text>`;
     });
   });
   if(proj&&months.length>1){
     const i=months.length-1, base=series[0];
-    const x0=xOf(i-1), y0=yOf(base.vals[i-1]), x1=xOf(i), y1=yOf(proj.val), yc=yOf(base.vals[i]);
-    svg+=`<g class="t-proj"><path d="M${x0},${y0} L${x1},${y1}" fill="none" stroke="${base.color}" stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round" opacity=".9"/>
+    const from=base.vals[i-1]!=null, x0=xOf(i-1), yp=yOf(base.vals[i-1]), x1=xOf(i), y1=yOf(proj.val), yc=yOf(base.vals[i]);
+    svg+=`<g class="t-proj">${from?`<path d="M${x0},${yp} L${x1},${y1}" fill="none" stroke="${base.color}" stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round" opacity=".9"/>`:''}
       <line x1="${x1}" x2="${x1}" y1="${yc}" y2="${y1}" stroke="${base.color}" stroke-width="1" stroke-dasharray="2 4" opacity=".5"/>
       <circle cx="${x1}" cy="${y1}" r="4" fill="var(--bg)" stroke="${base.color}" stroke-width="1.6" stroke-dasharray="2 2"/>
-      <text class="t-val" x="${x1}" y="${y1-10}" text-anchor="middle" style="fill:color-mix(in srgb,${base.color} 50%,var(--text))">~${shortNum(proj.val)}</text></g>`;
+      <text class="t-val" x="${x1}" y="${y1>yc&&y1+17<H-BOT?y1+17:y1-10}" text-anchor="middle" style="fill:color-mix(in srgb,${base.color} 50%,var(--text))">~${shortNum(proj.val)}</text></g>`;
   }
+  svg+=labels;
   months.forEach((x,i)=>{
     const sel=x.key===trendSel;
     svg+=`<text class="t-lbl${sel?' sel':''}" x="${xOf(i)}" y="${H-BOT+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
@@ -7496,7 +7491,7 @@ function lineChart(id, months, series, opts={}){
   });
   svg+=`</svg>`;
   window._trendCharts=window._trendCharts||{};
-  window._trendCharts[id]={avgVals:opts.avg||null, yOf, W, n:months.length};
+  window._trendCharts[id]={avgVals:opts.avg||null, yOf, W, n:months.length, signed:opts.signed};
   return svg;
 }
 // Per bill type: daily rate from the last 90 days of its bill periods, used for any month (or part of one) not yet billed
@@ -7619,7 +7614,7 @@ function syncAvg(sc){
   if(!c.avgVals) return;
   const g=document.getElementById(id+'-avg'); if(!g) return;
   const vals=c.avgVals.slice(from,to+1).filter((v,k)=>v!=null);
-  const used=vals.filter(v=>v>0);
+  const used=c.signed?vals:vals.filter(v=>v>0);
   if(!used.length){ g.style.display='none'; return; }
   g.style.display='';
   const avg=used.reduce((a,b)=>a+b,0)/used.length;
@@ -7694,6 +7689,9 @@ function renderTrend(body){
       <div class="trend-scroll" data-chart="tc-cat">${snapMarks(months.length)}${lineChart('tc-cat',months,[{vals:cv,color:col,area:true,labels:true}],{proj:cp?{val:cp}:null,avg:cv.map((v,i)=>i===months.length-1?null:v)})}</div>`;
   }
 
+  // ── left over each month, per person: the same figure as on the month page ──
+  const balHtml=trendBalanceHtml(months,sel,selIdx,curData);
+
   // ── bills (Utilities, spread over each bill's period) ──
   const years=[...new Set(months.map(x=>x.y))];
   const byYear={}; years.forEach(y=>{ byYear[y]=utilityMonthlyBreakdownForYear(y); });
@@ -7725,7 +7723,7 @@ function renderTrend(body){
     <div class="hero-num">${fmtBase(sum12)}</div>
     <div class="hero-sub"><span></span><span class="hero-tag">${cnt12} records</span></div>
   </div>
-  <div class="summary-tools">${viewToggles()}</div>
+  <div class="summary-tools">${chartToggle()}${viewToggles()}</div>
   <div class="card trend-card">
     <div class="trend-head"><span class="eyebrow" style="color:var(--text-2)">Monthly spending</span><span class="trend-key"><span><i class="k-dash"></i>avg in view</span>${projAll?`<span><i class="k-dot"></i>projected</span>`:''}</span></div>
     <div class="trend-scroll" data-chart="tc-all">${overall}${snapMarks(months.length)}</div>
@@ -7737,15 +7735,17 @@ function renderTrend(body){
 </div>
       <button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button>
     </div>
-    ${summaryCatByPerson?'':cats.map(([catId,amt])=>`<div class="cat-bar-row bp-row summary-click" onclick="goMonthFromYearView(${sel.y},${sel.m})"><div class="cat-name">${catIcon(catId,true)} ${catName(catId)}</div><div class="cat-val bp-val" style="margin-left:auto">${fmtBase(amt)}</div></div>`).join('')||`<div style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`}
+    ${summaryCatByPerson?'':!cats.length?`<div style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`:catCardRows(cats,sel.key)}
   </div>
   ${summaryCatByPerson?trendByPersonHtml(sel):''}
   <div class="sec-label">By category</div>
   <div class="card trend-card">${catHtml}</div>
+  ${balHtml}
   <div class="sec-label">Bills</div>
   <div class="card trend-card">${billHtml}</div>`;
   body.innerHTML=html;
   window._trendAnim=false;
+  segThumb(body.querySelector('.chart-seg'),false);
   flipHeroNum(body,`${currentLedgerId()}|trend|${summaryExcludeRent}`);
   const scs=[...document.querySelectorAll('.trend-scroll')];
   const {COL,PADX}=TC;
@@ -7758,6 +7758,25 @@ function renderTrend(body){
   wireTrendScroll();
 }
 window.selectTrendCat=function(id){ keepTrendAnchor(()=>{ trendCat=id; window._trendKeepScroll=true; renderSummary(); }); };
+let trendBal=null;
+window.selectTrendBal=function(id){ keepTrendAnchor(()=>{ trendBal=id; window._trendKeepScroll=true; renderSummary(); }); };
+function trendBalanceHtml(months,sel,selIdx,curData){
+  const z=_zh(), wrap=h=>`<div class="sec-label">${z?'結餘':'Savings'}</div><div class="card trend-card">${h}</div>`;
+  const first=firstIncomeDay(); if(!first) return ''; // no income in this ledger
+  const from=monthKeyOf(first), cur=months[months.length-1].key;
+  const wait=()=>wrap(`<div role="status" style="padding:18px 16px;color:var(--text-2);font-size:var(--fs-body)">${z?'載入中…':'Loading…'}</div>`);
+  if(from<=cur&&!recordsBetween(from+'-01',cur+'-28')) return wait(); // one load for all the months
+  const rows=months.map(x=>x.key<from?{}:monthLeft(x.key)); if(rows.some(x=>!x)) return wait();
+  const people=visiblePeople().filter(p=>rows.some(x=>x[p.id]?.got>=0.005)); if(!people.length) return '';
+  const p=people.find(x=>x.id===trendBal)||people[0], col=personColor(p.id);
+  const start=rows.findIndex(x=>x[p.id]?.got>=0.005), vals=rows.map((x,i)=>i<start?null:x[p.id].left); // starts with their first pay
+  const last=vals.slice(-12).filter(v=>v!=null), sum=last.reduce((a,b)=>a+b,0), now=rows[rows.length-1][p.id];
+  const spend=projectCurrent(now?.used||0,curData,cur,t=>personShare(t,p.id));
+  const box=(k,v)=>`<div><span class="k">${k}</span><span class="n${v<0?' neg':''}">${v==null?'—':fmtBase(v)}</span></div>`;
+  return wrap(`<div class="trend-chips tc-cats">${people.map(x=>`<button class="tc-chip${x===p?' sel':''}" onclick="selectTrendBal('${x.id}')" style="--cc:${personColor(x.id)}">${ic('user')}<span>${escapeHtml(x.name)}</span></button>`).join('')}</div>
+      <div class="trend-12">${box('12-mo total',sum)}${box('Avg / month',last.length?sum/last.length:null)}${box(monYr(sel.m,sel.y),vals[selIdx])}</div>
+      <div class="trend-scroll" data-chart="tc-bal">${snapMarks(months.length)}${lineChart('tc-bal',months,[{vals,color:col,area:true,labels:true}],{signed:true,proj:spend==null||vals[vals.length-1]==null?null:{val:now.got-spend},avg:vals.map((v,i)=>i===months.length-1?null:v)})}</div>`);
+}
 function trendByPersonHtml(sel){
   const fromStats=pcFromStats([sel.key]);
   if(fromStats) return renderByPersonCats(Object.fromEntries(Object.entries(fromStats).map(([pid,cats])=>[pid,withoutTravel(cats)])),sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
