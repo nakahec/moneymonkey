@@ -1252,6 +1252,24 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 /* travel ledger: no Month/Trend slider or month arrows */
 body.trip #page-summary.active~#bar-summary{display:none!important}
 body.trip #page-summary>.page-scroll{padding-top:14px}
+/* income left in this work period: one row per person */
+.pay-row{padding:12px 16px}
+.pay-row+.pay-row{border-top:.5px solid var(--sep)}
+.pay-hd{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:var(--fs-small);color:var(--text-2)}
+.pay-hd .person-avatar{width:24px;height:24px;font-size:12px;flex:none}
+.pay-hd b{font-size:var(--fs-body);font-weight:700;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pay-hd em{font-style:normal;margin-left:auto}
+.pay-hd strong{font-family:var(--num);font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.pay-bar{position:relative;height:6px;margin:9px 0 8px;border-radius:3px;background:rgba(var(--ov),.09)}
+.pay-bar span{position:absolute;inset:0;border-radius:3px;overflow:hidden;display:flex}
+.pay-bar i{height:100%;flex:none;background:var(--pay-c,var(--accent))}
+.pay-bar i.due{background:repeating-linear-gradient(135deg,var(--pay-c,var(--accent)) 0 2px,transparent 2px 5px);opacity:.75}
+.pay-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--text)}
+.pay-ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:var(--fs-small);color:var(--text-2)}
+.pay-ft span{white-space:nowrap}
+.pay-ft b{font-family:var(--num);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.pay-row.over{--pay-c:var(--red)}
+.pay-row.over :is(em,strong){color:var(--red)}
 .trip-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.10);overflow:hidden}
 .trip-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .trip-hero .hero-sub{border-top:none}
@@ -2264,6 +2282,13 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
           <label class="form-label" data-ic="calendar">Date</label>
           <input type="date" class="form-control" id="d-tr-date" onchange="onTxDateChange('transfer')" oninput="onTxDateChange('transfer')">
         </div>
+        <div class="form-row utility-period-row" id="d-work-row">
+          <label class="form-label" data-ic="calendarRange" data-zh="工作期">Work period</label>
+          <div class="utility-period-inputs">
+            <input type="date" class="form-control" id="d-work-start" aria-label="Work period start" onchange="onWorkChange(true)" oninput="onWorkChange(true)">
+            <input type="date" class="form-control" id="d-work-end" aria-label="Work period end" onchange="onWorkChange()" oninput="onWorkChange()">
+          </div>
+        </div>
       </div>
       <div class="sheet-inner">
         <div class="form-row remark-row">
@@ -2535,7 +2560,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.97';
+window.APP_VER='v1.9.98';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4235,6 +4260,54 @@ function tripDates(count){
   const f=d=>{ const x=new Date(d+'T00:00:00'); return x.toLocaleDateString(_zh()?'zh-HK':'en-AU',{day:'numeric',month:'short'}); }, a=days[0], b=days[days.length-1];
   return !a?'':a===b?f(a):`${f(a)} – ${f(b)}`;
 }
+// ── Income left: what a person earns for the work period they are in, less their share of spending on those days ──
+const perMonthOf={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
+function payPeriod(pid){
+  const lid=currentLedgerId(), today=isoDate(), here=t=>t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid;
+  const baseOf=(r,d)=>(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1);
+  const mine=txs.filter(t=>t.type==='income'&&t.toPersonId===pid&&here(t));
+  const rules=activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.toPersonId===pid&&r.active!==false);
+  // the main pay (the most a month) sets the period; without one, the latest period on record does
+  const main=rules.filter(r=>r.workStart&&r.workDue).sort((a,b)=>baseOf(b,today)*(perMonthOf[b.freq]||1)-baseOf(a,today)*(perMonthOf[a.freq]||1))[0];
+  let w=null;
+  if(main){ let n=ruleNth({...main,workDue:main.workStart,anchorDay:Number(main.workStart.slice(8,10))},today)+1; do w=ruleWork(main,n--); while(w.s>today); }
+  else w=mine.map(workOf).filter(x=>x&&x.s<=today).sort((a,b)=>b.s.localeCompare(a.s))[0];
+  if(!w||w.e<daysAfter(today,-62)) return null;
+  const inW=d=>d>=w.s&&d<=w.e, sum=(list,f)=>list.reduce((a,x)=>a+f(x),0);
+  const got=sum(mine.filter(t=>inW((workOf(t)||{s:t.date}).s)),t=>Number(t.baseAmount||0)); // income without a work period counts on the day it came in
+  let due=0; // pay for this period that is still to come
+  rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
+    for(let k=0;d&&k<60&&ruleCanOccur(r,d,done);k++){ const s=r.workStart&&r.workDue?ruleWork(r,ruleNth(r,d)).s:d; if(s>w.e) break; if(inW(s)) due+=baseOf(r,d); done++; d=addPeriod(d,r.freq,r.anchorDay); } });
+  if(got+due<0.005) return null;
+  const share=t=>{ const u=t.usedByPersonIds||[]; return u.includes(pid)?Number(t.baseAmount||0)/u.length:0; };
+  const spent=txs.filter(t=>t.type==='expense'&&here(t)&&inW(String(t.date||'')));
+  const used=sum(spent.filter(t=>t.date<=today),share), rec=sum(spent.filter(t=>t.date>today),share)+sum(recurringLeft(w.s,w.e),share);
+  return {...w,inc:got+due,expected:due>0.005,used,rec,left:Math.round((got+due-used-rec)*100)/100,days:Math.max(0,dayDiff(today,w.e)+1),len:dayDiff(w.s,w.e)+1};
+}
+// Every record since this day is on the phone; if not, fetch them once
+const _payLoads=new Map();
+function recordsSince(from){
+  const lid=currentLedgerId(), a=monthKeyOf(from), today=isoDate(), b=monthKeyOf(today), have={}, key=lid+a;
+  if(_payLoads.get(key)==='done') return true;
+  txs.forEach(t=>{ if(t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid){ const k=monthKeyOf(t.date); have[k]=(have[k]||0)+1; } });
+  if(Object.entries(statsForLedger(lid).month||{}).every(([k,m])=>k<a||k>b||(have[k]||0)>=Number(m.count||0))) return true;
+  if(db&&!_payLoads.has(key)){ _payLoads.set(key,'busy'); // the months around this one normally arrive by themselves
+    setTimeout(()=>loadTxRange(a+'-01',today).then(()=>{ _payLoads.set(key,'done'); if(lid===currentLedgerId()) renderSummary(); }).catch(e=>{ _payLoads.delete(key); console.warn('pay load',e); }),3000); }
+  return false;
+}
+function payCard(){
+  const lid=currentLedgerId(), z=_zh(), since=daysAfter(isoDate(),-62);
+  if(isLedgerArchived()||!(activeRules().some(r=>r.ledgerId===lid&&r.type==='income')||txs.some(t=>t.type==='income')||hasIncome(incomeFromStats()))||!recordsSince(since)) return '';
+  const rows=visiblePeople().filter(p=>isSummaryMemberId(p.id)).map(p=>({p,w:payPeriod(p.id)})).filter(x=>x.w&&(x.w.s>=since||recordsSince(x.w.s)));
+  if(!rows.length) return '';
+  return `<div class="card pay-card">${rows.map(({p,w})=>{
+    const over=w.left<0, pct=v=>Math.min(100,v/w.inc*100).toFixed(1);
+    return `<div class="pay-row${over?' over':''}">
+      <div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><span>${dayRange(w.s,w.e)}</span><em>${over?(z?'超支':'Over by'):(z?'尚餘':'Left')}</em><strong>${fmtBase(Math.abs(w.left))}</strong></div>
+      <div class="pay-bar"><span><i style="width:${pct(w.used)}%"></i>${w.rec>0.005?`<i class="due" style="width:${pct(w.rec)}%"></i>`:''}</span>${w.days?`<u style="left:${((w.len-w.days+.5)/w.len*100).toFixed(1)}%"></u>`:''}</div>
+      <div class="pay-ft"><span>${w.expected?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(w.inc)}</b>${w.rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(w.rec)}</b>`:''}</span><span>${!w.days?(z?'已完結':'Ended'):`${z?`剩 ${w.days} 日`:`${w.days} day${w.days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(w.left/w.days)}</b>`}`}</span></div>
+    </div>`; }).join('')}</div>`;
+}
 // A page with nothing in it says what to do next
 function emptyHint(title,hint){ return `<div class="card empty-hint"><b>${title}</b>${isLedgerArchived()?'':hint}</div>`; }
 function renderTrip(body){
@@ -5082,6 +5155,7 @@ function openAddFlow(editId=null,fromFab=false){
       utilityPeriodStart:tx.utilityPeriodStart||'',
       utilityPeriodEnd:tx.utilityPeriodEnd||'',
       utilitySub:tx.utilitySub||'',
+      workStart:tx.workStart||'', workEnd:tx.workEnd||'',
       time:tx.time||'', shop:tx.shop||''
     };
     npCur=tx.currency||baseCur();
@@ -5324,6 +5398,15 @@ window.onUtilityPeriodChange=function(){
   flowData.utilityPeriodStart=document.getElementById('d-utility-start')?.value||'';
   flowData.utilityPeriodEnd=document.getElementById('d-utility-end')?.value||'';
 };
+// The days a pay packet is for. The end follows the start: up to the next period when it repeats, else as long as last time
+window.onWorkChange=function(fill){
+  const st=document.getElementById('d-work-start'), en=document.getElementById('d-work-end');
+  if(fill&&st.value&&st.value!==flowData.workStart){
+    const freq=flowData.repeat||(flowData.isRecurring?flowData.recurringFreq:'');
+    en.value=freq?ruleWork({workStart:st.value,freq},0).e:sameLength(st.value,flowData.inId)||(en.value>=st.value?en.value:'');
+  }
+  flowData.workStart=st.value; flowData.workEnd=en.value;
+};
 function renderUtilityPeriodFields(){
   const wrap=document.getElementById('utility-period-wrap');
   if(!wrap) return;
@@ -5361,6 +5444,8 @@ function refreshDetailSheet(){
   // transfer fields
   document.getElementById('d-tr-date').value=flowData.date||isoDate();
   document.getElementById('d-tr-remark').value=flowData.remark||'';
+  document.getElementById('d-work-start').value=flowData.workStart||'';
+  document.getElementById('d-work-end').value=flowData.workEnd||'';
 
   recurringOn=false;
   if(isTravelLedger()||(!editTxId&&!flowData._keepRepeat)){ flowData.repeat=''; flowData.repeatEnd=''; }
@@ -5492,6 +5577,7 @@ function selectDetailChip(ctx,id){
   if(ctx==='from') flowData.fromId=id;
   if(ctx==='to') flowData.toId=id;
   if(ctx==='in') flowData.inId=id;
+  if(ctx==='repeat'&&flowData.isIncome&&flowData.workStart){ flowData.workStart=''; setTimeout(()=>onWorkChange(true)); } // a new rhythm: work the end out again
   renderDetailChips();
   renderUtilityPeriodFields();
   if(navigator.vibrate) navigator.vibrate(5);
@@ -5506,6 +5592,7 @@ window.setTxType=function(type, silent=false){
   el('expense-fields').style.display=type==='expense'?'':'none';
   el('transfer-fields').style.display=type==='expense'?'none':'';
   el('d-from-wrap').style.display=type==='transfer'?'':'none';
+  el('d-work-row').style.display=type==='income'?'':'none';
   ['type-expense','type-income','type-transfer'].forEach(id=>{
     const el=document.getElementById(id);
     const active=id==='type-'+type;
@@ -5647,6 +5734,10 @@ async function saveTxNow(){
     if(!flowData.inId) return fail(_zh()?'請選擇收款人':'Choose who received it');
     data={type:'income',ledgerId:currentLedgerId(),toPersonId:flowData.inId,currency:npCur,amount:v,fxRate:rate,baseAmount:baseAmt,date,
       remark:document.getElementById('d-tr-remark').value.trim(),status:'completed'};
+    const ws=document.getElementById('d-work-start').value, we=document.getElementById('d-work-end').value;
+    if(!ws!==!we) return fail(_zh()?'請填寫工作期的開始及結束日期':'Fill in both work period dates');
+    if(ws&&we<ws) return fail(_zh()?'工作期結束日期早於開始日期':'The work period ends before it starts');
+    if(ws){ data.workStart=ws; data.workEnd=we; }
   } else {
     const name=document.getElementById('d-name').value.trim();
     if(!name) return fail('Enter an item name');
@@ -5707,7 +5798,7 @@ async function saveTxNow(){
       const rule={
         id:'rr-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
         ledgerId:currentLedgerId(), itemName:data.itemName||'', categoryId:data.categoryId||'',
-        paidByPersonId:ask||inc?'':data.paidByPersonId, usedByPersonIds:data.usedByPersonIds||[], ...(inc?{type:'income',toPersonId:data.toPersonId}:{}),
+        paidByPersonId:ask||inc?'':data.paidByPersonId, usedByPersonIds:data.usedByPersonIds||[], ...(inc?{type:'income',toPersonId:data.toPersonId}:{}), ...(data.workStart?{workStart:data.workStart,workDue:date}:{}),
         currency:npCur, amount:v, freq:flowData.repeat, anchorDay:Number(date.slice(8,10)),
         remark:data.remark||'', active:true, createdAt:Date.now(), pending:[], nextDue:date, done:0
       };
@@ -6347,6 +6438,7 @@ function renderTxCard(t){
     rows+=row('user',_zh()?'收款人':'To',personName(t.toPersonId));
   } else if(isIncome){
     rows+=row('user',_zh()?'收款人':'To',personName(t.toPersonId));
+    const w=workOf(t); if(w) rows+=row('calendarRange',_zh()?'工作期':'Work period',dayRange(w.s,w.e));
   } else {
     rows+=row('tag','Category',`${catIcon(t.categoryId,true)} ${catName(t.categoryId)}`);
     if(isUtilityCategoryId(t.categoryId)){
@@ -6681,6 +6773,7 @@ function renderSummary(){
   }
 
   else if(!count) html+=noSpend();
+  if(mKey===monthKeyOf(isoDate())) html+=payCard();
 
   body.innerHTML=html;
   segThumb(body.querySelector('.chart-seg'),false);
@@ -6692,14 +6785,48 @@ function renderSummary(){
 // ════════════════════════════════════════════════
 function ymd(y,m,d){ return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
 function daysIn(y,m){ return new Date(y,m,0).getDate(); }
-function addPeriod(dateStr,freq,anchorDay){
-  const [y,m,d]=String(dateStr).split('-').map(Number);
-  if(freq==='weekly') return isoDate(new Date(y,m-1,d+7));
-  if(freq==='fortnightly') return isoDate(new Date(y,m-1,d+14));
-  if(freq==='every28') return isoDate(new Date(y,m-1,d+28));
-  if(freq==='yearly') return ymd(y+1,m,Math.min(anchorDay||d,daysIn(y+1,m)));
-  let ny=y, nm=m+1; if(nm>12){ nm=1; ny++; }
-  return ymd(ny,nm,Math.min(anchorDay||d,daysIn(ny,nm)));
+const addPeriod=(date,freq,anchorDay)=>shiftPeriod(date,freq,anchorDay,1);
+// the same day, n periods later (or earlier)
+function shiftPeriod(date,freq,anchorDay,n){
+  const days={weekly:7,fortnightly:14,every28:28}[freq];
+  if(days) return daysAfter(date,days*n);
+  const [y,m,d]=date.split('-').map(Number);
+  const t=new Date(y,m-1+(freq==='yearly'?12:1)*n,1), yy=t.getFullYear(), mm=t.getMonth()+1;
+  return ymd(yy,mm,Math.min(anchorDay||d,daysIn(yy,mm)));
+}
+function daysAfter(date,n){ const [y,m,d]=date.split('-').map(Number); return isoDate(new Date(y,m-1,d+n)); }
+// Income rules remember which work period one pay day (workDue) was for; every other pay day follows from that.
+// A period lasts until the next one starts.
+function ruleWork(r,n){
+  const at=k=>shiftPeriod(r.workStart,r.freq,Number(r.workStart.slice(8,10)),k);
+  return {s:at(n),e:daysAfter(at(n+1),-1)};
+}
+// which pay day (0 = workDue) this date is, or is closest to
+function ruleNth(r,date){
+  const gap=k=>Math.abs(dayDiff(shiftPeriod(r.workDue,r.freq,r.anchorDay,k),date));
+  let n=Math.round(dayDiff(r.workDue,date)/({weekly:7,fortnightly:14,every28:28,yearly:365.25}[r.freq]||30.44));
+  if(gap(n+1)<gap(n)) n++; else if(gap(n-1)<gap(n)) n--;
+  return n;
+}
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+// the work period of an income record: its own, or the one its recurring rule gives that pay day
+function workOf(t){
+  if(t.workStart&&t.workEnd) return {s:t.workStart,e:t.workEnd};
+  const r=t.recurringRuleId&&recurringRules.find(r=>r.id===t.recurringRuleId&&r.workStart&&r.workDue);
+  return r?ruleWork(r,ruleNth(r,t.date)):null;
+}
+// a period from this day, as long as this person's last one ('' if there is none)
+function sameLength(start,pid){
+  const w=txs.filter(t=>t.type==='income'&&t.status==='completed'&&t.toPersonId===pid&&t.workStart&&t.id!==editTxId).sort((a,b)=>b.workStart.localeCompare(a.workStart))[0];
+  if(!w) return '';
+  const day=Number(w.workStart.slice(8,10)), monthly=daysAfter(shiftPeriod(w.workStart,'monthly',day,1),-1)===w.workEnd;
+  return monthly?daysAfter(shiftPeriod(start,'monthly',Number(start.slice(8,10)),1),-1):daysAfter(start,dayDiff(w.workStart,w.workEnd));
+}
+function dayRange(a,b){
+  const f=(d,o)=>new Date(d+'T00:00:00').toLocaleDateString(_zh()?'zh-HK':'en-AU',o), md={day:'numeric',month:'short'};
+  if(a===b) return f(a,md);
+  const same=a.slice(0,7)===b.slice(0,7);
+  return _zh()?`${f(a,md)} – ${same?f(b,{day:'numeric'}):f(b,md)}`:`${same?f(a,{day:'numeric'}):f(a,md)} – ${f(b,md)}`;
 }
 function ruleCanOccur(r,date,done){
   if(!date) return false;
@@ -6736,7 +6863,8 @@ async function createRecurringTx(rule,date,payer){
   if(rule.type==='income'){
     const amount=Number(rule.amount)||0;
     return fbAdd({type:'income',ledgerId:rule.ledgerId,toPersonId:rule.toPersonId,currency:rule.currency,amount,fxRate:rate,baseAmount:Number((amount*rate).toFixed(6)),date,
-      remark:rule.remark||'',status:'completed',recurringRuleId:rule.id,recurringFreq:rule.freq});
+      remark:rule.remark||'',status:'completed',recurringRuleId:rule.id,recurringFreq:rule.freq,
+      ...(rule.workStart?(w=>({workStart:w.s,workEnd:w.e}))(ruleWork(rule,ruleNth(rule,date))):{})});
   }
   const used=(rule.usedByPersonIds&&rule.usedByPersonIds.length)?rule.usedByPersonIds:[payer];
   const amount=Number(rule.amount)||0;
@@ -6956,6 +7084,7 @@ function renderRecurringList(){
         ${dl('users',z?'使用者':'Used by',escapeHtml((r.usedByPersonIds||[]).map(personName).join(', ')||'—'))}`}
         ${dl('repeat',z?'重複':'Repeats',freqLabel(r.freq))}
         ${dl('calendar',z?'下次日期':'Next date',r.ended?'—':fmtDateLong(r.nextDue))}
+        ${inc&&r.workStart&&r.workDue&&!r.ended?dl('calendarRange',z?'工作期':'Work period',(w=>dayRange(w.s,w.e))(ruleWork(r,ruleNth(r,r.nextDue)))):''}
         ${dl('hourglass',z?'結束':'Ends',ruleEndText(r)||(z?'不會結束':'Never'))}
         ${r.remark?dl('note',z?'備註':'Note',escapeHtml(r.remark)):''}
         <div class="rcx-btns">
@@ -6978,8 +7107,7 @@ function renderRecurringList(){
   const active=list.filter(r=>r.active!==false&&!r.ended).sort((a,b)=>String(a.nextDue).localeCompare(String(b.nextDue)));
   const off=list.filter(r=>r.active===false||r.ended);
   // monthly equivalent of everything still running, in the ledger's currency
-  const perMonth={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
-  const perMo=list=>list.reduce((a,r)=>a+Number(r.amount||0)*(perMonth[r.freq]||1)*Number(fxRateForDate(r.currency||baseCur(),isoDate())||1),0), incs=active.filter(r=>r.type==='income'), monthly=perMo(active.filter(r=>r.type!=='income'));
+  const perMo=list=>list.reduce((a,r)=>a+Number(r.amount||0)*(perMonthOf[r.freq]||1)*Number(fxRateForDate(r.currency||baseCur(),isoDate())||1),0), incs=active.filter(r=>r.type==='income'), monthly=perMo(active.filter(r=>r.type!=='income'));
   const box1=(k,v)=>`<div class="light-scope"><span>${k}</span><b>${v}</b></div>`;
   const mon=v=>`<em class="cur">${baseCur()} </em>${fmtBase(v)}`;
   box.innerHTML=`<div class="rcx-sum${incs.length?' two':''}">${incs.length?box1(z?'每月支出約':'Spending / mo',mon(monthly))+box1(z?'每月收入約':'Income / mo',mon(perMo(incs))):box1(z?'每月約':'About per month',mon(monthly))+box1(z?'進行中':'Active',active.length)}</div>`
@@ -7050,6 +7178,7 @@ window.openRecurringEdit=function(id){
     nextDue:(r.nextDue&&r.nextDue>=isoDate())?r.nextDue:addPeriod(isoDate(),r.freq||'monthly',r.anchorDay),
     end:r.endDate?'date':r.endCount?'count':'', endDate:r.endDate||'', endCount:r.endCount||12, done:r.done||0, remark:r.remark||''};
   document.getElementById('rec-edit-title').textContent=recEdit.income?(_zh()?'編輯定期收入':'Edit recurring income'):'Edit recurring';
+  recEdit.workStart=recEdit.income&&r.workStart&&r.workDue?ruleWork(r,ruleNth(r,recEdit.nextDue)).s:'';
   renderRecurringEdit();
   openSheet('sheet-recurring-edit');
 };
@@ -7070,6 +7199,7 @@ function renderRecurringEdit(){
     <div class="sheet-inner">
       ${e.income?`${head('user',_zh()?'收款人':'To')}<div class="chip-wrap">${people.map(p=>recChip(escapeHtml(p.name),e.toPersonId===p.id,`recEditSet('toPersonId','${p.id}')`)).join('')}</div>`:`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>`}
       <div class="form-row"${line}>${lbl('calendar','Next date')}<input type="date" class="form-control" value="${e.nextDue}" oninput="recEditType('nextDue',this.value)"></div>
+      ${e.income?`<div class="form-row"${line}>${lbl('calendarRange',_zh()?'工作期開始':'Work period from')}<input type="date" class="form-control" value="${e.workStart}" oninput="recEditType('workStart',this.value);recWorkHint()"></div><div class="repeat-hint" id="rec-work-hint"></div>`:''}
     </div>
     ${e.income?'':`<div class="sheet-inner"><div class="chip-wrap" id="rec-cat-chips">${cfg.categories.map(c=>recChip(`<span class="chip-emoji">${catIcon(c.id)}</span><span class="chip-label">${escapeHtml(catLabel(c))}</span>`,e.categoryId===c.id,`recEditSet('categoryId','${c.id}')`)).join('')}</div></div>
     <div class="sheet-inner">
@@ -7088,7 +7218,14 @@ function renderRecurringEdit(){
       ${e.end==='count'?`<div class="repeat-sub"><label>Number of times</label><input type="number" min="1" max="120" value="${e.endCount}" inputmode="numeric" oninput="recEditType('endCount',this.value)"></div><div class="repeat-hint">${e.done} already done</div>`:''}
       <div class="repeat-hint">${e.income&&_zh()?'只會影響日後的收入，已有記錄不變。':'Changes apply to future occurrences only. Past records stay as they are.'}</div>
     </div>`;
+  recWorkHint();
 }
+// the whole work period that the next pay is for
+window.recWorkHint=function(){
+  const el=document.getElementById('rec-work-hint'), e=recEdit; if(!el||!e) return;
+  el.style.display=e.workStart?'':'none';
+  if(e.workStart){ const w=ruleWork(e,0), r=dayRange(w.s,w.e); el.textContent=_zh()?`下次收入對應 ${r}，之後每期順延。`:`The next pay is for ${r}, then one period on each time.`; }
+};
 // The amount opens the same number pad as a new expense, on top of this form
 window.openRecurringAmount=function(){
   if(!recEdit) return;
@@ -7117,7 +7254,7 @@ window.saveRecurringEdit=async function(){
       // already-due items waiting for a payer keep their original details
       (r.pending||[]).forEach(d=>{ r.pendingSnap=r.pendingSnap||{}; if(!r.pendingSnap[d]) r.pendingSnap[d]={itemName:r.itemName,amount:r.amount,currency:r.currency,categoryId:r.categoryId,usedByPersonIds:r.usedByPersonIds,remark:r.remark||''}; });
       r.itemName=name; r.amount=amount; r.currency=e.currency; r.categoryId=e.categoryId;
-      r.paidByPersonId=e.income||e.paidByPersonId==='__ask'?'':e.paidByPersonId; if(e.income) r.toPersonId=e.toPersonId;
+      r.paidByPersonId=e.income||e.paidByPersonId==='__ask'?'':e.paidByPersonId; if(e.income){ r.toPersonId=e.toPersonId; if(e.workStart){ r.workStart=e.workStart; r.workDue=e.nextDue; } else { delete r.workStart; delete r.workDue; } }
       r.usedByPersonIds=[...e.usedByPersonIds]; r.freq=e.freq; r.remark=String(e.remark||'').trim();
       r.nextDue=e.nextDue; r.anchorDay=Number(e.nextDue.slice(8,10));
       delete r.endDate; delete r.endCount;
@@ -7226,17 +7363,17 @@ function isRecurringTx(t){
   const n=normName(t.itemName);
   return !!n&&recurringRules.some(r=>r.ledgerId===currentLedgerId()&&r.categoryId===t.categoryId&&normName(r.itemName)===n);
 }
-// Recurring expenses that belong to this month but aren't recorded yet: waiting for a payer, or still to come
-function recurringLeftThisMonth(key){
+// Recurring expenses that belong to these days but aren't recorded yet: waiting for a payer, or still to come
+function recurringLeft(from,to){
   const lid=currentLedgerId(), out=[];
-  const add=(r,d)=>{ if(String(d).startsWith(key)) out.push({categoryId:r.categoryId,date:d,baseAmount:(Number(r.amount)||0)*(fxRateForDate(r.currency,d)||1),
+  const add=(r,d)=>{ if(d>=from&&d<=to) out.push({categoryId:r.categoryId,date:d,baseAmount:(Number(r.amount)||0)*(fxRateForDate(r.currency,d)||1),
     usedByPersonIds:r.usedByPersonIds?.length?r.usedByPersonIds:[r.paidByPersonId||duePeople()[0]?.id].filter(Boolean)}); };
   activeRules().forEach(r=>{
     if(r.ledgerId!==lid||r.type==='income') return;
     (r.pending||[]).forEach(d=>add({...r,...((r.pendingSnap||{})[d]||{})},d));
     if(r.active===false) return;
     let d=r.nextDue, done=r.done||0;
-    for(let k=0;d&&d.slice(0,7)<=key&&k<60&&ruleCanOccur(r,d,done);k++){ add(r,d); done++; d=addPeriod(d,r.freq,r.anchorDay); }
+    for(let k=0;d&&d<=to&&k<60&&ruleCanOccur(r,d,done);k++){ add(r,d); done++; d=addPeriod(d,r.freq,r.anchorDay); }
   });
   return out;
 }
@@ -7248,7 +7385,7 @@ function projectCurrent(curTotal,data,key,amountOf){
   const prevDays=new Date(now.getFullYear(),now.getMonth(),0).getDate();
   const sum=list=>list.reduce((a,t)=>a+amountOf(t),0), everyday=list=>sum(list.filter(t=>!isRecurringTx(t)));
   const rate=Math.max(0,everyday(data.cur)+everyday(data.prev))/(elapsed+(data.prev.length?prevDays:0));
-  return curTotal+rate*(dim-elapsed)+sum(recurringLeftThisMonth(key));
+  return curTotal+rate*(dim-elapsed)+sum(recurringLeft(key+'-01',key+'-31'));
 }
 function lineChart(id, months, series, opts={}){
   const {COL,H,TOP,BOT,PADX}=TC;
