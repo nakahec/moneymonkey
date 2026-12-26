@@ -2555,7 +2555,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.99';
+window.APP_VER='v1.9.100';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -5143,7 +5143,7 @@ function openAddFlow(editId=null,fromFab=false){
       utilityPeriodStart:tx.utilityPeriodStart||'',
       utilityPeriodEnd:tx.utilityPeriodEnd||'',
       utilitySub:tx.utilitySub||'',
-      workStart:tx.workStart||'', workEnd:tx.workEnd||'',
+      ...(w=>({workStart:w?.s||'',workEnd:w?.e||''}))(tx.type==='income'?workOf(tx):null),
       time:tx.time||'', shop:tx.shop||''
     };
     npCur=tx.currency||baseCur();
@@ -5393,6 +5393,7 @@ window.onWorkChange=function(fill){
     const freq=flowData.repeat||(flowData.isRecurring?flowData.recurringFreq:'');
     en.value=freq?ruleWork({workStart:st.value,freq},0).e:sameLength(st.value,flowData.inId)||(en.value>=st.value?en.value:'');
   }
+  if(fill?!st.value:!en.value) st.value=en.value=''; // one date alone means nothing: clearing either clears both
   flowData.workStart=st.value; flowData.workEnd=en.value;
 };
 function renderUtilityPeriodFields(){
@@ -5725,7 +5726,9 @@ async function saveTxNow(){
     const ws=document.getElementById('d-work-start').value, we=document.getElementById('d-work-end').value;
     if(!ws!==!we) return fail(_zh()?'請填寫工作期的開始及結束日期':'Fill in both work period dates');
     if(ws&&we<ws) return fail(_zh()?'工作期結束日期早於開始日期':'The work period ends before it starts');
-    if(ws){ data.workStart=ws; data.workEnd=we; }
+    const was=old?.type==='income'?workOf(old):null; // may come from the recurring income
+    if(ws){ if(!(was&&!old.workStart&&was.s===ws&&was.e===we&&date===old.date)) { data.workStart=ws; data.workEnd=we; } } // untouched: keeps following it
+    else if(was||old?.workStart==='') data.workStart=data.workEnd=''; // cleared: don't fall back to it
   } else {
     const name=document.getElementById('d-name').value.trim();
     if(!name) return fail('Enter an item name');
@@ -6799,6 +6802,7 @@ const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00')
 // the work period of an income record: its own, or the one its recurring rule gives that pay day
 function workOf(t){
   if(t.workStart&&t.workEnd) return {s:t.workStart,e:t.workEnd};
+  if(t.workStart==='') return null; // cleared on the record itself
   const r=t.recurringRuleId&&recurringRules.find(r=>r.id===t.recurringRuleId&&r.workStart&&r.workDue);
   return r?ruleWork(r,ruleNth(r,t.date)):null;
 }
