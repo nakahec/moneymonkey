@@ -1915,6 +1915,12 @@ body::after{content:'';display:block;height:1px}
 .glass-seg.chart-seg{width:76px}
 .glass-seg.chart-seg>.seg-btn{padding:5px 0}
 .chart-seg .ic{width:16px;height:16px;margin:0}
+/* plain grey at rest; the capsule turns to glass only while it is held or sliding */
+#summary-body .glass-seg.chart-seg{background:rgba(var(--ov),.1)!important;box-shadow:none!important}
+.glass-seg.chart-seg::after,.chart-seg>.deck{display:none}
+#summary-body .chart-seg:not(.glassy)>.seg-thumb.seg-thumb{background:#55555c!important;box-shadow:none!important}
+:root[data-theme="light"] #summary-body .chart-seg:not(.glassy)>.seg-thumb.seg-thumb{background:#fff!important}
+.chart-seg:not(.glassy)>.seg-thumb.seg-thumb::after{opacity:0}
 .pie{position:relative;width:200px;max-width:64%;aspect-ratio:1;margin:14px auto 10px}
 .pie svg{display:block;width:100%;height:100%;overflow:visible}
 .pie-s{fill:none;stroke-width:28;cursor:pointer;opacity:.85;transition:opacity .2s,stroke-width .2s;pointer-events:stroke}
@@ -2496,7 +2502,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.9.94';
+window.APP_VER='v1.9.95';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6418,7 +6424,7 @@ function changePeriod(dir){
   page.addEventListener('pointerdown',e=>{
     dragged=false; dx=0;
     // the first 24px belong to the iPhone's own back swipe
-    start=statsMode==='month'&&!isTravelLedger()&&e.isPrimary&&!e.button&&e.clientX>24?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+    start=statsMode==='month'&&!isTravelLedger()&&e.isPrimary&&!e.button&&e.clientX>24&&!e.target.closest('.glass-seg')?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
   });
   page.addEventListener('pointermove',e=>{
     if(!start) return;
