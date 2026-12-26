@@ -242,7 +242,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card{background:var(--surface-solid);border-radius:var(--radius);box-shadow:var(--card-shadow);overflow:hidden;margin-bottom:12px;border:1px solid rgba(var(--ov),.08)}
 .card-glass{background:var(--glass);border-radius:var(--radius);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);overflow:hidden;margin-bottom:12px}
 
-.sec-label{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:1.2px;margin:20px 0 8px 4px}
+.sec-label{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:1.2px;margin:12px 0 8px 4px}
 .sec-label:first-child{margin-top:16px}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -321,8 +321,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .sheet{
   background:rgba(var(--glass-rgb),.78);
   border-radius:26px 26px 0 0;
-  border:1px solid rgba(var(--ov),.08);
-  border-bottom:none;
+  border-top:1px solid rgba(var(--ov),.08); /* no side borders: they push the content 1px off the page's 16 */
   width:100%;max-width:540px;max-height:94dvh;
   overflow-y:auto;-webkit-overflow-scrolling:touch;
   transform:translateY(100%);transition:transform .3s cubic-bezier(.32,0,.67,0);
@@ -330,8 +329,8 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 }
 .overlay.open .sheet{transform:translateY(0);transition-timing-function:cubic-bezier(.33,1,.68,1)}
 .sheet-handle{width:36px;height:4px;background:rgba(var(--ov),0.160);border-radius:2px;margin:12px auto 14px}
-.sheet-title{font-size:var(--fs-title);font-weight:800;padding:0 20px 14px;color:var(--text)}
-.sheet-inner{background:var(--surface-solid);margin:0 12px;border-radius:var(--radius);overflow:hidden;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.sheet-title{font-size:var(--fs-title);font-weight:800;padding:0 20px 12px;color:var(--text)}
+.sheet-inner{background:var(--surface-solid);margin:0 16px 12px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--card-shadow)}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    TX CARDS (History)
@@ -656,7 +655,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-expand .tx-meta{background:rgba(0,0,0,.05)}
 .tx-expand .tx-hero-amt small,.tx-expand .tx-dl{font-family:var(--mono);letter-spacing:.4px}
 .tx-expand .tx-dl{font-size:var(--fs-small);text-transform:uppercase}
-.hero-light{background:var(--light-card);border:none;box-shadow:none;border-radius:var(--radius);padding:16px 18px 18px;margin-top:4px}
+.hero-light{background:var(--light-card);border:none;box-shadow:none;border-radius:var(--radius);padding:16px 16px 18px}
 .hero-light .hero-top{display:flex;justify-content:space-between;align-items:center}
 .eyebrow{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#111113}
 .hero-light .hero-num{font-size:var(--fs-display);font-weight:800;letter-spacing:-1.8px;color:#111113;line-height:1;margin:14px 0 12px}
@@ -716,8 +715,7 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-sel .d{font-size:var(--fs-small);margin-top:2px}
 .trend-go{background:var(--accent);color:var(--on-accent);white-space:nowrap}
 /* add-expense sheet */
-.numpad-sheet .sheet-title,:is(#detail-title,#rec-edit-title,#bud-title,#scan-title){font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-2)}
-.amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:var(--radius);text-align:left;padding:14px 18px 16px}
+.amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:var(--radius);text-align:left;padding:14px 16px 16px}
 .pass .np-top{display:flex;justify-content:space-between;align-items:center}
 .pass .eyebrow{color:#111113}
 .pass .np-expr{font-family:var(--mono);font-size:var(--fs-body);color:#5d5d63;min-height:20px;margin-top:10px;overflow-wrap:anywhere;text-align:right}
@@ -731,8 +729,9 @@ input,textarea,select{caret-color:var(--accent)}
 .npk.del{background:var(--surface-3);color:var(--text-2)}
 .npk.del:active,.npk.del.pressed{background:var(--red-light);color:var(--red)}
 .npk.dot{color:var(--text)}
-.numpad-action.cancel{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06)}
-:is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass{background:var(--light-card);color:#111113;text-align:left!important;padding:14px 18px!important}
+/* every secondary button in a pair: outline, a third of the row */
+:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)){background:var(--surface-solid);border:1px solid rgba(var(--ov),.06);color:var(--text-2)}
+:is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass{background:var(--light-card);color:#111113;text-align:left!important;padding:14px 16px!important}
 :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass :is(#d-amt-show,#rec-amt-show,#bud-amt-show,#scan-amt-show){color:#111113!important;font-weight:800!important;letter-spacing:-1px}
 :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass :is(#d-aud-show,#rec-aud-show){color:#5d5d63!important}
 :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass .eyebrow-row{display:flex;justify-content:space-between}
@@ -763,7 +762,7 @@ input,textarea,select{caret-color:var(--accent)}
 .tx-expand-actions{margin-top:14px}
 /* due recurring panel */
 /* flat light card, one payment at a time */
-.due-card{margin:4px 0 12px;padding:12px 14px;border-radius:var(--radius);touch-action:pan-y;background:var(--light-card)}
+.due-card{margin:0 0 12px;padding:12px 16px;border-radius:var(--radius);touch-action:pan-y;background:var(--light-card)}
 .due-head{display:flex;align-items:center;justify-content:space-between;min-height:22px;margin-bottom:8px;font-size:var(--fs-small);font-weight:600;color:var(--text-2)}
 .due-n{font-weight:500;color:var(--text-2)}
 button.due-n{position:relative;display:flex;align-items:center;gap:2px;height:22px;padding:0;border:none;background:none;font-size:var(--fs-small)}
@@ -848,14 +847,12 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .tx-amt-main{font-size:var(--fs-body);font-weight:600}
 .tx-cat-avatar{width:32px;height:32px;font-size:16px}
 /* new transaction sheet spacing */
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .sheet-title{padding:0 22px 12px}
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .sheet-inner{margin:0 14px 12px}
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total){margin-bottom:14px}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total){margin-bottom:12px}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row{padding:14px 16px;min-height:50px}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-label.wide{font-family:var(--mono);font-size:var(--fs-small)!important;font-weight:600!important;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2)!important}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row:has(.form-label.wide){padding:14px 16px 2px;min-height:0;border-top:none}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip-wrap{gap:8px;padding:10px 16px 14px!important}
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(#d-cat-chips,#rec-cat-chips){padding:14px!important}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) :is(#d-cat-chips,#rec-cat-chips){padding:14px 16px!important}
 /* every choice and both bottom buttons are capsules */
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{border-radius:999px}
 :is(#sheet-detail,#sheet-filter,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip{padding:0 14px!important;height:var(--chip-h)}
@@ -893,7 +890,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .tx-sub .tx-sub-dot{margin:0 3px}
 
 /* round 6 */
-.tx-card{padding:10px 13px;gap:11px;margin-bottom:6px}
+.tx-card{padding:10px 16px;gap:11px;margin-bottom:6px}
 .tx-name{font-size:var(--fs-body);font-weight:500}
 .tx-sub{font-size:var(--fs-small);margin-top:2px}
 .tx-amt-main{font-size:var(--fs-body)}
@@ -970,7 +967,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 /* picker sheet */
 .pk-ov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
 .pk-ov.open{opacity:1}
-.pk-sheet{width:100%;max-width:440px;background:var(--surface-solid);border-radius:26px 26px 0 0;padding:0 16px calc(16px + var(--safe-b));transform:translateY(100%);transition:transform .28s cubic-bezier(.33,1,.68,1);border:1px solid rgba(var(--ov),.06);border-bottom:none}
+.pk-sheet{width:100%;max-width:440px;background:var(--surface-solid);border-radius:26px 26px 0 0;padding:0 16px calc(16px + var(--safe-b));transform:translateY(100%);transition:transform .28s cubic-bezier(.33,1,.68,1);border-top:1px solid rgba(var(--ov),.06)}
 .pk-ov.open .pk-sheet{transform:none}
 .pk-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px}
 .pk-title{flex:1;text-align:center;font-size:var(--fs-title);font-weight:700;color:var(--text)}
@@ -981,9 +978,9 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .pk-day:active{background:rgba(var(--ov),.08)}
 .pk-day.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .pk-day.sel{background:var(--accent);color:var(--on-accent);font-weight:700}
-.pk-foot{display:flex;gap:8px;margin-top:12px}
-.pk-btn{flex:1;background:var(--surface-2);color:var(--text-2)}
-.pk-btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(var(--ov),.1)}
+.pk-foot{display:flex;gap:10px;margin-top:12px}
+.pk-btn{flex:1}
+.pk-btn.ghost{background:transparent;color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(var(--ov),.1)}
 .pk-btn.primary{background:var(--accent);color:var(--on-accent)}
 .pk-wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:200px}
 .pk-band{position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:rgba(var(--ov),.06);pointer-events:none}
@@ -995,7 +992,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .pk-colon{font-family:var(--num);font-size:var(--fs-figure);font-weight:700;color:var(--text)}
 
 /* light theme: one consistent hairline outline on every card */
-:root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-tx-row,.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,.amount-cur-pick,.numpad-action.cancel,.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+:root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-tx-row,.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,.amount-cur-pick,:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)),.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 
 
@@ -1213,7 +1210,7 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 #scan-cur>.seg-btn{padding:8px 0}
 .scan-pick{margin-left:auto}
 #scan-items{padding:0;overflow:hidden}
-#scan-items .rcx{padding:9px 14px;gap:10px}
+#scan-items .rcx{padding:9px 16px;gap:10px}
 #scan-items .rcx-ic{width:32px;height:32px;border-radius:50%;font-size:15px}
 #scan-items .toggle-switch{margin:0 -6px;transform:scale(.8)}
 #scan-items .skip :is(.rcx-ic,.rcx-main,.rcx-amt){opacity:.55}
@@ -1248,6 +1245,11 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 body.trip #page-summary.active~#bar-summary{display:none!important}
 body.trip #page-summary>.page-scroll{padding-top:14px}
 /* income left in this work period: one row per person */
+.pay-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pay-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0;font-size:var(--fs-small);color:var(--text-2)}
+.pay-top b{font-weight:600}
+.pay-top span{color:var(--accent-ink)}
+.pay-wait{font-size:var(--fs-small);color:var(--text-2)}
 .pay-row{padding:12px 16px}
 .pay-row+.pay-row{border-top:.5px solid var(--sep)}
 .pay-hd{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:var(--fs-small);color:var(--text-2)}
@@ -1276,9 +1278,10 @@ body.trip .period-btn{visibility:hidden}
 body.trip #summary-body .card:has(.bp-total) .bp-row{padding:5px 16px!important}
 body.trip #summary-body .card:has(.bp-total) .cat-name{width:5.6em}
 body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
-:root[lang=en] body.trip #summary-body .card:has(.bp-total) .cat-name{width:8.2em}
+:root[lang=en] :is(.bp-row,body.trip #summary-body .card:has(.bp-total)) .cat-name{width:8.8em}
 /* one line per category; name and amount columns are as wide as their longest entry, the bar takes the rest */
 #summary-body .trip-card{display:grid;grid-template-columns:auto minmax(28px,1fr) auto;padding:6px 0}
+body.trip #summary-body .pie-row{padding:5px 16px!important}
 #summary-body .trip-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:5px 16px!important}
 #summary-body .trip-row .cat-name{width:auto}
 #summary-body .trip-row .cat-val{display:block;width:auto;min-width:0;white-space:nowrap}
@@ -1288,7 +1291,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .nl-head{display:flex;align-items:center;gap:2px;margin:0 16px 14px}
 .nl-w{position:relative;min-width:0;flex:1}
 .nl-w>input,.nl-w::after{font:inherit;font-size:16px;min-width:0}
-.nl-w>input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:rgba(var(--ov),.05);color:var(--text);outline:none}
+.nl-w>input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:0 16px;border:1px solid var(--border);border-radius:var(--radius);background:rgba(var(--ov),.05);color:var(--text);outline:none}
 .nl-pen{display:none;width:44px;height:44px;flex-shrink:0;align-items:center;justify-content:center;color:var(--accent-ink)}
 .nl-pen .ic{width:18px;height:18px}
 .edit .nl-pen{display:flex}
@@ -1301,7 +1304,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .edit .nl-w>input{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:none;min-height:44px;text-overflow:ellipsis}
 .edit .nl-w:focus-within{flex-grow:1;box-shadow:inset 0 -2px 0 var(--accent)}
 #sheet-new-ledger:not(.edit) #nl-arch{display:none}
-#sheet-ledgers .numpad-action{flex:none!important;width:calc(50% - 4px);box-sizing:border-box}
+#sheet-ledgers .numpad-action{flex:none!important;width:calc(50% - 5px);box-sizing:border-box}
 .nl-cur-lbl{padding:0 24px 6px;font-size:var(--fs-small);color:var(--text-2)}
 #nl-type{margin:0 16px 14px!important}
 #nl-base-cur{margin:0 16px 16px!important}
@@ -1337,9 +1340,8 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .page-body > .sec-label:first-child{margin-top:12px!important}
 
 /* ── filter sheet: chips + slider ── */
-#sheet-filter .sheet-title{padding:0 22px 4px}
 #filter-body{padding:0 16px}
-.fsec{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06);border-radius:var(--radius);padding:12px 14px 14px;margin-bottom:10px}
+.fsec{background:var(--surface-solid);border:1px solid rgba(var(--ov),.06);border-radius:var(--radius);padding:12px 16px 14px;margin-bottom:12px}
 .fsec-h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--text-2);margin-bottom:10px}
 .fsec-v{font-family:var(--num);font-size:var(--fs-small);letter-spacing:0;text-transform:none;color:var(--text)}
 .fchips{display:flex;flex-wrap:wrap;gap:7px}
@@ -1389,7 +1391,6 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .ui-dialog-input:focus{border-color:var(--accent)}
 .ui-dialog-actions{display:flex;gap:10px;margin-top:18px}
 .ui-dialog-btn{flex:1}
-.ui-dialog-btn.cancel{background:var(--surface-2);color:var(--text-2)}
 .ui-dialog-btn.ok{background:var(--accent);color:var(--on-accent)}
 .ui-dialog-btn.ok.danger{background:var(--red);color:#2b0605}
 :root[data-theme="light"] .ui-dialog-btn.ok.danger{color:#fff}
@@ -1487,7 +1488,7 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .asset-amt{font-family:var(--num);font-size:var(--fs-body);font-weight:600;font-variant-numeric:tabular-nums}
 .asset-add{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;color:var(--accent-ink);font-size:var(--fs-body);font-weight:600;cursor:pointer}
 .asset-add .ic{width:15px;height:15px}
-.asset-sheet{max-height:80dvh;overflow-y:auto;padding:4px 4px 0}
+.asset-sheet{max-height:80dvh;overflow-y:auto;margin:0 -16px;padding:0 16px 1px}
 .asset-lbl{display:block;font-size:var(--fs-small);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--text-2);margin:12px 0 6px}
 .asset-in,.asset-hold input{width:100%;box-sizing:border-box;background:var(--surface-2);border:1px solid rgba(var(--ov),.08);border-radius:10px;padding:10px 12px;color:var(--text);font-size:15px}
 .asset-in,.asset-hold input{text-align:left!important}
@@ -1495,10 +1496,10 @@ body.trip #summary-body .card:has(.bp-total){padding-bottom:6px}
 .asset-hold{display:grid;grid-template-columns:1fr 96px 28px;gap:6px;align-items:center;margin-bottom:6px}
 .asset-hold input{padding:9px 10px;font-size:14px}
 .asset-x{width:28px;height:28px;border-radius:8px;border:none;background:rgba(var(--ov),.06);color:var(--text-2);font-size:18px;line-height:1;cursor:pointer}
-.asset-btns{display:flex;gap:8px;margin-top:16px}
-.asset-btn{flex:1;border:none;background:rgba(var(--ov),.07);color:var(--text);cursor:pointer}
-.asset-btn.pri{background:var(--accent);color:var(--on-accent)}
-.asset-btn.del{color:var(--red)}
+.asset-btns{display:flex;gap:10px;margin-top:16px}
+.asset-btn{cursor:pointer}
+.asset-btn.pri{border:none;background:var(--accent);color:var(--on-accent)}
+.asset-btn.del{color:var(--red)!important}
 
 .asset-prices{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 4px 8px;font-size:var(--fs-small);color:var(--text-3)}
 .asset-prices button{display:inline-flex;align-items:center;gap:4px;border:none;background:rgba(var(--ov),.06);color:var(--accent);border-radius:999px;padding:5px 10px;font-size:var(--fs-body);font-weight:600;cursor:pointer}
@@ -1561,14 +1562,12 @@ body::after{content:'';display:block;height:1px}
 .led-badge{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:.6px;padding:4px 8px;border-radius:var(--r-tag);background:var(--accent-light);color:var(--accent-ink);white-space:nowrap}
 
 /* Settings tab: slightly more compact */
-#settings-body .sec-label{margin:14px 0 6px 4px}
-#settings-body .card{margin-bottom:8px;border-radius:16px}
-#settings-body .settings-row{padding:9px 14px;gap:10px;min-height:49px} /* every row the same height, with or without a control */
+#settings-body .settings-row{padding:9px 16px;gap:10px;min-height:49px} /* every row the same height, with or without a control */
 #settings-body .settings-row:has(>.set-seg){padding-top:4px;padding-bottom:4px}
 #settings-body .skin-row{padding-top:1.5px;padding-bottom:1.5px}
 #settings-body .settings-lbl{font-size:var(--fs-body)}
 #settings-body .row-ic{width:28px;height:28px;border-radius:50%;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
-#settings-body .ent-row{padding:7px 8px 7px 14px;gap:10px}
+#settings-body .ent-row{padding:7px 8px 7px 16px;gap:10px}
 #settings-body .ent-ic{width:30px!important;height:30px!important;font-size:14px!important;border-radius:50%!important}
 #settings-body .ent-name{font-size:var(--fs-body)}
 #settings-body .ent-alt{font-size:var(--fs-small)}
@@ -1582,19 +1581,19 @@ body::after{content:'';display:block;height:1px}
 .tx-expand .tx-x-badges .lbl-badge.recur,.tx-expand .lbl-badge.recur{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
 
 /* Recurring expenses list */
-#sheet-recurring #recurring-list{background:none;box-shadow:none;border:none;margin:0 14px}
+#sheet-recurring #recurring-list{background:none;box-shadow:none;border:none}
 .rcx-sum{display:flex;gap:10px;margin-bottom:12px}
-.rcx-sum>div{flex:1;min-width:0;background:var(--light-card);border-radius:var(--radius);padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.rcx-sum>div{flex:1;min-width:0;background:var(--light-card);border-radius:var(--radius);padding:10px 16px;display:flex;flex-direction:column;gap:2px}
 .rcx-sum span{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-3)}
 @media(max-width:350px){.rcx-sum:not(.two)>div:first-child{flex:1.6} .rcx-sum.two .cur{display:none}}
 .rcx-sum :is(span,b){white-space:nowrap}
 .rcx-sum .cur{font-style:normal}
 .rcx-sum b{font-family:var(--num);font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
-.rcx-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.rcx-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .rcx-list>.rcx-wrap{background:var(--surface-solid);border:1px solid rgba(var(--ov),.08)!important;border-radius:var(--radius);overflow:hidden}
 :root[data-theme="light"] .rcx-sum>div{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 .rcx-hd{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin:4px 4px 6px}
-.rcx{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 14px;border-bottom:1px solid var(--sep);cursor:pointer}
+.rcx{display:flex;align-items:center;gap:12px;padding:11px 10px 11px 16px;border-bottom:1px solid var(--sep);cursor:pointer}
 .rcx:last-child{border-bottom:none}
 .rcx:active{background:rgba(var(--ov),.04)}
 .rcx.off{opacity:.5}
@@ -1635,13 +1634,13 @@ body::after{content:'';display:block;height:1px}
 .rcx-btns .ic{width:15px;height:15px}
 
 /* ── number pad: big plain figures, round glass keys ── */
-.numpad-sheet .sheet-title{text-align:center;padding-bottom:0!important}
-#sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 24px 14px;padding:6px 0 0;text-align:right}
+.numpad-sheet .sheet-title{padding-bottom:0}
+#sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 20px 14px;padding:6px 0 0;text-align:right}
 .np-cur{margin-top:8px;font:600 var(--fs-body)/1 var(--num);letter-spacing:.08em;color:var(--gl-on);height:14px}
 #sheet-numpad .np-expr{font-family:var(--num);font-size:var(--fs-body);line-height:20px;height:20px;color:var(--text-2);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;display:block;height:70px;min-height:0;line-height:70px;color:var(--text);white-space:nowrap} /* block, not flex: the auto-shrink can't see text spilling off the left of a flex box */
 #sheet-numpad .amount-number.small{font-size:46px}
-#sheet-numpad .numpad{gap:10px 12px;padding:0 20px 14px}
+#sheet-numpad .numpad{gap:10px 12px;padding:0 16px 14px}
 #sheet-numpad .npk{--k:rgba(var(--ov),.085);position:relative;height:60px;border-radius:999px;border:none!important;background:var(--k)!important;color:var(--text);
   font:400 29px/1 -apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;font-variant-numeric:tabular-nums;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 .5px rgba(255,255,255,.07)!important;transition:transform .32s cubic-bezier(.3,1.6,.5,1);-webkit-user-select:none;user-select:none}
@@ -1656,10 +1655,9 @@ body::after{content:'';display:block;height:1px}
 :root[data-theme="light"] #sheet-numpad .npk::before{background:rgba(var(--deep-rgb),.16);box-shadow:inset 0 0 0 1px rgba(var(--deep-rgb),.30)}
 :root[data-theme="light"] #sheet-numpad .npk.op{--k:color-mix(in srgb,var(--accent) 26%,#fffdf6)}
 :root[data-theme="light"] #sheet-numpad .npk.op.on{--k:var(--accent)}
-#sheet-numpad .numpad-actions{padding:0 20px 16px;gap:12px}
+#sheet-numpad .numpad-actions{padding:0 16px 14px}
 #sheet-numpad .numpad-action{transition:transform .28s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 #sheet-numpad .numpad-action:active{transform:scale(1.03);opacity:1;transition-duration:.06s}
-#sheet-numpad .numpad-action.cancel{background:rgba(var(--ov),.085)!important;border:none!important;box-shadow:none!important;color:var(--text)}
 #sheet-numpad .numpad-action.ok.no-amt{opacity:.45}
 @media (max-height:700px){#sheet-numpad .npk{height:52px}#sheet-numpad .amount-number{height:58px;line-height:58px;font-size:50px}}
 
@@ -1737,7 +1735,7 @@ body::after{content:'';display:block;height:1px}
 /* connection sheets (Firebase / Stock prices / AI) */
 .key-sheet{padding:0 16px calc(16px + var(--safe-b))}
 .key-hd{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
-.key-hd .sheet-title{padding:0!important;font-size:var(--fs-figure)}
+.key-hd .sheet-title{padding:0!important}
 .key-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-light);color:var(--accent);flex-shrink:0}
 .key-ic .ic{width:19px;height:19px}
 :root[data-theme="light"] .key-ic{color:var(--deep)}
@@ -1762,7 +1760,10 @@ body::after{content:'';display:block;height:1px}
 :root[data-theme="light"] .tx-expand::after{content:'';position:absolute;left:0;right:0;bottom:0;top:var(--radius);border:1px solid rgba(0,0,0,.1);border-top:none;border-radius:0 0 var(--radius) var(--radius);pointer-events:none}
 
 /* summary category bars: even rhythm, longer bars, amounts snug to the right */
-.card:has(> .bp-row){padding:4px 0}
+.card:has(> :is(.bp-row,.pie-list)){padding:4px 0}
+.card:has(> .trend-sel){padding:0}
+.card:has(> .trend-sel):has(> .bp-row){padding-bottom:4px}
+.trend-sel+.bp-row{margin-top:4px}
 .bp-row{padding:6px 16px!important;gap:12px}
 .bp-row .cat-swatch{display:none}
 .bp-row .cat-name{flex:0 0 auto;width:8.2em;font-size:var(--fs-body);display:flex;align-items:center;gap:8px}
@@ -1786,14 +1787,14 @@ body::after{content:'';display:block;height:1px}
 #sheet-detail .utility-period-row{border-top:.5px solid var(--sep)}
 
 /* bottom action pairs: identical widths everywhere (exact 1:2 split, no scrollbar eating the sheet width) */
-.numpad-action.cancel{flex:1 1 0!important;min-width:0}
-.numpad-action.ok{flex:2 1 0!important;min-width:0}
+:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.asset-btn){flex:1 1 0!important;min-width:0}
+:is(.numpad-action.ok,.ui-dialog-btn.cancel+.ok,.asset-btn.pri){flex:2 1 0!important;min-width:0}
 .sheet{scrollbar-width:none}
 .sheet::-webkit-scrollbar{display:none}
 
 /* add/edit sheet styled like an opened record: light cards, icon + grey label on the left, value on the right, inset hairlines */
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .sheet-inner .form-row{background:transparent!important;border:none!important;position:relative}
-:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row[style*="border-top"]::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .utility-period-row::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip-wrap+.form-row::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) #d-repeat-end>.form-row:first-child::before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:rgba(var(--ov),.08)}
+:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-row[style*="border-top"]::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .utility-period-row::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .chip-wrap+.form-row::before,#d-from-wrap+.form-row::before,:is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) #d-repeat-end>.form-row:first-child::before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:rgba(var(--ov),.08)}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-label{display:flex;align-items:center;gap:7px;font-size:var(--fs-body)!important;font-weight:500!important;color:var(--text-2)!important;width:96px}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-label.wide{width:auto}
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .form-label>.ic{font-size:15px;color:var(--text-3);flex-shrink:0}
@@ -1822,7 +1823,7 @@ body::after{content:'';display:block;height:1px}
 .rcx-dl span .ic{font-size:15px;color:var(--text-3);flex-shrink:0}
 
 /* cancel/back button: same single hairline as the number keys */
-:root:not([data-theme="light"]) .numpad-action.cancel{border:1px solid rgba(255,255,255,.05)!important;box-shadow:none!important}
+:root:not([data-theme="light"]) :is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)){border:1px solid rgba(255,255,255,.05)!important;box-shadow:none!important}
 
 /* add sheet: every card, the type switch and the bottom buttons share one 16px side margin */
 :is(#sheet-detail,#sheet-recurring-edit,#sheet-budget,#sheet-scan-confirm) .sheet-inner,#sheet-detail #type-toggle-wrap{margin-left:16px!important;margin-right:16px!important}
@@ -1832,6 +1833,7 @@ body::after{content:'';display:block;height:1px}
 /* category year summary: flat sheet, readable labels, avg line, current month highlight */
 #cat-summary-body{background:none!important;box-shadow:none!important;border:none!important;margin:0 16px!important;padding:0!important;overflow:visible!important}
 .cc-nav{margin-bottom:14px}
+#cat-summary-body .utility-legend{margin-bottom:14px}
 .cc-nav .cat-summary-year{font-size:var(--fs-title)}
 .cc-metrics{display:grid;grid-template-columns:1fr 1fr;background:rgba(var(--ov),.059);border-radius:var(--radius);margin-bottom:18px}
 .cc-metrics>div{padding:14px 12px;text-align:center}
@@ -1926,7 +1928,7 @@ body::after{content:'';display:block;height:1px}
 .sk{display:block;border-radius:6px;background:rgba(var(--ov),.09);animation:sk 1.4s ease-in-out infinite}
 .hero-light .sk{background:rgba(0,0,0,.1)}
 .hero-num .sk{margin-left:auto}
-.sk-row{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.sk-row{display:flex;align-items:center;gap:12px;padding:13px 16px}
 .sk-row+.sk-row{border-top:1px solid var(--sep)}
 .sk-row span{flex:1}
 .sk-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0}
@@ -1964,7 +1966,7 @@ body::after{content:'';display:block;height:1px}
 #summary-body .chart-seg:not(.glassy)>.seg-thumb.seg-thumb{background:#55555c!important;box-shadow:none!important}
 :root[data-theme="light"] #summary-body .chart-seg:not(.glassy)>.seg-thumb.seg-thumb{background:#fff!important}
 .chart-seg:not(.glassy)>.seg-thumb.seg-thumb::after{opacity:0}
-.pie{position:relative;width:200px;max-width:64%;aspect-ratio:1;margin:14px auto 10px}
+.pie{position:relative;width:200px;max-width:64%;aspect-ratio:1;margin:12px auto}
 .pie svg{display:block;width:100%;height:100%;overflow:visible}
 .pie-s{fill:none;stroke-width:28;cursor:pointer;opacity:.85;transition:opacity .2s,stroke-width .2s;pointer-events:stroke}
 .pie-s.on{opacity:1;stroke-width:33}
@@ -1974,7 +1976,7 @@ body::after{content:'';display:block;height:1px}
 .pie-mid .cat-name{flex:none;max-width:100%;font-size:var(--fs-small);color:var(--text-2)}
 .pie-mid b{font-family:var(--num);font-size:var(--fs-title);font-weight:700;line-height:1.15}
 .pie-mid small{font-family:var(--num);font-size:var(--fs-small);color:var(--text-2)}
-#summary-body .pie-list{display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding-bottom:4px}
+#summary-body .pie-list{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
 #summary-body .pie-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center}
 #summary-body .pie-row .cat-name{width:auto;min-width:0}
 #summary-body .pie-row .cat-val{white-space:nowrap}
@@ -2005,10 +2007,10 @@ body::after{content:'';display:block;height:1px}
 .acc-new{display:block;margin:0 auto 14px}
 .btn-secondary.acc-del{background:var(--red-light);color:var(--red)}
 .acc-out{display:block;margin:0 auto calc(8px + var(--safe-b));color:var(--red)}
-.acc-foot{display:flex;gap:8px;padding:4px 16px calc(12px + var(--safe-b))}
+.acc-foot{display:flex;gap:10px;padding:4px 16px calc(12px + var(--safe-b))}
 .numpad-action.ok.acc-leave{background:var(--red);color:#2b0605}
-.skins{display:flex;margin-right:-8px}
-.skin{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.skins{display:flex;flex:0 1 176px;min-width:0;margin-right:-8px}
+.skin{flex:0 1 44px;min-width:0;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .skin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(var(--ov),.22)}
 .skin i::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--c)}
 .skin.active i{box-shadow:0 0 0 2px var(--surface-solid),0 0 0 4px var(--accent)}
@@ -2155,7 +2157,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 <div class="overlay" id="sheet-numpad">
   <div class="sheet numpad-sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-title" id="numpad-title" style="padding-bottom:8px">New expense</div>
+    <div class="sheet-title" id="numpad-title">New expense</div>
     <div class="amount-display">
       <div class="np-cur" id="np-cur-lbl"></div>
       <div class="np-expr" id="np-expr"></div>
@@ -2263,7 +2265,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <!-- Transfer fields; income uses them too, without the sender -->
     <div id="transfer-fields" style="display:none">
       <div class="sheet-inner">
-        <div id="d-from-wrap" style="border-bottom:.5px solid var(--sep)">
+        <div id="d-from-wrap">
         <div class="form-row" style="padding-bottom:4px">
           <label class="form-label wide" style="font-weight:700;color:var(--text-2);font-size:var(--fs-body)" data-ic="user" data-zh="付款人">From</label>
         </div>
@@ -2395,8 +2397,8 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-title">Ledgers</div>
     <div class="sheet-inner ent-list" id="ledger-sort"></div>
     <div id="ledger-archived"></div>
-    <div style="padding:0 16px 12px;display:flex;gap:8px">
-      <button onclick="askInvite()" class="numpad-action cancel" style="background:rgba(var(--ov),0.077);color:var(--text-2);border:none" data-zh="加入帳簿">Join a ledger</button>
+    <div style="padding:0 16px 12px;display:flex;gap:10px">
+      <button onclick="askInvite()" class="numpad-action cancel" data-zh="加入帳簿">Join a ledger</button>
       <button onclick="closeSheet('sheet-ledgers');openNewLedgerSheet()" class="numpad-action ok" style="background:var(--accent);color:var(--on-accent);border:none">＋ New ledger</button>
     </div>
     <div style="height:8px"></div>
@@ -2407,8 +2409,8 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-handle"></div>
     <div class="sheet-title">Share as image</div>
     <div style="padding:0 16px 14px"><img id="share-img-preview" alt="" style="width:100%;display:block;border-radius:18px;box-shadow:0 0 0 1px rgba(var(--ov),.1)"></div>
-    <div style="padding:0 16px 12px;display:flex;gap:8px">
-      <button onclick="closeSheet('sheet-share-img')" class="numpad-action cancel" style="background:rgba(var(--ov),0.077);color:var(--text-2);border:none">Close</button>
+    <div style="padding:0 16px 12px;display:flex;gap:10px">
+      <button onclick="closeSheet('sheet-share-img')" class="numpad-action cancel">Close</button>
       <button onclick="shareBalanceImageNow()" class="numpad-action ok" style="background:var(--accent);color:var(--on-accent);border:none">Share</button>
     </div>
     <div style="height:8px"></div>
@@ -2441,7 +2443,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     </div>
     <div class="icon-grid" id="cat-style-icons"></div>
     <div class="color-palette" id="cat-style-palette"></div>
-    <div style="padding:12px;display:flex;gap:8px">
+    <div style="padding:0 16px 12px;display:flex;gap:10px">
       <button class="numpad-action cancel" onclick="askClose('sheet-category-style')">Cancel</button>
       <button class="numpad-action ok" onclick="saveCategoryStyle()">Save</button>
     </div>
@@ -2501,8 +2503,8 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
   <div class="sheet sheet-wide" style="max-height:96dvh">
     <div class="sheet-handle"></div>
     <div class="sheet-title" id="bank-stmt-title">Reconcile bank statement</div>
-    <div id="bank-stmt-body" style="padding:0 12px;overflow-y:auto;max-height:68dvh"></div>
-    <div style="padding:12px;display:flex;gap:8px" id="bank-stmt-actions">
+    <div id="bank-stmt-body" style="padding:0 16px 12px;overflow-y:auto;max-height:68dvh"></div>
+    <div style="padding:0 16px 12px;display:flex;gap:10px" id="bank-stmt-actions">
       <button onclick="bankStmtBack()" id="bank-stmt-back-btn" class="numpad-action cancel">Cancel</button>
       <button id="bank-stmt-next-btn" onclick="bankStmtNext()" class="numpad-action ok">Next →</button>
     </div>
@@ -2526,7 +2528,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
       </div>
     </div>
     <div id="pdf-status" role="status" aria-live="polite" hidden><p></p><i><b></b></i></div>
-    <div style="padding:12px;display:flex;gap:8px">
+    <div style="padding:0 16px 12px;display:flex;gap:10px">
       <button onclick="closeSheet('sheet-pdf-export')" class="numpad-action cancel">Cancel</button>
       <button id="pdf-go" onclick="exportLedgerPdf()" class="numpad-action ok">Create PDF</button>
     </div>
@@ -2540,7 +2542,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
     <div class="sheet-handle"></div>
     <div class="sheet-title" id="cat-summary-title">Category summary</div>
     <div class="sheet-inner" id="cat-summary-body"></div>
-    <div style="padding:12px;display:flex;gap:8px">
+    <div style="padding:0 16px 12px;display:flex;gap:10px">
       <button onclick="closeSheet('sheet-category-summary')" class="numpad-action cancel">Close</button>
       <button onclick="goCategorySummaryRecords()" class="numpad-action ok">View records</button>
     </div>
@@ -2555,7 +2557,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.10';
+window.APP_VER='v1.11';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4303,21 +4305,24 @@ function tripDates(count){
 // Pay still to come from a recurring rule counts too (exp marks who has some) ──
 const perMonthOf={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
 const monthEnd=key=>key+'-'+String(daysIn(+key.slice(0,4),+key.slice(5,7))).padStart(2,'0');
-function incomeOfMonth(key){
-  const lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), out={inc:{},exp:{}};
+const incomeOfMonth=key=>incomeBetween(key+'-01',monthEnd(key));
+// expected: also the pay still to come. from: the first day each person's pay covers
+function incomeBetween(s,e,expected=true){
+  const lid=currentLedgerId(), out={inc:{},exp:{},from:{}};
   const rules=activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false);
   // nothing earlier than two months before the first income: no need to look for its records
   const first=[...Object.entries(statsForLedger(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),...rules.map(r=>r.workStart||r.nextDue)].filter(Boolean).sort()[0];
-  if(!first||key<monthKeyOf(first)) return out;
-  if(!recordsBetween(daysAfter(s,-31),daysAfter(e,62))) return null;
+  if(!first||monthKeyOf(e)<monthKeyOf(first)) return out;
+  const lo=daysAfter(s,-31), begin=first.slice(0,7)+'-01';
+  if(!recordsBetween(lo>begin?lo:begin,daysAfter(e,62))) return null;
   const part=w=>{ const a=w.s>s?w.s:s, b=w.e<e?w.e:e; return a>b?0:(dayDiff(a,b)+1)/(dayDiff(w.s,w.e)+1); };
-  const add=(pid,v,due)=>{ if(v&&isSummaryMemberId(pid)){ out.inc[pid]=(out.inc[pid]||0)+v; if(due) out.exp[pid]=true; } };
+  const add=(pid,v,w,due)=>{ v*=part(w); if(v&&isSummaryMemberId(pid)){ out.inc[pid]=(out.inc[pid]||0)+v; if(due) out.exp[pid]=true; const a=w.s>s?w.s:s; if(!out.from[pid]||a<out.from[pid]) out.from[pid]=a; } };
   // income without a work period counts on the day it came in
-  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid) add(t.toPersonId,Number(t.baseAmount||0)*part(workOf(t)||{s:t.date,e:t.date})); });
-  rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
+  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid) add(t.toPersonId,Number(t.baseAmount||0),workOf(t)||{s:t.date,e:t.date}); });
+  if(expected) rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
     for(let k=0;d&&k<60&&ruleCanOccur(r,d,done);k++){
       const w=r.workStart&&r.workDue?ruleWork(r,ruleNth(r,d)):{s:d,e:d}; if(w.s>e) break;
-      add(r.toPersonId,(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1)*part(w),true); done++; d=addPeriod(d,r.freq,r.anchorDay);
+      add(r.toPersonId,(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1),w,true); done++; d=addPeriod(d,r.freq,r.anchorDay);
     } });
   return out;
 }
@@ -4333,23 +4338,43 @@ function recordsBetween(from,to){
     setTimeout(go,a>=monthKeyOf(daysAfter(today,-62))?3000:0); } // the months around this one normally arrive by themselves
   return false;
 }
-// What each main member has left of the month's income, after their share of spending and of the recurring expenses still due
+// What each main member has left of the month's income, after their share of spending and of the recurring expenses still due.
+// Tapped: what they saved over the whole year.
+let payYear=false;
+window.togglePayYear=()=>{ payYear=!payYear; renderSummary(); };
+const payHead=(p,over,label,v)=>`<div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><em>${over?(_zh()?'超支':'Over by'):label}</em><strong>${fmtBase(Math.abs(v))}</strong></div>`;
 function payCard(key){
-  const today=isoDate(), z=_zh(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key);
+  const today=isoDate(), z=_zh(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), y=key.slice(0,4);
   if(s>today) return '';
   const {inc,exp}=incomeOfMonth(key)||{inc:{}}, people=visiblePeople().filter(p=>inc[p.id]>=0.005); // null: records still loading
   if(!people.length) return '';
-  const spent=txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=s&&t.date<=e), still=recurringLeft(s,e);
-  const len=dayDiff(s,e)+1, days=Math.max(0,dayDiff(today,e)+1);
-  return `<div class="card pay-card">${people.map(p=>{
-    const sum=list=>list.reduce((a,t)=>{ const u=t.usedByPersonIds||[]; return u.includes(p.id)?a+Number(t.baseAmount||0)/u.length:a; },0);
-    const got=inc[p.id], used=sum(spent.filter(t=>t.date<=today)), rec=sum(spent.filter(t=>t.date>today))+sum(still);
+  const spentIn=(a,b)=>txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=a&&t.date<=b);
+  const shareOf=(p,list)=>list.reduce((a,t)=>{ const u=t.usedByPersonIds||[]; return u.includes(p.id)?a+Number(t.baseAmount||0)/u.length:a; },0);
+  const month=z?`${+key.slice(5)}月`:new Date(s+'T00:00:00').toLocaleDateString('en-AU',{month:'long'}), year=z?`${y}年`:y, soFar=y===today.slice(0,4)?(z?'至今':' so far'):'';
+  const card=rows=>`<div class="card pay-card" role="button" tabindex="0" aria-label="${payYear?(z?'顯示本月尚餘':'Show the month'):(z?'顯示全年儲蓄':'Show the year')}" onclick="togglePayYear()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePayYear()}">
+    <div class="pay-top"><b>${payYear?year+soFar:month}</b><span>${payYear?month:(z?'全年':'Year')} ›</span></div>${rows}</div>`;
+  if(payYear){
+    const all=incomeBetween(y+'-01-01',y+'-12-31',false); // only pay that has come in
+    if(!all) return card(`<div class="pay-row pay-wait" role="status">${z?'載入中…':'Loading…'}</div>`);
+    const list=spentIn(y+'-01-01',y+'-12-31').filter(t=>t.date<=today);
+    return card(visiblePeople().filter(p=>all.inc[p.id]>=0.005||inc[p.id]>=0.005).map(p=>{
+      const got=all.inc[p.id]||0, from=all.from[p.id]; // spending from before their first pay was recorded would only distort it
+      if(!from) return `<div class="pay-row">${payHead(p,false,z?'已儲':'Saved',0)}<div class="pay-ft"><span>${z?'未有收入記錄':'No income received yet'}</span></div></div>`;
+      const used=shareOf(p,list.filter(t=>t.date>=from)), left=Math.round((got-used)*100)/100, over=left<0;
+      return `<div class="pay-row${over?' over':''}">${payHead(p,over,z?'已儲':'Saved',left)}
+      <div class="pay-bar"><span><i style="width:${Math.min(100,used/got*100).toFixed(1)}%"></i></span></div>
+      <div class="pay-ft"><span>${z?'收入':'Income'} <b>${fmtBase(got)}</b> · ${z?'支出':'Spent'} <b>${fmtBase(used)}</b></span>${from>y+'-01-01'?`<span>${z?`${+from.slice(5,7)}月${+from.slice(8)}日起`:`from ${dayRange(from,from)}`}</span>`:''}</div>
+    </div>`; }).join(''));
+  }
+  const spent=spentIn(s,e), still=recurringLeft(s,e), len=dayDiff(s,e)+1, days=Math.max(0,dayDiff(today,e)+1);
+  return card(people.map(p=>{
+    const got=inc[p.id], used=shareOf(p,spent.filter(t=>t.date<=today)), rec=shareOf(p,spent.filter(t=>t.date>today))+shareOf(p,still);
     const left=Math.round((got-used-rec)*100)/100, over=left<0, pct=v=>Math.min(100,v/got*100).toFixed(1);
     return `<div class="pay-row${over?' over':''}">
-      <div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><em>${over?(z?'超支':'Over by'):(z?'尚餘':'Left')}</em><strong>${fmtBase(Math.abs(left))}</strong></div>
+      ${payHead(p,over,z?'尚餘':'Left',left)}
       <div class="pay-bar"><span><i style="width:${pct(used)}%"></i>${rec>0.005?`<i class="due" style="width:${pct(rec)}%"></i>`:''}</span>${days?`<u style="left:${((len-days+.5)/len*100).toFixed(1)}%"></u>`:''}</div>
       <div class="pay-ft"><span>${exp[p.id]?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(got)}</b>${rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(rec)}</b>`:''}</span><span>${!days?`${z?'已用':'Spent'} <b>${fmtBase(used)}</b>`:`${z?`剩 ${days} 日`:`${days} day${days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(left/days)}</b>`}`}</span></div>
-    </div>`; }).join('')}</div>`;
+    </div>`; }).join(''));
 }
 // A page with nothing in it says what to do next
 function emptyHint(title,hint){ return `<div class="card empty-hint"><b>${title}</b>${isLedgerArchived()?'':hint}</div>`; }
@@ -4566,8 +4591,8 @@ function renderByPersonCats(byPerson,monthKey=null){
     const pTotal=Object.values(pCats).reduce((s,v)=>s+v,0);
     if(!pTotal) return;
     const pMax=Math.max(...Object.values(pCats));
-    html+=`<div class="card" style="margin-bottom:10px">`;
-    html+=`<div style="padding:10px 16px 4px;display:flex;align-items:center;gap:8px"><span class="person-avatar" style="width:24px;height:24px;font-size:12px;background:${personColor(p.id)}20;color:${personColor(p.id)}">${String(p.name||'?').charAt(0)}</span><span style="font-size:var(--fs-body);font-weight:700;flex:1">${p.name}</span><span class="bp-total"><small>${baseCur()}</small>${fmtBase(pTotal)}</span></div>`;
+    html+=`<div class="card">`;
+    html+=`<div style="padding:8px 16px 4px;display:flex;align-items:center;gap:8px"><span class="person-avatar" style="width:24px;height:24px;font-size:12px;background:${personColor(p.id)}20;color:${personColor(p.id)}">${String(p.name||'?').charAt(0)}</span><span style="font-size:var(--fs-body);font-weight:700;flex:1">${p.name}</span><span class="bp-total"><small>${baseCur()}</small>${fmtBase(pTotal)}</span></div>`;
     if(summaryChart==='pie') html+=pieBlock(Object.entries(pCats).sort((a,b)=>b[1]-a[1]));
     else Object.entries(pCats).sort((a,b)=>b[1]-a[1]).forEach(([catId,amt])=>{
       const color=catColor(catId);
@@ -5310,8 +5335,9 @@ async function updateFxForCurrentInput({force=false}={}){
 }
 
 window.npKey=function(k){
-  const decimalPlaces = DECIMAL[npCur]??2;
-  const seg=npVal.split(/[+\-*/]/).pop();
+  const seg=npVal.split(/[+\-*/]/).pop(), op=npVal.slice(0,npVal.length-seg.length).slice(-1);
+  // a number after × or ÷ is a rate (×0.96, ÷1.075), not money: its decimals don't follow the currency
+  const decimalPlaces = op==='*'||op==='/' ? 6 : DECIMAL[npCur]??2;
   if(k==='.'){
     if(decimalPlaces===0||seg.includes('.')) return;
     npVal+= seg==='' ? '0.' : '.';
@@ -6317,20 +6343,18 @@ function renderUtilitySummarySheet(){
   document.getElementById('cat-summary-title').innerHTML=`${ic('bolt','lead')}Utilities`;
   const bars=bd.months.map((mon,m)=>utilityStackBar(mon,max,116,year,m,true)).join('');
   document.getElementById('cat-summary-body').innerHTML=`
-    <div class="card card-glass cat-month-chart" style="padding:16px 14px 14px">
-      <div class="cat-summary-nav" style="margin-bottom:14px">
+      <div class="cat-summary-nav cc-nav">
         <button class="cat-summary-nav-btn" onclick="changeUtilitySummaryYear(-1)" aria-label="Previous year"><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div style="text-align:center"><div class="cat-summary-year">${year}</div></div>
+        <div class="cat-summary-year">${year}</div>
         <button class="cat-summary-nav-btn" onclick="changeUtilitySummaryYear(1)" aria-label="Next year"><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="cat-summary-metrics" style="margin-bottom:14px">
-        <div class="cat-summary-metric"><div class="lbl">Year total</div><div class="num">${fmtBase(total)}</div></div>
-        <div class="cat-summary-metric"><div class="lbl">Monthly avg</div><div class="num">${fmtBase(avg)}</div></div>
+      <div class="cc-metrics">
+        <div><div class="lbl">Year total</div><div class="num">${fmtBase(total)}</div></div>
+        <div><div class="lbl">Monthly avg</div><div class="num">${fmtBase(avg)}</div></div>
       </div>
       <div class="cat-chart-bars" style="padding:8px 0 4px">${bars}</div>
       ${utilityLegend(bd.items)}
-      ${total?'':`<div class="empty"><div class="empty-icon">${ic('bolt')}</div>No records</div>`}
-    </div>`;
+      ${total?'':`<div class="empty"><div class="empty-icon">${ic('bolt')}</div>No records</div>`}`;
 }
 window.changeUtilitySummaryYear=function(dir){
   categorySummaryYear=(Number(categorySummaryYear)||new Date().getFullYear())+Number(dir||0);
@@ -7713,7 +7737,7 @@ function renderTrend(body){
 </div>
       <button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button>
     </div>
-    ${summaryCatByPerson?'':cats.map(([catId,amt])=>`<div class="cat-bar-row summary-click" onclick="goMonthFromYearView(${sel.y},${sel.m})"><div class="cat-swatch" style="background:${catColor(catId)}"></div><div class="cat-name">${catIcon(catId,true)} ${catName(catId)}</div><div class="cat-val">${fmtBase(amt)}</div></div>`).join('')||`<div style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`}
+    ${summaryCatByPerson?'':cats.map(([catId,amt])=>`<div class="cat-bar-row bp-row summary-click" onclick="goMonthFromYearView(${sel.y},${sel.m})"><div class="cat-name">${catIcon(catId,true)} ${catName(catId)}</div><div class="cat-val bp-val" style="margin-left:auto">${fmtBase(amt)}</div></div>`).join('')||`<div style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`}
   </div>
   ${summaryCatByPerson?trendByPersonHtml(sel):''}
   <div class="sec-label">By category</div>
@@ -10041,13 +10065,13 @@ Rules: extract each debit/payment/expense line; for "date" use Value Date if pre
 
     const filterBar=`<div style="padding:4px 0 10px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-        <button onclick="toggleBankHideMatched()" style="padding:6px 12px;border-radius:16px;font-size:var(--fs-body);font-weight:700;border:none;cursor:pointer;flex-shrink:0;background:${bankHideMatched?'var(--accent)':'rgba(0,0,0,.06)'};color:${bankHideMatched?'#fff':'var(--text-2)'}">
+        <button class="chip${bankHideMatched?' sel':''}" onclick="toggleBankHideMatched()" style="border:none;flex-shrink:0;padding:5px 10px">
           ${bankHideMatched?ic('check')+' Hide matched':'Hide matched'}
         </button>
         <span style="font-size:var(--fs-small);color:var(--text-2)">${matchedCount} matched · ${addCount} to add · ${bankItems.length-matchedCount-addCount} skipped</span>
       </div>
-      <input type="search" placeholder="Search names…" value="${escapeHtml(bankFilterName)}" onchange="setBankFilterName(this.value)" onblur="setBankFilterName(this.value)" style="width:100%;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:.5px solid var(--sep);background:var(--surface-solid);font-size:var(--fs-body);color:var(--text);outline:none;margin-bottom:8px">
-      <div class="chip-wrap" style="flex-wrap:wrap;gap:6px">${catChipAll}${catChips}</div>
+      <input type="search" placeholder="Search names…" value="${escapeHtml(bankFilterName)}" onchange="setBankFilterName(this.value)" onblur="setBankFilterName(this.value)" style="width:100%;box-sizing:border-box;padding:8px 16px;border-radius:var(--radius);border:.5px solid var(--sep);background:var(--surface-solid);font-size:var(--fs-body);color:var(--text);outline:none;margin-bottom:12px">
+      <div class="chip-wrap" style="padding:0">${catChipAll}${catChips}</div>
     </div>`;
 
     // apply filters
