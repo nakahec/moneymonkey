@@ -2568,7 +2568,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.13';
+window.APP_VER='v1.13.1';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4500,11 +4500,11 @@ function displayScopeForCurrentPeriod(){
 window.toggleSummaryExcludeRent=function(){ window._barsAnim=true; _viewFx='rent';
   summaryExcludeRent=!summaryExcludeRent;
   localStorage.setItem('summary-exclude-rent', summaryExcludeRent?'1':'0');
-  const oldNum=document.querySelector('#summary-body .hero-num')?.textContent;
+  const oldNum=heroText();
   renderSummary();
   // the total rolls from the old figure to the new one, like other period changes
   const el=document.querySelector('#summary-body .hero-num');
-  if(el&&oldNum&&oldNum!==el.textContent&&!_reduceMotion()) runHeroFlip(el,oldNum,el.textContent);
+  if(el&&oldNum&&oldNum!==heroText(el)&&!_reduceMotion()) runHeroFlip(el,oldNum,heroText(el));
 };
 window.toggleSummaryCatByPerson=function(){ window._barsAnim=true; _viewFx='person';
   summaryCatByPerson=!summaryCatByPerson;
@@ -6712,7 +6712,7 @@ function setStatsMode(mode,el){
   el.classList.add('active');
   moveSegThumb(true);
   if(prev===mode){ renderSummary(); return; }
-  const oldNum=document.querySelector('#summary-body .hero-num')?.textContent;
+  const oldNum=heroText();
   if(mode==='year') window._trendAnim=true;
   window._barsAnim=true;
   const go=()=>{
@@ -6736,13 +6736,13 @@ window.goMonthFromYearView=function(year,monthIndex){
 };
 function changePeriod(dir){
   window._barsAnim=true;
-  const old=document.querySelector('#summary-body .hero-num')?.textContent;
+  const old=heroText();
   if(statsMode==='month') statsPeriod.setMonth(statsPeriod.getMonth()+dir);
   else statsYear+=dir;
   renderSummary();
   // flip the total from last period's number to this period's
   const el=document.querySelector('#summary-body .hero-num');
-  if(el&&old&&old!==el.textContent&&!_reduceMotion()) runHeroFlip(el,old,el.textContent);
+  if(el&&old&&old!==heroText(el)&&!_reduceMotion()) runHeroFlip(el,old,heroText(el));
 }
 
 // ── Month view: swipe left for the next month, right for the previous one ──
@@ -6806,7 +6806,7 @@ function whenSheetsClosed(fn){
 function flipHeroNum(body,key){
   window._heroKey=key;
   const el=body.querySelector('.hero-num'); if(!el) return;
-  const now=el.textContent;
+  const now=heroText(el);
   _heroPrev[key]=now;
   if(window._heroIntro||!document.getElementById('page-summary')?.classList.contains('active')) return;
   const seen=_heroSeen[key];
@@ -6814,19 +6814,22 @@ function flipHeroNum(body,key){
   if(seen===now||_reduceMotion()) return;
   _heroSeen[key]=now;
   // wait until the add/edit sheet is closed so the roll is actually seen
-  whenSheetsClosed(()=>{ const e=document.querySelector('#summary-body .hero-num'); if(e&&e.textContent===now) runHeroFlip(e,seen,now); });
+  whenSheetsClosed(()=>{ const e=document.querySelector('#summary-body .hero-num'); if(e&&heroText(e)===now) runHeroFlip(e,seen,now); });
 }
 // Opening Summary / switching Month↔Trend: roll from what you last saw here (or from 0s) to the current total
 function flipHeroIntro(old){
   window._heroIntro=false;
   const el=document.querySelector('#summary-body .hero-num'); if(!el) return;
-  const now=el.textContent, key=window._heroKey, seen=key?_heroSeen[key]:null;
+  const now=heroText(el), key=window._heroKey, seen=key?_heroSeen[key]:null;
   if(key) _heroSeen[key]=now;
   if(_reduceMotion()) return;
   const from=old&&old!==now?old:(seen&&seen!==now?seen:now.replace(/\d/g,'0'));
   runHeroFlip(el,from,now,true);
 }
+// The total on screen. While it rolls the element holds whole strips of digits, so its text is not the number: ask here instead
+function heroText(el=document.querySelector('#summary-body .hero-num')){ return el?.classList.contains('rolling')?el._num:el?.textContent; }
 function runHeroFlip(el,old,now,all=false){
+  el._num=now;
   // vertical odometer: each changed digit rolls upward from its old value to the new one
   const n=now.length, o=old.padStart(n,' ').slice(-n);
   let changedFrom=-1;
@@ -8144,7 +8147,7 @@ function assetNumEls(){ return [...document.querySelectorAll('#settle-body .asse
 function placeAssetThumb(animate){ segThumb(document.querySelector('#settle-body .asset-cur-seg'),animate); }
 window.setAssetCur=function(c){
   if(c===aCur()) return;
-  const before=assetNumEls().map(e=>e.textContent);
+  const before=assetNumEls().map(e=>heroText(e));
   const seg=document.querySelector('#settle-body .asset-cur-seg');
   seg?.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.c===c));
   placeAssetThumb(true);
