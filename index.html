@@ -2270,6 +2270,10 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
           <input class="form-control" id="d-name" placeholder="Item name" autocomplete="off" style="text-align:right">
         </div>
         <div class="form-row" style="border-top:.5px solid var(--sep)">
+          <label class="form-label" data-ic="bag" for="d-shop">Shop</label>
+          <input class="form-control" id="d-shop" placeholder="Optional" autocomplete="off" style="text-align:right">
+        </div>
+        <div class="form-row" style="border-top:.5px solid var(--sep)">
           <label class="form-label" data-ic="calendar">Date</label>
           <input type="date" class="form-control" id="d-date" onchange="onTxDateChange('expense')" oninput="onTxDateChange('expense')" style="text-align:right">
         </div>
@@ -2617,7 +2621,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.15';
+window.APP_VER='v1.16';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -5541,7 +5545,7 @@ window.npToggleSign=function(){
 // keep what's typed in the form: refreshDetailSheet() refills it from flowData when you come back
 function keepDetailInputs(){
   const val=id=>document.getElementById(id)?.value||'';
-  flowData.name=val('d-name'); flowData.time=val('d-time');
+  flowData.name=val('d-name'); flowData.shop=val('d-shop'); flowData.time=val('d-time');
   flowData.date=val(shortForm()?'d-tr-date':'d-date')||flowData.date;
   flowData.remark=val(shortForm()?'d-tr-remark':'d-remark');
   flowData._keepRepeat=true;
@@ -5665,6 +5669,7 @@ function refreshDetailSheet(){
 
   // expense fields
   document.getElementById('d-name').value=flowData.name||'';
+  document.getElementById('d-shop').value=flowData.shop||'';
   document.getElementById('d-date').value=flowData.date||isoDate();
   { const n=new Date(); document.getElementById('d-time').value=flowData.time||(editTxId?'':String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')); }
   document.getElementById('d-utility-start').value=flowData.utilityPeriodStart||'';
@@ -6009,9 +6014,8 @@ async function saveTxNow(){
       remark:document.getElementById('d-remark').value.trim(),
       status:'completed'
     };
-    // keep a scanned receipt's time / shop when editing
     { const tv=document.getElementById('d-time')?.value||''; if(/^\d{1,2}:\d{2}/.test(tv)) data.time=tv.slice(0,5).padStart(5,'0'); }
-    if(editTxId&&flowData.shop) data.shop=flowData.shop;
+    { const shop=document.getElementById('d-shop').value.trim(); if(shop) data.shop=shop; }
 
     if(isUtilityCategoryId(flowData.categoryId)){
       if(!flowData.utilitySub) return fail('Choose the bill type');
@@ -6053,6 +6057,7 @@ async function saveTxNow(){
         remark:data.remark||'', active:true, createdAt:Date.now(), pending:[], nextDue:date, done:0
       };
       if(data.utilitySub) rule.utilitySub=data.utilitySub;
+      if(data.shop) rule.shop=data.shop;
       if(flowData.repeatEnd==='date'){
         const u=document.getElementById('d-repeat-until')?.value||'';
         if(!u) return showToast('Choose the last date');
@@ -6107,7 +6112,7 @@ window.duplicateTx=function(id){
     isRecurring:false,recurringFreq:tx.recurringFreq||'monthly',
     utilityPeriodStart:tx.utilityPeriodStart||'',
     utilityPeriodEnd:tx.utilityPeriodEnd||'',
-    utilitySub:tx.utilitySub||''
+    utilitySub:tx.utilitySub||'', shop:tx.shop||''
   };
   npCur=tx.currency||baseCur();
   npVal=String(tx.amount);
@@ -7172,7 +7177,7 @@ async function createRecurringTx(rule,date,payer){
   const used=(rule.usedByPersonIds&&rule.usedByPersonIds.length)?rule.usedByPersonIds:[payer];
   const amount=Number(rule.amount)||0;
   return fbAdd({
-    ...own, ...(rule.utilitySub&&isUtilityCategoryId(rule.categoryId)?{utilitySub:rule.utilitySub}:{}),
+    ...own, ...(rule.shop?{shop:rule.shop}:{}), ...(rule.utilitySub&&isUtilityCategoryId(rule.categoryId)?{utilitySub:rule.utilitySub}:{}),
     type:'expense', ledgerId:rule.ledgerId, itemName:rule.itemName, categoryId:rule.categoryId,
     paidByPersonId:payer, usedByPersonIds:used, currency:rule.currency, amount,
     fxRate:rate, baseAmount:Number((amount*rate).toFixed(6)), date,
@@ -7224,7 +7229,7 @@ function upcomingRecurring(days=90){
         const rate=fxRateForDate(r.currency,d)||1;
         out.push({id:`virt-${r.id}-${d}`,_virtual:true,...(r.private?{private:true}:{}),type:r.type==='income'?'income':'expense',toPersonId:r.toPersonId||'',status:'scheduled',date:d,itemName:r.itemName,categoryId:r.categoryId,
           paidByPersonId:r.paidByPersonId||'',usedByPersonIds:r.usedByPersonIds||[],currency:r.currency,amount:Number(r.amount)||0,
-          baseAmount:(Number(r.amount)||0)*rate,fxRate:rate,recurringRuleId:r.id,recurringFreq:r.freq,remark:r.remark||'',ledgerId:lid});
+          baseAmount:(Number(r.amount)||0)*rate,fxRate:rate,recurringRuleId:r.id,recurringFreq:r.freq,remark:r.remark||'',...(r.shop?{shop:r.shop}:{}),ledgerId:lid});
       }
       done++; d=addPeriod(d,r.freq,r.anchorDay); k++;
     }
@@ -7386,6 +7391,7 @@ function renderRecurringList(){
         ${inc?r.private?'':dl('user',z?'收款人':'To',escapeHtml(payer)):`${dl('tag',z?'種類':'Category',`${catIcon(r.categoryId,true)} ${escapeHtml(catName(r.categoryId))}`)}${r.private?'':`
         ${dl('wallet',z?'付款人':'Paid by',escapeHtml(payer))}
         ${dl('users',z?'使用者':'Used by',escapeHtml((r.usedByPersonIds||[]).map(personName).join(', ')||'—'))}`}`}
+        ${r.shop?dl('bag',z?'商店':'Shop',escapeHtml(r.shop)):''}
         ${dl('repeat',z?'重複':'Repeats',freqLabel(r.freq))}
         ${dl('calendar',z?'下次日期':'Next date',r.ended?'—':fmtDateLong(r.nextDue))}
         ${inc&&r.workStart&&r.workDue&&!r.ended?dl('calendarRange',z?'工作期':'Work period',(w=>dayRange(w.s,w.e))(ruleWork(r,ruleNth(r,r.nextDue)))):''}
@@ -7480,7 +7486,7 @@ window.openRecurringEdit=function(id){
   recEdit={id, private:!!r.private||r.type==='income', income:r.type==='income', toPersonId:r.toPersonId||'', itemName:r.itemName||'', amount:r.amount, currency:r.currency||baseCur(), categoryId:r.categoryId||'',
     paidByPersonId:r.paidByPersonId||'__ask', usedByPersonIds:[...(r.usedByPersonIds||[])], freq:r.freq||'monthly',
     nextDue:(r.nextDue&&r.nextDue>=isoDate())?r.nextDue:addPeriod(isoDate(),r.freq||'monthly',r.anchorDay),
-    end:r.endDate?'date':r.endCount?'count':'', endDate:r.endDate||'', endCount:r.endCount||12, done:r.done||0, remark:r.remark||''};
+    end:r.endDate?'date':r.endCount?'count':'', endDate:r.endDate||'', endCount:r.endCount||12, done:r.done||0, remark:r.remark||'', shop:r.shop||''};
   document.getElementById('rec-edit-title').textContent=recEdit.income?(_zh()?'編輯定期收入':'Edit recurring income'):'Edit recurring';
   recEdit.workStart=recEdit.income&&r.workStart&&r.workDue?ruleWork(r,ruleNth(r,recEdit.nextDue)).s:'';
   renderRecurringEdit();
@@ -7502,7 +7508,8 @@ function renderRecurringEdit(){
       <div style="font-size:var(--fs-small);margin-top:3px" id="rec-aud-show" class="amt">${e.currency!==baseCur()?`≈ ${baseCur()} ${fmtBase(base)}`:''}</div>
     </div></div>
     <div class="sheet-inner">
-      ${e.income?'':`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>`}
+      ${e.income?'':`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>
+      <div class="form-row"${line}>${lbl('bag','Shop')}<input class="form-control" value="${escapeHtml(e.shop)}" oninput="recEditType('shop',this.value)" placeholder="Optional" autocomplete="off" style="text-align:right"></div>`}
       <div class="form-row"${e.income?'':line}>${lbl('calendar','Next date')}<input type="date" class="form-control" value="${e.nextDue}" oninput="recEditType('nextDue',this.value)"></div>
       ${e.income?`<div class="form-row"${line}>${lbl('calendarRange',_zh()?'工作期開始':'Work period from')}<input type="date" class="form-control" value="${e.workStart}" oninput="recEditType('workStart',this.value);recWorkHint()"></div><div class="repeat-hint" id="rec-work-hint"></div>`:''}
     </div>
@@ -7561,11 +7568,12 @@ window.saveRecurringEdit=async function(){
     await mutateRecurring(list=>{
       const r=list.find(x=>x.id===e.id); if(!r) return;
       // already-due items waiting for a payer keep their original details
-      (r.pending||[]).forEach(d=>{ r.pendingSnap=r.pendingSnap||{}; if(!r.pendingSnap[d]) r.pendingSnap[d]={itemName:r.itemName,amount:r.amount,currency:r.currency,categoryId:r.categoryId,usedByPersonIds:r.usedByPersonIds,remark:r.remark||''}; });
+      (r.pending||[]).forEach(d=>{ r.pendingSnap=r.pendingSnap||{}; if(!r.pendingSnap[d]) r.pendingSnap[d]={itemName:r.itemName,amount:r.amount,currency:r.currency,categoryId:r.categoryId,usedByPersonIds:r.usedByPersonIds,remark:r.remark||'',shop:r.shop||''}; });
       if(e.private) r.private=true; else delete r.private;
       r.itemName=name; r.amount=amount; r.currency=e.currency; r.categoryId=e.categoryId;
       r.paidByPersonId=e.income||e.paidByPersonId==='__ask'?'':e.paidByPersonId; if(e.income){ r.toPersonId=e.toPersonId; if(e.workStart){ r.workStart=e.workStart; r.workDue=e.nextDue; } else { delete r.workStart; delete r.workDue; } }
       r.usedByPersonIds=[...e.usedByPersonIds]; r.freq=e.freq; r.remark=String(e.remark||'').trim();
+      { const shop=String(e.shop||'').trim(); if(shop) r.shop=shop; else delete r.shop; }
       r.nextDue=e.nextDue; r.anchorDay=Number(e.nextDue.slice(8,10));
       delete r.endDate; delete r.endCount;
       if(e.end==='date') r.endDate=e.endDate;
