@@ -1181,12 +1181,11 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 :root[data-theme="light"] .seg-thumb{background:#ffffff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.08)}
 :root[data-theme="light"] .future-tabs .future-tab.active{color:var(--deep)}
 
-/* expanded record: amount moves into the header, subtitle swaps to the date */
-.tx-card .tx-x-date{display:none}
+/* expanded record: only the name stays in the header, with the shop under it; the date is the first field below */
+.tx-card .tx-x-shop{display:none}
 .tx-card.expanded :is(.tx-sub,.tx-amt){display:none}
 .tx-card.expanded:is(.expanded,.income,.transfer){border-left-width:0!important} /* the colour of income and transfers would stop halfway down the receipt */
-.tx-card.expanded .tx-x-date{display:block;font-family:var(--mono);font-size:var(--fs-small);line-height:1.5;color:var(--text-2);margin-top:2px}
-.tx-x-date .nw{white-space:nowrap}
+.tx-card.expanded .tx-x-shop{display:block;font-family:var(--mono);font-size:var(--fs-small);line-height:1.5;color:var(--text-2);margin-top:2px}
 .tx-card.expanded .tx-name{font-size:var(--fs-body);font-weight:600}
 .tx-x-badges{display:flex;gap:6px;flex-wrap:wrap;padding:12px 0 2px}
 .tx-expand .tx-x-badges .lbl-badge{background:rgba(0,0,0,.07);color:#3a3a3f}
@@ -1345,8 +1344,8 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 
 /* smooth record expand */
 .tx-card{transition:padding .3s cubic-bezier(.32,.72,0,1),border-left-width .3s cubic-bezier(.32,.72,0,1)}
-.tx-card.expanded .tx-x-date{animation:txFadeUp .28s cubic-bezier(.2,.8,.2,1) both}
-.tx-card.collapsing .tx-x-date{opacity:.4;transition:opacity .2s}
+.tx-card.expanded .tx-x-shop{animation:txFadeUp .28s cubic-bezier(.2,.8,.2,1) both}
+.tx-card.collapsing .tx-x-shop{opacity:.4;transition:opacity .2s}
 @keyframes txFadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* same gap under the header on every tab */
@@ -2622,7 +2621,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.4';
+window.APP_VER='v1.16.5';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6688,11 +6687,11 @@ function renderShopCard(list){
   const days=list.map(t=>txMillis(t._created)).filter(Boolean), foot=days.length?fmtDateShort(isoDate(new Date(Math.min(...days)))):'';
   return `<div class="tx-card shop" data-date="${f.date}" onclick="toggleTxExpand('${id}')">
     <div class="tx-cat-avatar" style="background:${col}22;color:${col}">${one?txIcon(f):ic('bag')}</div>
-    <div class="tx-card-main"><div class="tx-name">${escapeHtml(shop)}</div><div class="tx-sub">${z?`${list.length} 項`:`${list.length} items`}${payer?` <span class="tx-sub-dot">·</span> ${z?`${payer} 付款`:`Paid by ${payer}`}`:''}</div><div class="tx-x-date"><span class="nw">${fmtDateShort(f.date)}</span>${time?` <span class="nw">${time}</span>`:''}</div></div>
+    <div class="tx-card-main"><div class="tx-name">${escapeHtml(shop)}</div><div class="tx-sub">${z?`${list.length} 項`:`${list.length} items`}${payer?` <span class="tx-sub-dot">·</span> ${z?`${payer} 付款`:`Paid by ${payer}`}`:''}</div></div>
     <div class="tx-amt"><div class="tx-amt-main">${foreign?`<small>${cur}</small>`:''}${total}</div>${foreign?`<div class="tx-amt-fx">${base}</div>`:''}</div>
   </div><div class="tx-expand" id="exp-${id}" onclick="event.stopPropagation()">
     <div class="rc-paper"><div class="rc-body shop">
-      ${foreign&&same(t=>t.fxRate)?row('coins','Rate',`1 ${cur} = ${Number(f.fxRate||0).toFixed(4)} ${bc}`):''}${row('tag','Category',one?`${catIcon(cats[0],true)} ${catName(cats[0])}`:cats.map(catName).map(escapeHtml).join(' · '))}${payer?row('wallet','Paid by',payers.join(' · ')):''}
+      ${row('calendar','Date',`<span class="nw">${fmtDateShort(f.date)}</span>${time?` <span class="nw">${time}</span>`:''}`)}${foreign&&same(t=>t.fxRate)?row('coins','Rate',`1 ${cur} = ${Number(f.fxRate||0).toFixed(4)} ${bc}`):''}${row('tag','Category',one?`${catIcon(cats[0],true)} ${catName(cats[0])}`:cats.map(catName).map(escapeHtml).join(' · '))}${payer?row('wallet','Paid by',payers.join(' · ')):''}
       ${items}
       <div class="rc-total"><span class="tx-dl">${ic('coins')}Amount</span><div class="rc-amt"><small>${cur}</small>${total}${foreign?`<div class="rc-fx">${base}</div>`:''}</div></div>
       ${foot?`<div class="rc-foot">${z?`${foot} 新增`:`Added ${foot}`}</div>`:''}
@@ -6754,6 +6753,7 @@ function renderTxCard(t){
   let rows='';
   const at=(d,time)=>`<span class="nw">${fmtDateShort(d)}</span>${time?` <span class="nw">${time}</span>`:''}`, stamp=ms=>at(isoDate(new Date(ms)),fmtStamp(ms).slice(-5));
   const time=/^\d{1,2}:\d{2}/.test(t.time||'')?String(t.time).slice(0,5).padStart(5,'0'):'';
+  rows+=row('calendar','Date',at(t.date,time));
   if(foreign) rows+=row('coins','Rate',`1 ${t.currency} = ${Number(t.fxRate||0).toFixed(4)} ${baseCur()}`);
   if(isTransfer){
     rows+=row('user',_zh()?'付款人':'From',personName(t.fromPersonId));
@@ -6790,7 +6790,7 @@ function renderTxCard(t){
   </div>`;
   return `<div class="${cardClass}" data-date="${t.date}" onclick="toggleTxExpand('${t.id}')">
     <div class="${avatarClass}" style="background:${avatarColor}22;color:${avatarColor}">${avatarText}</div>
-    <div class="tx-card-main">${nameHtml}<div class="tx-sub">${subHtml}</div><div class="tx-x-date">${t.shop?escapeHtml(String(t.shop))+'&nbsp;· ':''}${at(t.date,time)}</div></div>
+    <div class="tx-card-main">${nameHtml}<div class="tx-sub">${subHtml}</div>${t.shop?`<div class="tx-x-shop">${escapeHtml(String(t.shop))}</div>`:''}</div>
     <div class="tx-amt"><div class="tx-amt-main">${mainAmt}</div>${fxHint}</div>
   </div>${detail}`;
 }
