@@ -1767,6 +1767,7 @@ body::after{content:'';display:block;height:1px}
 
 /* expanded record = one rounded card growing downward; the panel tucks under the card's rounded bottom */
 .tx-card.expanded,.tx-card.collapsing{border-radius:var(--radius);position:relative;z-index:1;margin-bottom:0}
+#page-history{overflow-anchor:none} /* the page keeps its place itself, the same in every browser */
 .tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 14px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
 .tx-expand::before{content:'';position:absolute;z-index:1;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.13)}
 .rc-sec{display:flex;align-items:center;gap:6px;padding:8px 0 1px;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
@@ -2621,7 +2622,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.2';
+window.APP_VER='v1.16.3';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6829,9 +6830,17 @@ function expandTx(el){
 window.toggleTxExpand=function(id){
   const el=document.getElementById('exp-'+id); if(!el) return;
   const open=el.classList.contains('open')&&!el.previousElementSibling?.classList.contains('collapsing');
-  document.querySelectorAll('.tx-expand.open').forEach(e=>{ if(e!==el) collapseTx(e); });
+  const others=[...document.querySelectorAll('.tx-expand.open')].filter(e=>e!==el), keep=stayPut(el.previousElementSibling);
+  others.forEach(e=>collapseTx(e));
   if(open) collapseTx(el); else expandTx(el);
+  // an open receipt above this one rolls in: keep the card you tapped under your finger meanwhile (Safari doesn't by itself)
+  if(others.length) (function follow(){ keep(); if(others.some(e=>e.isConnected&&e.classList.contains('open'))) requestAnimationFrame(follow); })();
 };
+// returns a function that scrolls the page so that the card is again where it is now
+function stayPut(card){
+  const pg=document.getElementById('page-history'), y=card.offsetTop-pg.scrollTop;
+  return ()=>{ const d=card.offsetTop-pg.scrollTop-y; if(card.isConnected&&Math.abs(d)>=1) pg.scrollTop+=d; };
+}
 
 // ════════════════════════════════════════════════
 // RENDER — SUMMARY
