@@ -5378,7 +5378,8 @@ function refreshNumpad(){
 }
 // Currency wheel, like the one for the time
 window.pickNpCur=function(){
-  const z=_zh(), list=[...new Set([baseCur(),npCur,...CURRENCIES])].sort((a,b)=>(CURRENCIES.indexOf(a)+99)%99-(CURRENCIES.indexOf(b)+99)%99), IH=40;
+  const z=_zh(), list=[...new Set([baseCur(),'HKD','JPY','NTD','AUD','USD'])].slice(0,5), IH=40;
+  if(!list.includes(npCur)) list.push(npCur); // an older record in another currency keeps it
   let at=list.indexOf(npCur), ready=false;
   const {ov,close}=pickerShell(`<div class="pk-head"><div class="pk-title">${z?'貨幣':'Currency'}</div></div>
     <div class="pk-wheels"><div class="pk-band"></div><div class="pk-wheel" role="listbox" aria-label="${z?'貨幣':'Currency'}" tabindex="0"><div class="pk-pad"></div>${list.map((c,i)=>`<div class="pk-item" role="option" data-i="${i}">${c}</div>`).join('')}<div class="pk-pad"></div></div></div>
