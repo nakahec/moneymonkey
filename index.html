@@ -1004,7 +1004,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .pk-colon{font-family:var(--num);font-size:var(--fs-figure);font-weight:700;color:var(--text)}
 
 /* light theme: one consistent hairline outline on every card */
-:root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-tx-row,.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)),.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+:root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-tx-row,.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,.amount-cur-pick,:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)),.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 
 
@@ -1067,7 +1067,8 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .glass-seg.set-seg.seg3{width:min(186px,50vw)}
 .glass-seg.set-seg>.seg-btn{padding:7px 0}
 .glass-seg.asset-cur-seg{margin:2px 0 12px!important}
-.glass-seg.asset-cur-seg>.seg-btn{font-family:var(--num);letter-spacing:.04em}
+.glass-seg.amount-cur-pick{margin:0 20px 16px!important}
+.glass-seg:is(.asset-cur-seg,.amount-cur-pick)>.seg-btn{font-family:var(--num);letter-spacing:.04em}
 /* what's on the glass */
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
@@ -1217,8 +1218,6 @@ body,:root[data-theme="light"] body{background:var(--bg)!important}
 /* ── receipt review ── */
 .scan-gap{display:flex;gap:6px;margin-top:10px;font-size:var(--fs-small);line-height:1.45;color:#8a4b00}
 .scan-gap .ic{flex-shrink:0;margin-top:1px}
-#scan-cur{margin:0 16px 14px!important}
-#scan-cur>.seg-btn{padding:8px 0}
 .scan-pick{margin-left:auto}
 #scan-items{padding:0;overflow:hidden}
 #scan-items .rcx{padding:9px 16px;gap:10px}
@@ -1647,10 +1646,7 @@ body::after{content:'';display:block;height:1px}
 /* ── number pad: big plain figures, round glass keys ── */
 .numpad-sheet .sheet-title{padding-bottom:0}
 #sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 20px 14px;padding:6px 0 0;text-align:right}
-.np-head{display:flex;align-items:center;justify-content:space-between;padding-right:20px}
-.np-cur{position:relative;display:flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 14px;border-radius:var(--radius-sm);background:rgba(var(--ov),.07);color:var(--text);font:600 var(--fs-body)/1 var(--num);letter-spacing:.06em}
-.np-cur::before{content:'';position:absolute;inset:-5px 0}
-.np-cur .ic{width:16px;height:16px;margin:0;color:var(--accent)}
+.np-cur{margin-top:8px;font:600 var(--fs-body)/1 var(--num);letter-spacing:.08em;color:var(--gl-on);height:14px}
 #sheet-numpad .np-expr{font-family:var(--num);font-size:var(--fs-body);line-height:20px;height:20px;color:var(--text-2);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;display:block;height:70px;min-height:0;line-height:70px;color:var(--text);white-space:nowrap} /* block, not flex: the auto-shrink can't see text spilling off the left of a flex box */
 #sheet-numpad .amount-number.small{font-size:46px}
@@ -2171,12 +2167,14 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 <div class="overlay" id="sheet-numpad">
   <div class="sheet numpad-sheet">
     <div class="sheet-handle"></div>
-    <div class="np-head"><div class="sheet-title" id="numpad-title">New expense</div><button class="np-cur" onclick="pickNpCur()"><span id="np-cur-lbl"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
+    <div class="sheet-title" id="numpad-title">New expense</div>
     <div class="amount-display">
+      <div class="np-cur" id="np-cur-lbl"></div>
       <div class="np-expr" id="np-expr"></div>
       <div class="amount-number" id="np-display">0</div>
       <div class="amount-fx" id="np-fx"></div>
     </div>
+    <div class="seg-ctrl glass-seg amount-cur-pick" id="cur-pills"></div>
     <div class="numpad">
       <div class="npk" ontouchstart="npTouch(this,'7')" onclick="npKey('7')">7</div>
       <div class="npk" ontouchstart="npTouch(this,'8')" onclick="npKey('8')">8</div>
@@ -5374,29 +5372,20 @@ function openNumpadFromFab(){
 let npForRec=false; // the number pad was opened from the recurring form
 function refreshNumpad(){
   if(npForRec){ npForRec=false; document.getElementById('sheet-numpad').classList.remove('for-rec'); document.getElementById('numpad-title').textContent='New expense'; }
+  // currency pills
+  const ledger=cfg.ledgers.find(l=>l.id===cfg.currentLedgerId);
+  const curs=[ledger?.baseCurrency||'AUD','HKD','JPY','NTD','AUD','USD'].filter((c,i,a)=>a.indexOf(c)===i).slice(0,5);
+  const wrap=document.getElementById('cur-pills');
+  wrap.querySelectorAll('.seg-btn').forEach(b=>b.remove()); // keep the glass layers, swap only the options
+  wrap.insertAdjacentHTML('beforeend',curs.map(c=>`<button class="seg-btn${c===npCur?' active':''}" data-c="${c}" onclick="selectNpCur('${c}')">${c}</button>`).join(''));
+  segThumb(wrap,false);
   updateNpDisplay();
 }
-// Currency wheel, like the one for the time
-window.pickNpCur=function(){
-  const z=_zh(), list=[...new Set([baseCur(),'HKD','JPY','NTD','AUD','USD'])].slice(0,5), IH=40;
-  if(!list.includes(npCur)) list.push(npCur); // an older record in another currency keeps it
-  let at=list.indexOf(npCur), ready=false;
-  const {ov,close}=pickerShell(`<div class="pk-head"><div class="pk-title">${z?'貨幣':'Currency'}</div></div>
-    <div class="pk-wheels"><div class="pk-band"></div><div class="pk-wheel" role="listbox" aria-label="${z?'貨幣':'Currency'}" tabindex="0"><div class="pk-pad"></div>${list.map((c,i)=>`<div class="pk-item" role="option" data-i="${i}">${c}</div>`).join('')}<div class="pk-pad"></div></div></div>
-    <div class="pk-foot"><button class="pk-btn" data-act="cancel">${z?'取消':'Cancel'}</button><button class="pk-btn primary" data-act="set">${z?'確定':'Set'}</button></div>`);
-  const w=ov.querySelector('.pk-wheel'), items=[...w.querySelectorAll('.pk-item')];
-  const mark=i=>{ at=Math.max(0,Math.min(list.length-1,i)); items.forEach((e,k)=>{ e.classList.toggle('sel',k===at); e.setAttribute('aria-selected',k===at); }); };
-  const go=i=>{ ready=true; mark(i); w.scrollTo({top:at*IH,behavior:_reduceMotion()?'auto':'smooth'}); };
-  // iOS drops scrollTop set while the sheet is still sliding in (see openTimePicker)
-  const place=()=>{ if(!ready) w.scrollTop=at*IH; };
-  mark(at); place(); requestAnimationFrame(place); setTimeout(place,120); setTimeout(()=>{ place(); ready=true; },320);
-  w.addEventListener('scroll',()=>{ if(ready) mark(Math.round(w.scrollTop/IH)); },{passive:true});
-  w.addEventListener('keydown',e=>{ const d={ArrowDown:1,ArrowUp:-1}[e.key]; if(d){ e.preventDefault(); go(at+d); } });
-  ov.addEventListener('click',e=>{
-    const it=e.target.closest('.pk-item'); if(it) return go(+it.dataset.i);
-    const act=e.target.closest('.pk-btn')?.dataset.act; if(!act) return;
-    close(); if(act==='set'&&list[at]!==npCur){ npCur=list[at]; updateNpDisplay(); updateFxForCurrentInput(); }
-  });
+window.selectNpCur=function(c){
+  if(c===npCur) return;
+  npCur=c; const wrap=document.getElementById('cur-pills');
+  wrap.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.c===c)); segThumb(wrap);
+  updateNpDisplay(); updateFxForCurrentInput();
 };
 
 function npTouch(el,k){ el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),120); }
@@ -5434,7 +5423,7 @@ function updateNpDisplay(){
   const val=npAmount();
   const span=document.getElementById('np-display');
   const exprEl=document.getElementById('np-expr');
-  const curEl=document.getElementById('np-cur-lbl'); if(curEl){ curEl.textContent=npCur; curEl.parentElement.setAttribute('aria-label',`${_zh()?'貨幣':'Currency'} ${npCur}`); }
+  const curEl=document.getElementById('np-cur-lbl'); if(curEl) curEl.textContent=npCur;
   const hasOp=npHasOp();
   if(exprEl) exprEl.textContent=hasOp?npPretty(npVal):'';
   const shown=hasOp?(isNaN(npEval(npVal))?'—':fmt(val,npCur)):npVal.replace(/^(-?)(\d+)/,(m,sg,d)=>sg+d.replace(/\B(?=(\d{3})+(?!\d))/g,',')).replace(/^-/, '−');
@@ -9377,6 +9366,7 @@ Object.assign(window, {
   npKey,
   npDel,
   npConfirm,
+  selectNpCur,
   backToNumpad,
   setTxType,
   selectDetailChip,
@@ -9880,7 +9870,6 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
   function renderScanConfirm(){
     const people=visiblePeople(), z=_zh(), line=' style="border-top:.5px solid var(--sep)"';
     const lbl=(icon,text)=>`<label class="form-label">${ic(icon)}${text}</label>`, head=(icon,text,extra='')=>`<div class="form-row"><label class="form-label wide">${ic(icon)}${text}</label>${extra}</div>`;
-    const curs=[...new Set([scanSharedCurrency,...CURRENCIES])].slice(0,6).sort((a,b)=>(CURRENCIES.indexOf(a)+99)%99-(CURRENCIES.indexOf(b)+99)%99);
     const items=scanResults.map((t,i)=>{
       const open=i===scanOpen, col=catColor(t._catId);
       return `<div class="rcx-wrap${open?' open':''}${t._skip?' skip':''}" id="scan-row-${i}">
@@ -9911,11 +9900,9 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
         <div class="form-row">${lbl('bag','Shop')}<input class="form-control" value="${escapeHtml(scanSharedShop)}" placeholder="Shop name" autocomplete="off" oninput="setScanShop(this.value)" style="text-align:right"></div>
         <div class="form-row"${line}>${lbl('calendar','Date')}<input type="date" class="form-control" value="${scanSharedDate}" oninput="setScanDate(this.value)"></div>
         <div class="form-row"${line}>${lbl('clock','Time')}<input type="time" class="form-control" value="${scanSharedTime}" oninput="setScanTime(this.value)"></div>
-        <div class="form-row"${line}>${lbl('coins','Currency')}</div>
-        <div class="seg-ctrl glass-seg" id="scan-cur">${curs.map(c=>`<button class="seg-btn${c===scanSharedCurrency?' active':''}" onclick="segGo(this,()=>setScanCurrency('${c}'))">${c}</button>`).join('')}</div>
+        <div class="form-row"${line}>${lbl('coins','Currency')}<button type="button" class="pick-btn" id="scan-cur" aria-label="${z?'貨幣':'Currency'} ${scanSharedCurrency}" onclick="pickScanCurrency()"><span>${scanSharedCurrency}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
       </div>
       <div class="sheet-inner" id="scan-items">${items}</div>`;
-    segThumb(document.getElementById('scan-cur'),false);
     updateScanTotal();
   }
   window.scanToggleRow=function(i){
@@ -9958,6 +9945,28 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
   window.setScanDate=function(v){ scanSharedDate=v; markScanDuplicates(false); renderScanConfirm(); };
   window.setScanTime=function(v){ scanSharedTime=v; };
   window.setScanShop=function(v){ scanSharedShop=v; };
+  // Currency wheel, like the one for the time
+  window.pickScanCurrency=function(){
+    const z=_zh(), IH=40, list=[...new Set([baseCur(),'HKD','JPY','NTD','AUD','USD'])].slice(0,5);
+    if(!list.includes(scanSharedCurrency)) list.push(scanSharedCurrency); // what the receipt says
+    let at=list.indexOf(scanSharedCurrency), ready=false;
+    const {ov,close}=pickerShell(`<div class="pk-head"><div class="pk-title">${z?'貨幣':'Currency'}</div></div>
+      <div class="pk-wheels"><div class="pk-band"></div><div class="pk-wheel" role="listbox" aria-label="${z?'貨幣':'Currency'}" tabindex="0"><div class="pk-pad"></div>${list.map((c,i)=>`<div class="pk-item" role="option" data-i="${i}">${escapeHtml(c)}</div>`).join('')}<div class="pk-pad"></div></div></div>
+      <div class="pk-foot"><button class="pk-btn" data-act="cancel">${z?'取消':'Cancel'}</button><button class="pk-btn primary" data-act="set">${z?'確定':'Set'}</button></div>`);
+    const w=ov.querySelector('.pk-wheel'), items=[...w.querySelectorAll('.pk-item')];
+    const mark=i=>{ at=Math.max(0,Math.min(list.length-1,i)); items.forEach((e,k)=>{ e.classList.toggle('sel',k===at); e.setAttribute('aria-selected',k===at); }); };
+    const go=i=>{ ready=true; mark(i); w.scrollTo({top:at*IH,behavior:_reduceMotion()?'auto':'smooth'}); };
+    // iOS drops scrollTop set while the sheet is still sliding in (see openTimePicker)
+    const place=()=>{ if(!ready) w.scrollTop=at*IH; };
+    mark(at); place(); requestAnimationFrame(place); setTimeout(place,120); setTimeout(()=>{ place(); ready=true; },320);
+    w.addEventListener('scroll',()=>{ if(ready) mark(Math.round(w.scrollTop/IH)); },{passive:true});
+    w.addEventListener('keydown',e=>{ const d={ArrowDown:1,ArrowUp:-1}[e.key]; if(d){ e.preventDefault(); go(at+d); } });
+    ov.addEventListener('click',e=>{
+      const it=e.target.closest('.pk-item'); if(it) return go(+it.dataset.i);
+      const act=e.target.closest('.pk-btn')?.dataset.act; if(!act) return;
+      close(); if(act==='set'&&list[at]!==scanSharedCurrency) setScanCurrency(list[at]);
+    });
+  };
   window.setScanCurrency=function(c){ scanSharedCurrency=c; markScanDuplicates(false); renderScanConfirm(); };
 
   window.aiCompleteItemNames=async function(){
