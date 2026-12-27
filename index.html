@@ -2621,7 +2621,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.2';
+window.APP_VER='v1.16.3';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -9864,7 +9864,7 @@ Object.assign(window, {
 RECEIPT
 - date: purchase date. Australian, Hong Kong and UK receipts print DD/MM/YYYY. Default ${isoDate()} if not visible. time: 24-hour, "" if not printed.
 - currency: from the symbols or the shop's country, default ${bc}.
-- shopName: the everyday shop name plus the branch if printed, not the legal company name (e.g. "Coles Supermarkets Australia Pty Ltd" at "CS TOP RYDE" → "Coles Top Ryde"). Use English or Chinese exactly as printed; translate other languages to English; "" if unknown.
+- shopName: the everyday shop name only, without branch, suburb or legal company name (e.g. "Coles Supermarkets Australia Pty Ltd" at "CS TOP RYDE" → "Coles"). If it is one of these shops, write exactly: "ALDI" (also ALDI STORES), "Coles" (also Coles Local), "通利超級市場 TongLi Supermarket" (also TONGLI), "通用超級市場 TonYon Supermarket" (also TONYON). Otherwise use the English or Chinese printed; translate other languages to English; "" if unknown.
 - total: the final amount charged, exactly as printed; 0 if not visible.
 - foreign: true only if item names are printed in a language other than English or Chinese.
 
@@ -9877,9 +9877,9 @@ WHAT IS AN ITEM
 ITEM NAMES
 - Drop leading tax or special markers such as * % #. Use normal capitalisation, not ALL CAPS.
 - Expand abbreviations only when you are confident from the shop and context (CHIC→Chicken, FETTU→Fettuccine, FZ→Frozen); otherwise keep the printed letters. Never invent details.
-- Drop words that only say how it is priced or sold: "PERKG", "per kg", "/kg", "per 100g", "each", "ea", "每公斤", "每個". Keep real sizes and pack counts in short form: "500GRAM"→"500g", "1KG"→"1kg", "12pk".
+- Drop words that only say how it is priced or sold: "PERKG", "per kg", "/kg", "per 100g", "each", "1 each", "ea", "bunch", "/bunch", "punnet", "loose", "每公斤", "每個", "/扎". Keep them when they are part of a product name ("Odd Bunch"). Keep real sizes and pack counts in short form: "500GRAM"→"500g", "1KG"→"1kg", "12pk".
 - Never put the shop's name in front of a name, but keep a brand that is printed on the line.
-- Language: use only the English and/or Chinese printed for that item, never add a translation; if both are printed write "中文 English" once. For any other language put an English translation first: "おにぎり 鮭"→"Salmon Rice Ball おにぎり 鮭".
+- Language: use only the English and/or Chinese printed for that item, never add a translation. If both are printed, always put Chinese first, whatever the printed order: "中文品牌 中文品名 English Brand English Name size". Leave out a brand that isn't printed, put a space after the Chinese brand, use Traditional Chinese, and write the size once, at the end: "TungChun. Hoi Sin Sauce 400g 同珍 海鮮醬 400g"→"同珍 海鮮醬 TungChun Hoi Sin Sauce 400g". For any other language put an English translation first: "おにぎり 鮭"→"Salmon Rice Ball おにぎり 鮭".
 
 EXAMPLE
 % COLES CHICKEN FETTU 375GRAM  4.20
@@ -10096,9 +10096,9 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
       const items=scanResults.map((t,i)=>({index:i,name:t.itemName||''}));
       const prompt=`Tidy these item names from a receipt${scanSharedShop?` (shop: ${scanSharedShop})`:''}. Return ONLY a JSON array, no markdown, with one entry for every item, however long the list is: [{"index":0,"name":"Full Name"}]
 - Keep names that are already clear. Expand abbreviations only when you are confident from the shop and context (CHIC→Chicken, FETTU→Fettuccine); otherwise keep the printed letters. Never invent details. Use normal capitalisation, not ALL CAPS.
-- Drop leading markers such as * % #, any leading "[Shop Name]", and words that only say how it is priced or sold: "PERKG", "per kg", "/kg", "each", "ea", "每公斤", "每個".
+- Drop leading markers such as * % #, any leading "[Shop Name]", and words that only say how it is priced or sold: "PERKG", "per kg", "/kg", "each", "1 each", "ea", "bunch", "/bunch", "punnet", "loose", "每公斤", "每個", "/扎". Keep them when they are part of a product name ("Odd Bunch").
 - Keep brands, real sizes and pack counts ("1L", "500g", "12pk"), and a trailing quantity such as " * 4".
-- Language: never translate or add a missing English or Chinese version. If a name has both, write "中文 English" once. For any other language put an English translation first ("English 原文"); if it is already there, keep it.
+- Language: never translate or add a missing English or Chinese version. If a name has both, always put Chinese first: "中文品牌 中文品名 English Brand English Name size". Leave out a brand that isn't there, put a space after the Chinese brand, use Traditional Chinese, and write the size once, before any trailing " * 4". For any other language put an English translation first ("English 原文"); if it is already there, keep it.
 Items: ${JSON.stringify(items)}`;
       const j=await askGemini([prompt]);
       const raw=geminiText(j);
