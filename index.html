@@ -697,6 +697,13 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
 .trend-scroll::-webkit-scrollbar{display:none}
 .trend-svg{display:block}
+.trend-row-head{position:sticky;left:0;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;padding:2px 16px 0;font-size:var(--fs-small);color:var(--text-2);white-space:nowrap}
+.trend-row-head .eyebrow{flex:1;color:var(--text)}
+.trend-row-head b{font-family:var(--num);font-weight:600;color:var(--text)}
+.trend-row-head b.neg{color:var(--red-ink,var(--red))}
+.trend-svg+.trend-row-head{padding-top:10px}
+.trend-svg .t-save{fill:var(--green)}
+.trend-svg .t-save.neg{fill:var(--red)}
 .trend-svg .t-grid{stroke:rgba(var(--ov),.06);stroke-width:1}
 .trend-svg .t-zero{stroke:rgba(var(--ov),.22);stroke-width:1}
 .trend-svg .t-line{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
@@ -2568,7 +2575,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.13.1';
+window.APP_VER='v1.14';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3134,8 +3141,8 @@ function privOf(lid=currentLedgerId()){
   if(!priv[lid]){ let c=null; try{ c=JSON.parse(ls.get(PRIV_CACHE+lid)); }catch(e){} priv[lid]={txs:c?.txs||[],rules:c?.rules||[]}; }
   return priv[lid];
 }
-// the ledger's shared records plus this account's own
-function withPriv(lid,list,want=()=>true){ const own=privOf(lid).txs, ids=new Set(own.map(t=>t.id)); return sortTxList([...list.filter(t=>!t.private&&!ids.has(t.id)),...own.filter(want)]); }
+// the ledger's shared records plus this account's own. Income is always private: any still in the ledger waits for its receiver (moveMyIncome)
+function withPriv(lid,list,want=()=>true){ const own=privOf(lid).txs, ids=new Set(own.map(t=>t.id)); return sortTxList([...list.filter(t=>!t.private&&t.type!=='income'&&!ids.has(t.id)),...own.filter(want)]); }
 function setTxs(list){ txs=withPriv(currentLedgerId(),list||[]); }
 function setPriv(lid,patch){
   priv[lid]={...privOf(lid),...patch}; ls.set(PRIV_CACHE+lid,JSON.stringify(priv[lid]));
@@ -3150,9 +3157,43 @@ function subscribeToPrivate(){
     if(lid!==currentLedgerId()||(snap.metadata.fromCache&&snap.empty)) return;
     const mine={private:true}, docs=snap.docs.map(d=>d.data());
     setPriv(lid,{txs:docs.flatMap(d=>Object.entries(d.tx||{}).map(([id,t])=>({...t,id,ledgerId:lid,...mine}))),rules:docs.flatMap(d=>d.recurring||[]).map(r=>({...r,...mine}))});
-    renderAll(); clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
+    renderAll(); incomeThenRecurring();
   },e=>console.warn('private records',e));
 }
+// Income saved in the ledger before all income became private (or by an older version of the app) moves to its receiver's own folder
+// when they open the ledger. Each batch is one transaction, so two phones of the same person can't both take it off the totals.
+let _moving=false; const _incomeTried={};
+async function moveMyIncome(){
+  const lid=currentLedgerId(), pid=myPersonId();
+  if(_moving||!db||!me||!pid||!navigator.onLine||!arrived.has('meta'+lid)) return;
+  _moving=true;
+  try{
+    const mine=r=>r&&r.type==='income'&&!r.private&&r.toPersonId===pid;
+    if((metaCache[lid]?.recurring||[]).some(mine)) await mutateRecurring(list=>list.forEach(r=>{ if(mine(r)) r.private=true; }));
+    if(lid!==currentLedgerId()) return;
+    // look once on each phone, and again whenever the ledger's totals say there is some
+    const done=`income-moved:${me.uid}:${lid}`, left=Math.round(Number(statsForLedger(lid).all?.people?.[pid]?.income||0)*100);
+    if(ls.get(done)&&(!left||_incomeTried[lid]===left)) return;
+    _incomeTried[lid]=left;
+    const snap=await getDocs(query(collection(db,'ledgers',lid,'transactions'),where('type','==','income'),where('toPersonId','==',pid)));
+    if(snap.metadata.fromCache) return;
+    const refs=snap.docs.filter(d=>/^\d{4}-\d{2}/.test(d.data().date)).map(d=>d.ref); let n=0;
+    for(let i=0;i<refs.length;i+=100) n+=await runTransaction(db,async tx=>{
+      const list=(await Promise.all(refs.slice(i,i+100).map(ref=>tx.get(ref)))).filter(d=>d.exists()&&mine(d.data())), months={};
+      if(!list.length) return 0;
+      list.forEach(d=>{ const t=d.data(); tx.delete(d.ref);
+        (months[monthKeyOf(t.date)]??={})[d.id]=bundleRecord({...t,ledgerId:lid,private:true,_created:txMillis(t._created)||undefined,_updated:txMillis(t._updated)||undefined}); });
+      Object.entries(months).forEach(([k,t])=>{ tx.set(privRef(lid,k),{ledgerId:lid,tx:t},{merge:true});
+        if(usesBundles(lid)) tx.set(bundleRef(lid,k),{tx:Object.fromEntries(Object.keys(t).map(id=>[id,deleteField()])),at:serverTimestamp()},{merge:true}); });
+      const inc=statsInc(lid,list.map(d=>[d.data(),-1])); if(inc) tx.set(metaDoc(lid),{stats:{[lid]:inc},updatedAt:serverTimestamp()},{merge:true});
+      return list.length;
+    });
+    ls.set(done,'1');
+    if(n) showToast(_zh()?`已將 ${n} 筆收入轉為私人`:`${n} income record${n>1?'s are':' is'} now private`);
+  }catch(e){ console.warn('move income',e); }
+  finally{ _moving=false; }
+}
+const incomeThenRecurring=()=>{ clearTimeout(window._recurT); window._recurT=setTimeout(()=>moveMyIncome().then(processRecurring),900); };
 // Save (or with rec=null delete) one private record; b can already hold a change to the shared copy, so both happen or neither
 function privSave(lid,id,rec,old,b=writeBatch(db)){
   const key=monthKeyOf(rec?.date), was=old?.private?monthKeyOf(old.date):'';
@@ -3163,7 +3204,7 @@ function privSave(lid,id,rec,old,b=writeBatch(db)){
 }
 function saveTxLocalCache(ledgerId=currentLedgerId(), list=txs, complete=false){
   try{
-    const payload={complete:!!complete, since:txSince[ledgerId]||0, cachedAt:new Date().toISOString(), txs:(list||[]).filter(t=>!t.private).map(serialisableTx)};
+    const payload={complete:!!complete, since:txSince[ledgerId]||0, cachedAt:new Date().toISOString(), txs:(list||[]).filter(t=>!t.private&&t.type!=='income').map(serialisableTx)};
     localStorage.setItem(txCacheKey(ledgerId), JSON.stringify(payload));
     if(complete) localFullLedgerIds.add(ledgerId);
     return true;
@@ -3329,6 +3370,7 @@ function cleanMetaCategories(categories=[]){
     });
   }).filter(c=>c.name);
 }
+const ledgerRule=r=>r&&r.id&&!r.private&&r.type!=='income'; // recurring income is private, like all income
 function applyRemoteMeta(data={}){
   const lid=currentLedgerId();
   cfg.bundlesReady={...(cfg.bundlesReady||{}),...(data.bundlesReady||{})};
@@ -3336,7 +3378,7 @@ function applyRemoteMeta(data={}){
   cfg.people = cleanMetaPeople(Array.isArray(data.people) ? data.people : []);
   cfg.categories = cleanMetaCategories(Array.isArray(data.categories) ? data.categories : []);
   ledgerStats = {...ledgerStats,[lid]:data.stats?.[lid]||makeEmptyStats()};
-  recurringRules = [...(Array.isArray(data.recurring) ? data.recurring.filter(r=>r&&r.id&&!r.private) : []), ...privOf(lid).rules];
+  recurringRules = [...(Array.isArray(data.recurring) ? data.recurring.filter(ledgerRule) : []), ...privOf(lid).rules];
   saveCfg();
 }
 
@@ -3424,7 +3466,7 @@ function subscribeToMeta(){
     renderSummary();
     renderHistoryStay();
     renderSettle();
-    clearTimeout(window._recurT); window._recurT=setTimeout(processRecurring,900);
+    incomeThenRecurring();
     askWhoAmI();
   }, err=>{ console.error('Meta listener error:',err); dataFailed(lid); });
 }
@@ -3693,7 +3735,7 @@ async function beMember(picked){
     for(const x of cfg.ledgers.filter(x=>x.members?.[me.uid]&&!x.members[me.uid].personId&&(x.id===l.id||(picked&&isOwner(x)&&metaHasPerson(x,l))))) await updateDoc(ledgerRef(x.id),new FieldPath('members',me.uid,'personId'),pid,new FieldPath('members',me.uid,'name'),name);
     if(picked&&invited&&!mainPeople().some(p=>p.id===pid)) await mutateEntityList('person',list=>makeMain(list,pid));
     if(!me.guest&&cfg.ledgers.some(x=>x.id===SHARED_LEDGER_ID)) await takeOldAssets(pid);
-    repaintAfterEntityChange();
+    repaintAfterEntityChange(); incomeThenRecurring();
   }catch(e){ console.error('who am i',e); showToast('Couldn’t save'); }
 }
 const metaHasPerson=(x,l)=>!x.id.startsWith('l-')&&!l.id.startsWith('l-');
@@ -4368,26 +4410,24 @@ function tripDates(count){
 // Pay still to come from a recurring rule counts too (exp marks who has some) ──
 const perMonthOf={weekly:52/12,fortnightly:26/12,every28:365/28/12,monthly:1,yearly:1/12};
 const monthEnd=key=>key+'-'+String(daysIn(+key.slice(0,4),+key.slice(5,7))).padStart(2,'0');
-// Two months before the first income: earlier records can't matter to it
+// The first day of my first income, or of the work it was for
 function firstIncomeDay(){
   const lid=currentLedgerId();
-  return [...Object.entries(viewStats(lid).month||{}).filter(([,m])=>Object.values(m.people||{}).some(p=>Number(p?.income||0)>0.005)).map(([k])=>daysAfter(k+'-01',-62)),
+  return [...txs.filter(t=>t.type==='income'&&t.status==='completed').map(t=>workOf(t)?.s||t.date),
     ...activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false).map(r=>r.workStart||r.nextDue)].filter(Boolean).sort()[0];
 }
+// my income of a month: got, and due = some of it is still to come (all income on this phone is mine)
 function incomeOfMonth(key){
-  const lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), out={inc:{},exp:{}};
-  const rules=activeRules().filter(r=>r.ledgerId===lid&&r.type==='income'&&r.active!==false);
-  const first=firstIncomeDay(); if(!first||key<monthKeyOf(first)) return out;
-  const lo=daysAfter(s,-31), begin=first.slice(0,7)+'-01';
-  if(!recordsBetween(lo>begin?lo:begin,daysAfter(e,62))) return null;
+  const lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), out={got:0,due:false};
+  const first=firstIncomeDay(); if(!first||e<first) return out;
   const part=w=>{ const a=w.s>s?w.s:s, b=w.e<e?w.e:e; return a>b?0:(dayDiff(a,b)+1)/(dayDiff(w.s,w.e)+1); };
-  const add=(pid,v,due)=>{ if(v&&isSummaryMemberId(pid)){ out.inc[pid]=(out.inc[pid]||0)+v; if(due) out.exp[pid]=true; } };
   // income without a work period counts on the day it came in
-  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid) add(t.toPersonId,Number(t.baseAmount||0)*part(workOf(t)||{s:t.date,e:t.date})); });
-  rules.forEach(r=>{ let d=r.nextDue, done=r.done||0;
+  txs.forEach(t=>{ if(t.type==='income'&&t.status==='completed') out.got+=Number(t.baseAmount||0)*part(workOf(t)||{s:t.date,e:t.date}); });
+  activeRules().forEach(r=>{ if(r.ledgerId!==lid||r.type!=='income'||r.active===false) return;
+    let d=r.nextDue, done=r.done||0;
     for(let k=0;d&&k<60&&ruleCanOccur(r,d,done);k++){
       const w=r.workStart&&r.workDue?ruleWork(r,ruleNth(r,d)):{s:d,e:d}; if(w.s>e) break;
-      add(r.toPersonId,(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1)*part(w),true); done++; d=addPeriod(d,r.freq,r.anchorDay);
+      const v=(Number(r.amount)||0)*(Number(fxRateForDate(r.currency||baseCur(),d))||1)*part(w); if(v){ out.got+=v; out.due=true; } done++; d=addPeriod(d,r.freq,r.anchorDay);
     } });
   return out;
 }
@@ -4405,32 +4445,29 @@ function recordsBetween(from,to){
     setTimeout(go,a>=monthKeyOf(daysAfter(today,-62))?3000:0); } // the months around this one normally arrive by themselves
   return false;
 }
-// What each main member has left of a month's income, after their share of spending and of the recurring expenses still due.
+// What I have left of a month's income, after my share of spending and of the recurring expenses still due.
 // null: records still loading. The month page and Trend both read it, so they always agree.
 function monthLeft(key){
-  const r=incomeOfMonth(key); if(!r) return null;
-  const today=isoDate(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key), still=recurringLeft(s,e);
-  const spent=txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=s&&t.date<=e);
-  return Object.fromEntries(visiblePeople().filter(p=>isSummaryMemberId(p.id)).map(p=>{
-    const sum=list=>list.reduce((a,t)=>a+personShare(t,p.id),0), got=r.inc[p.id]||0;
-    const used=sum(spent.filter(t=>t.date<=today)), rec=sum(spent.filter(t=>t.date>today))+sum(still);
-    return [p.id,{got,used,rec,exp:!!r.exp[p.id],left:Math.round((got-used-rec)*100)/100}];
-  }));
+  const pid=myPersonId(), {got,due}=incomeOfMonth(key), today=isoDate(), lid=currentLedgerId(), s=key+'-01', e=monthEnd(key);
+  if(!pid||!firstIncomeDay()) return {got:0,used:0,rec:0,exp:false,left:0};
+  if(!recordsBetween(s,e)) return null;
+  const spent=txs.filter(t=>t.type==='expense'&&t.status==='completed'&&(t.ledgerId||SHARED_LEDGER_ID)===lid&&t.date>=s&&t.date<=e), sum=list=>list.reduce((a,t)=>a+personShare(t,pid),0);
+  const used=sum(spent.filter(t=>t.date<=today)), rec=sum(spent.filter(t=>t.date>today))+sum(recurringLeft(s,e));
+  return {got,used,rec,exp:due,left:Math.round((got-used-rec)*100)/100};
 }
 const personShare=(t,pid)=>{ const u=t.usedByPersonIds||[]; return u.includes(pid)?Number(t.baseAmount||0)/u.length:0; };
 function payCard(key){
   const today=isoDate(), z=_zh(), s=key+'-01', e=monthEnd(key);
   if(s>today) return '';
-  const all=monthLeft(key)||{}, people=visiblePeople().filter(p=>all[p.id]?.got>=0.005);
-  if(!people.length) return '';
+  const m=monthLeft(key), p=cfg.people.find(x=>x.id===myPersonId());
+  if(!p||!(m?.got>=0.005)) return '';
   const len=dayDiff(s,e)+1, days=Math.max(0,dayDiff(today,e)+1);
-  return `<div class="card pay-card">${people.map(p=>{
-    const {got,used,rec,exp,left}=all[p.id], over=left<0, pct=v=>Math.min(100,v/got*100).toFixed(1);
-    return `<div class="pay-row${over?' over':''}">
+  const {got,used,rec,exp,left}=m, over=left<0, pct=v=>Math.min(100,v/got*100).toFixed(1);
+  return `<div class="card pay-card"><div class="pay-row${over?' over':''}">
       <div class="pay-hd"><span class="person-avatar" style="background:${personColor(p.id)}20;color:${personColor(p.id)}">${escapeHtml(String(p.name||'?').charAt(0))}</span><b>${escapeHtml(p.name)}</b><em>${over?(z?'超支':'Over by'):(z?'尚餘':'Left')}</em><strong>${fmtBase(Math.abs(left))}</strong></div>
       <div class="pay-bar"><span><i style="width:${pct(used)}%"></i>${rec>0.005?`<i class="due" style="width:${pct(rec)}%"></i>`:''}</span>${days?`<u style="left:${((len-days+.5)/len*100).toFixed(1)}%"></u>`:''}</div>
       <div class="pay-ft"><span>${exp?(z?'預計收入':'Expected income'):(z?'收入':'Income')} <b>${fmtBase(got)}</b>${rec>0.005?` · ${z?'待扣':'Due'} <b>${fmtBase(rec)}</b>`:''}</span><span>${!days?`${z?'已用':'Spent'} <b>${fmtBase(used)}</b>`:`${z?`剩 ${days} 日`:`${days} day${days>1?'s':''} left`}${over?'':` · ${z?'每日':'Daily'} <b>${fmtBase(left/days)}</b>`}`}</span></div>
-    </div>`; }).join('')}</div>`;
+    </div></div>`;
 }
 // A page with nothing in it says what to do next
 function emptyHint(title,hint){ return `<div class="card empty-hint"><b>${title}</b>${isLedgerArchived()?'':hint}</div>`; }
@@ -4707,6 +4744,11 @@ function fire(p,what='change'){
 // whatever another phone added since this one last synced (e.g. while offline).
 function pushStatsDelta(ledgerId,changes){
   if(!db) return;
+  const inc=statsInc(ledgerId,changes);
+  if(inc) fire(setDoc(metaDoc(ledgerId),{stats:{[ledgerId]:inc},updatedAt:serverTimestamp()},{merge:true}),'stats update');
+}
+// these changes as increments of the totals, or null when they add up to nothing
+function statsInc(ledgerId,changes){
   const keep=ledgerStats[ledgerId];
   ledgerStats[ledgerId]=makeEmptyStats();
   let delta;
@@ -4720,8 +4762,7 @@ function pushStatsDelta(ledgerId,changes){
     });
     return Object.keys(out).length?out:null;
   };
-  const inc=toInc(delta);
-  if(inc) fire(setDoc(metaDoc(ledgerId),{stats:{[ledgerId]:inc},updatedAt:serverTimestamp()},{merge:true}),'stats update');
+  return toInc(delta);
 }
 // Replace the whole stats map: only for rebuilds, which recount every record
 async function persistStats(){
@@ -4785,6 +4826,7 @@ async function fbAdd(data){
   if(!db){showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');return false;}
   if(isLedgerArchived()){ showToast('This ledger is archived — you can’t add transactions'); return false; }
   const ledgerId=currentLedgerId();
+  if(data.type==='income') data={...data,private:true};
   if(data.private){ privSave(ledgerId,randomId(20,'abcdefghijklmnopqrstuvwxyz234567'),{...data,ledgerId,_created:Date.now()}); renderHistoryStay(); return true; }
   const saved=stripUndefined({...data,ledgerId});
   saved._created=serverTimestamp();
@@ -4812,7 +4854,7 @@ async function fbSet(id,data){
   if(!db) return;
   const ledgerId=currentLedgerId();
   const old=txs.find(t=>t.id===id);
-  const own=data.private??old?.private; data={...data}; delete data.private; // stays private unless the form says otherwise
+  const own=data.type==='income'||(data.private??old?.private); data={...data}; delete data.private; // stays private unless the form says otherwise
   if(own){
     const b=writeBatch(db);
     if(old&&!old.private){ b.delete(ledgerDoc(id)); bundleDel(ledgerId,id,old.date); applyTxToStats(old,-1,ledgerId); pushStatsDelta(ledgerId,[[old,-1]]); removeLocalTx(id,ledgerId); }
@@ -5603,7 +5645,8 @@ function chipBtn(label, selected, onclick){
 }
 
 // a private record is always the account's own: paid by, used by or received by them, so there is nobody to choose
-const isPrivateForm=()=>!!flowData.private&&!flowData.isTransfer;
+// income is always private; an expense when its switch is on; a transfer never
+const isPrivateForm=()=>!!flowData.isIncome||(!!flowData.private&&!flowData.isTransfer);
 window.setPrivateTx=function(on){
   if(on&&!myPersonId()){ document.getElementById('d-private').checked=false; _asked=false; showToast(_zh()?'請先選擇你是哪位成員':'First choose which member you are'); return askWhoAmI(); }
   // the people above come or go: keep the switch where the finger is
@@ -5612,10 +5655,8 @@ window.setPrivateTx=function(on){
   sheet.scrollTop+=row.getBoundingClientRect().top-y;
 };
 function renderPrivateRow(){
-  const el=id=>document.getElementById(id), row=el('d-priv-row'), own=isPrivateForm(), note=el(flowData.isIncome?'d-tr-remark':'d-remark').closest('.form-row');
-  if(note.nextElementSibling!==row) note.after(row); // one box with the note, in whichever form is open
-  row.style.display=flowData.isTransfer?'none':''; el('d-private').checked=own; row.classList.toggle('on',own);
-  el('d-who').style.display=own?'none':''; el('d-to-wrap').style.display=own?'none':'';
+  const el=id=>document.getElementById(id);
+  el('d-private').checked=!!flowData.private; el('d-who').style.display=flowData.private?'none':''; el('d-to-wrap').style.display=flowData.isIncome?'none':'';
 }
 function renderDetailChips(){
   renderPrivateRow();
@@ -5676,7 +5717,7 @@ function renderDetailChips(){
   const toEl=document.getElementById('d-to-chips');
   if(toEl){
     toEl.innerHTML=visible.length ? visible.map(p=>
-      chipBtn(p.name, (flowData.isIncome?flowData.inId:flowData.toId)===p.id, `selectDetailChip('${flowData.isIncome?'in':'to'}','${p.id}')`)
+      chipBtn(p.name, flowData.toId===p.id, `selectDetailChip('to','${p.id}')`)
     ).join('') : '<div style="font-size:var(--fs-body);color:var(--text-2);padding:4px 2px">No people yet</div>';
   }
 }
@@ -5733,7 +5774,6 @@ function selectDetailChip(ctx,id){
   }
   if(ctx==='from') flowData.fromId=id;
   if(ctx==='to') flowData.toId=id;
-  if(ctx==='in') flowData.inId=id;
   if(ctx==='repeat'&&flowData.isIncome&&flowData.workStart){ flowData.workStart=''; setTimeout(()=>onWorkChange(true)); } // a new rhythm: work the end out again
   renderDetailChips();
   renderUtilityPeriodFields();
@@ -5743,7 +5783,7 @@ function selectDetailChip(ctx,id){
 window.setTxType=function(type, silent=false){
   const was=shortForm(), el=id=>document.getElementById(id);
   flowData.isTransfer=(type==='transfer'); flowData.isIncome=(type==='income');
-  if(flowData.isIncome&&!flowData.inId) flowData.inId=myPersonId();
+  if(flowData.isIncome) flowData.inId=myPersonId();
   // the date and note typed so far move over to the other form
   if(!silent&&was!==shortForm()) for(const [a,b] of [['d-date','d-tr-date'],['d-remark','d-tr-remark']]) el(was?a:b).value=el(was?b:a).value;
   el('expense-fields').style.display=type==='expense'?'':'none';
@@ -5870,7 +5910,7 @@ async function saveTxNow(){
   if(!Number.isFinite(rate) || rate<=0) rate=1;
   const baseAmt=Number((v*rate).toFixed(6));
   const own=isPrivateForm(), pid=own?myPersonId():'';
-  if(own&&!pid) return fail(_zh()?'請先選擇你是哪位成員':'First choose which member you are');
+  if(own&&!pid){ _asked=false; askWhoAmI(); return fail(_zh()?'請先選擇你是哪位成員':'First choose which member you are'); }
 
   let data;
   if(flowData.isTransfer){
@@ -5890,8 +5930,7 @@ async function saveTxNow(){
       status:'completed'
     };
   } else if(flowData.isIncome){
-    if(!own&&!flowData.inId) return fail(_zh()?'請選擇收款人':'Choose who received it');
-    data={type:'income',ledgerId:currentLedgerId(),toPersonId:pid||flowData.inId,currency:npCur,amount:v,fxRate:rate,baseAmount:baseAmt,date,
+    data={type:'income',ledgerId:currentLedgerId(),toPersonId:pid,currency:npCur,amount:v,fxRate:rate,baseAmount:baseAmt,date,
       remark:document.getElementById('d-tr-remark').value.trim(),status:'completed'};
     const ws=document.getElementById('d-work-start').value, we=document.getElementById('d-work-end').value;
     if(!ws!==!we) return fail(_zh()?'請填寫工作期的開始及結束日期':'Fill in both work period dates');
@@ -5939,7 +5978,7 @@ async function saveTxNow(){
     }
   }
 
-  if(own||old?.private) data.private=own;
+  if((own||old?.private)&&data.type!=='income') data.private=own;
 
   if(data.type!=='expense'&&!editTxId&&date===isoDate()){ const n=new Date(); data.time=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
 
@@ -7019,7 +7058,7 @@ async function mutateRecurring(mutator){
     tx.set(ref,{recurring:shared},{merge:true});
     if(own.length||b.length) tx.set(mine,{ledgerId:lid,recurring:own},{merge:true});
   });
-  if(lid===currentLedgerId()) recurringRules=shared;
+  if(lid===currentLedgerId()) recurringRules=shared.filter(ledgerRule);
   setPriv(lid,{rules:own});
   return out;
 }
@@ -7055,6 +7094,7 @@ async function processRecurring(){
     const toCreate=await mutateRecurring(list=>{
       const out=[];
       list.forEach(r=>{
+        if(r.type==='income'&&!r.private) return; // somebody else's, from an older version: theirs to move
         if(waiting(r)){ r.pending.forEach(date=>out.push({rule:{...r,...((r.pendingSnap||{})[date]||{})},date})); r.pending=[]; delete r.pendingSnap; }
         if(r.ledgerId!==lid||r.active===false) return;
         let guard=0;
@@ -7339,7 +7379,7 @@ window.backfillRecurring=async function(ruleId,fromDate,toDate){
 };
 window.openRecurringEdit=function(id){
   const r=recurringRules.find(x=>x.id===id); if(!r) return;
-  recEdit={id, private:!!r.private, income:r.type==='income', toPersonId:r.toPersonId||'', itemName:r.itemName||'', amount:r.amount, currency:r.currency||baseCur(), categoryId:r.categoryId||'',
+  recEdit={id, private:!!r.private||r.type==='income', income:r.type==='income', toPersonId:r.toPersonId||'', itemName:r.itemName||'', amount:r.amount, currency:r.currency||baseCur(), categoryId:r.categoryId||'',
     paidByPersonId:r.paidByPersonId||'__ask', usedByPersonIds:[...(r.usedByPersonIds||[])], freq:r.freq||'monthly',
     nextDue:(r.nextDue&&r.nextDue>=isoDate())?r.nextDue:addPeriod(isoDate(),r.freq||'monthly',r.anchorDay),
     end:r.endDate?'date':r.endCount?'count':'', endDate:r.endDate||'', endCount:r.endCount||12, done:r.done||0, remark:r.remark||''};
@@ -7356,7 +7396,7 @@ function renderRecurringEdit(){
   const base=(Number(e.amount)||0)*(fxRateForDate(e.currency,isoDate())||1);
   const lbl=(icon,text)=>`<label class="form-label">${ic(icon)}${text}</label>`, head=(icon,text)=>`<div class="form-row"><label class="form-label wide">${ic(icon)}${text}</label></div>`;
   const line=' style="border-top:.5px solid var(--sep)"', z=_zh();
-  const own=`<div class="form-row priv-row${e.private?' on':''}">${`<label class="form-label" for="rec-private">${ic('lock')}${z?'私人':'Private'}</label>`}<label class="toggle-switch"><input type="checkbox" id="rec-private" ${e.private?'checked':''} onchange="recEditPrivate(this.checked)"><span class="toggle-track"></span></label></div>`;
+  const own=e.income?'':`<div class="form-row priv-row">${`<label class="form-label" for="rec-private">${ic('lock')}${z?'私人':'Private'}</label>`}<label class="toggle-switch"><input type="checkbox" id="rec-private" ${e.private?'checked':''} onchange="recEditPrivate(this.checked)"><span class="toggle-track"></span></label></div>`;
   body.innerHTML=`
     <div class="sheet-inner pass" id="rec-amt-box"><div onclick="openRecurringAmount()" style="cursor:pointer">
       <div class="eyebrow-row"><span class="eyebrow">Amount</span><span class="eyebrow">Edit ›</span></div>
@@ -7364,8 +7404,8 @@ function renderRecurringEdit(){
       <div style="font-size:var(--fs-small);margin-top:3px" id="rec-aud-show">${e.currency!==baseCur()?`≈ ${baseCur()} ${fmtBase(base)}`:''}</div>
     </div></div>
     <div class="sheet-inner">
-      ${e.income?`${e.private?'':`${head('user',_zh()?'收款人':'To')}<div class="chip-wrap">${people.map(p=>recChip(escapeHtml(p.name),e.toPersonId===p.id,`recEditSet('toPersonId','${p.id}')`)).join('')}</div>`}`:`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>`}
-      <div class="form-row"${e.income&&e.private?'':line}>${lbl('calendar','Next date')}<input type="date" class="form-control" value="${e.nextDue}" oninput="recEditType('nextDue',this.value)"></div>
+      ${e.income?'':`<div class="form-row">${lbl('edit','Item')}<input class="form-control" value="${escapeHtml(e.itemName)}" oninput="recEditType('itemName',this.value)" placeholder="Item name" autocomplete="off" style="text-align:right"></div>`}
+      <div class="form-row"${e.income?'':line}>${lbl('calendar','Next date')}<input type="date" class="form-control" value="${e.nextDue}" oninput="recEditType('nextDue',this.value)"></div>
       ${e.income?`<div class="form-row"${line}>${lbl('calendarRange',_zh()?'工作期開始':'Work period from')}<input type="date" class="form-control" value="${e.workStart}" oninput="recEditType('workStart',this.value);recWorkHint()"></div><div class="repeat-hint" id="rec-work-hint"></div>`:''}
     </div>
     ${e.income?'':`<div class="sheet-inner"><div class="chip-wrap" id="rec-cat-chips">${cfg.categories.map(c=>recChip(`<span class="chip-emoji">${catIcon(c.id)}</span><span class="chip-label">${escapeHtml(catLabel(c))}</span>`,e.categoryId===c.id,`recEditSet('categoryId','${c.id}')`)).join('')}</div></div>
@@ -7415,7 +7455,6 @@ window.saveRecurringEdit=async function(){
   const amount=Number(e.amount);
   if(!name&&!e.income) return showToast('Enter an item name');
   if(!(amount>0)) return showToast('Enter an amount');
-  if(e.income&&!e.toPersonId) return showToast(_zh()?'請選擇收款人':'Choose who received it');
   if(!e.income&&!e.categoryId) return showToast('Choose a category');
   if(!e.income&&!e.usedByPersonIds.length) return showToast('Choose who it was for');
   if(!e.nextDue||e.nextDue<isoDate()) return showToast('Choose a next date from today on');
@@ -7562,7 +7601,7 @@ function projectCurrent(curTotal,data,key,amountOf){
   return curTotal+rate*(dim-elapsed)+sum(recurringLeft(key+'-01',key+'-31'));
 }
 function lineChart(id, months, series, opts={}){
-  const {COL,H,TOP,BOT,PADX}=TC;
+  const {COL,H,TOP,BOT,PADX}={...TC,...opts.size}, axis=!opts.size;
   const W=PADX*2+COL*(months.length-1);
   const proj=opts.proj;
   const all=[...series.flatMap(s=>s.vals.map(v=>Number(v)||0)),proj?proj.val:0];
@@ -7600,14 +7639,35 @@ function lineChart(id, months, series, opts={}){
   svg+=labels;
   months.forEach((x,i)=>{
     const sel=x.key===trendSel;
-    svg+=`<text class="t-lbl${sel?' sel':''}" x="${xOf(i)}" y="${H-BOT+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
-    if(x.m===0||i===0) svg+=`<text class="t-yr" x="${xOf(i)}" y="${H-BOT+32}" text-anchor="middle">${x.y}</text>`;
+    if(axis) svg+=`<text class="t-lbl${sel?' sel':''}" x="${xOf(i)}" y="${H-BOT+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
+    if(axis&&(x.m===0||i===0)) svg+=`<text class="t-yr" x="${xOf(i)}" y="${H-BOT+32}" text-anchor="middle">${x.y}</text>`;
     svg+=`<rect class="t-hit" x="${xOf(i)-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`;
   });
   svg+=`</svg>`;
   window._trendCharts=window._trendCharts||{};
   window._trendCharts[id]={avgVals:opts.avg||null, yOf, W, n:months.length, signed:opts.signed};
   return svg;
+}
+// Bars up from zero for what was saved, down for what was overspent. The outline is this month's estimate.
+function savingsBarChart(id,months,vals,proj){
+  const {COL,PADX}=TC, H=176, TOP=24, BOT=58, BW=24, W=PADX*2+COL*(months.length-1), n=months.length-1; // BOT: a label under a bar, then the month
+  const all=[...vals.map(v=>v||0),proj??0], max=Math.max(0,...all), min=Math.min(0,...all), span=(max-min)||1;
+  const yOf=v=>+(TOP+(max-v)/span*(H-TOP-BOT)).toFixed(1), y0=yOf(0), xOf=i=>PADX+i*COL;
+  const bar=(i,v,attr)=>{ const h=Math.abs(yOf(v)-y0), r=Math.min(4,h), a=xOf(i)-BW/2, b=a+BW, y=yOf(v), d=v<0?-1:1;
+    return `<path d="M${a} ${y0}V${y+d*r}Q${a} ${y} ${a+r} ${y}H${b-r}Q${b} ${y} ${b} ${y+d*r}V${y0}Z" ${attr}/>`; };
+  const label=(i,v,t,sel)=>`<text class="t-val${sel?' sel':''}" x="${xOf(i)}" y="${v<0?yOf(v)+15:yOf(v)-7}" text-anchor="middle"${sel?' style="fill:var(--text)"':''}>${t}</text>`;
+  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  months.forEach((x,i)=>{ if(x.key===trendSel) svg+=`<rect class="t-sel-bar" x="${xOf(i)-COL/2+1}" y="4" width="${COL-2}" height="${H-12}" rx="12"/>`; });
+  svg+=`<line class="t-zero" x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`;
+  months.forEach((x,i)=>{ const v=vals[i], sel=x.key===trendSel, est=i===n&&proj!=null; if(v==null) return;
+    if(est) svg+=bar(i,proj,'fill="none" stroke="var(--text-2)" stroke-width="1.2" stroke-dasharray="3 3"');
+    svg+=bar(i,v,`class="t-save${v<0?' neg':''}"${sel?'':' opacity=".75"'}`);
+    svg+=est?label(i,(v<0)===(proj<0)&&Math.abs(v)>Math.abs(proj)?v:proj,'~'+shortNum(proj),sel):label(i,v,shortNum(v),sel); });
+  months.forEach((x,i)=>{ const sel=x.key===trendSel;
+    svg+=`<text class="t-lbl${sel?' sel':''}" x="${xOf(i)}" y="${H-22}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
+    if(x.m===0||i===0) svg+=`<text class="t-yr" x="${xOf(i)}" y="${H-8}" text-anchor="middle">${x.y}</text>`;
+    svg+=`<rect class="t-hit" x="${xOf(i)-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`; });
+  return svg+'</svg>';
 }
 // Per bill type: daily rate from the last 90 days of its bill periods, used for any month (or part of one) not yet billed
 function utilityProjections(months){
@@ -7720,8 +7780,9 @@ function syncLegend(sc,from,to){
     el.style.display=has?'':'none';
   });
 }
-function syncAvg(sc){
-  const id=sc.dataset.chart, c=window._trendCharts?.[id]; if(!c) return;
+const syncAvg=sc=>sc.dataset.chart.split(' ').forEach(id=>syncChartAvg(sc,id));
+function syncChartAvg(sc,id){
+  const c=window._trendCharts?.[id]; if(!c) return;
   const {COL,PADX}=TC;
   const from=Math.max(0,Math.ceil((sc.scrollLeft-PADX+COL*0.3)/COL));
   const to=Math.min(c.n-1,Math.floor((sc.scrollLeft+sc.clientWidth-PADX-COL*0.3)/COL));
@@ -7784,7 +7845,8 @@ function renderTrend(body){
   const totals=months.map(x=>x.total);
   const projAll=projectCurrent(totals[totals.length-1],curData,curKey,trendShare);
   const avgVals=totals.map((v,i)=>i===months.length-1?null:v); // exclude the partial current month
-  const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals});
+  const own=trendIncome(months,curData);
+  const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals,size:own?.inc&&TREND_SMALL});
 
   // ── category ──
   const catTotals={};
@@ -7803,9 +7865,6 @@ function renderTrend(body){
       <div class="trend-12"><div><span class="k">12-mo total</span><span class="n">${fmtBase(c12)}</span></div><div><span class="k">Avg / month</span><span class="n">${fmtBase(cAct?c12/cAct:0)}</span></div><div><span class="k">${monYr(sel.m,sel.y)}</span><span class="n" style="color:${col}">${fmtBase(cSel)}</span></div></div>
       <div class="trend-scroll" data-chart="tc-cat">${snapMarks(months.length)}${lineChart('tc-cat',months,[{vals:cv,color:col,area:true,labels:true}],{proj:cp?{val:cp}:null,avg:cv.map((v,i)=>i===months.length-1?null:v)})}</div>`;
   }
-
-  // ── left over each month, per person: the same figure as on the month page ──
-  const balHtml=trendBalanceHtml(months,sel,selIdx,curData);
 
   // ── bills (Utilities, spread over each bill's period) ──
   const years=[...new Set(months.map(x=>x.y))];
@@ -7840,8 +7899,12 @@ function renderTrend(body){
   </div>
   <div class="summary-tools">${chartToggle()}${viewToggles()}</div>
   <div class="card trend-card">
-    <div class="trend-head"><span class="eyebrow" style="color:var(--text-2)">Monthly spending</span><span class="trend-key"><span><i class="k-dash"></i>avg in view</span>${projAll?`<span><i class="k-dot"></i>projected</span>`:''}</span></div>
-    <div class="trend-scroll" data-chart="tc-all">${overall}${snapMarks(months.length)}</div>
+    <div class="trend-scroll" data-chart="tc-all${own?.inc?' tc-inc':''}">${snapMarks(months.length)}<div style="width:${TC.PADX*2+TC.COL*(months.length-1)}px">
+      ${trendRowHead(_zh()?'每月支出':'Spending',totals.map(v=>v||null),cw)}${overall}
+      ${own?.inc?trendRowHead(_zh()?'每月收入':'Income',own.inc,cw)+lineChart('tc-inc',months,[{vals:own.inc,color:'var(--green)',area:true,labels:true}],{signed:true,avg:own.inc.map((v,i)=>i===months.length-1?null:v),size:TREND_SMALL})
+        +trendRowHead(_zh()?'每月結餘':'Savings',own.left,cw)+savingsBarChart('tc-bal',months,own.left,own.proj):''}
+    </div></div>
+    ${own&&!own.inc?`<div role="status" style="padding:6px 16px;color:var(--text-2);font-size:var(--fs-body)">${_zh()?'載入中…':'Loading…'}</div>`:''}
   </div>
   <div class="card">
     <div class="trend-sel">
@@ -7855,7 +7918,6 @@ function renderTrend(body){
   ${summaryCatByPerson?trendByPersonHtml(sel):''}
   <div class="sec-label">By category</div>
   <div class="card trend-card">${catHtml}</div>
-  ${balHtml}
   <div class="sec-label">Bills</div>
   <div class="card trend-card">${billHtml}</div>`;
   body.innerHTML=html;
@@ -7873,24 +7935,21 @@ function renderTrend(body){
   wireTrendScroll();
 }
 window.selectTrendCat=function(id){ keepTrendAnchor(()=>{ trendCat=id; window._trendKeepScroll=true; renderSummary(); }); };
-let trendBal=null;
-window.selectTrendBal=function(id){ keepTrendAnchor(()=>{ trendBal=id; window._trendKeepScroll=true; renderSummary(); }); };
-function trendBalanceHtml(months,sel,selIdx,curData){
-  const z=_zh(), wrap=h=>`<div class="sec-label">${z?'結餘':'Savings'}</div><div class="card trend-card">${h}</div>`;
-  const first=firstIncomeDay(); if(!first) return ''; // no income in this ledger
-  const from=monthKeyOf(first), cur=months[months.length-1].key;
-  const wait=()=>wrap(`<div role="status" style="padding:18px 16px;color:var(--text-2);font-size:var(--fs-body)">${z?'載入中…':'Loading…'}</div>`);
-  if(from<=cur&&!recordsBetween(from+'-01',cur+'-28')) return wait(); // one load for all the months
-  const rows=months.map(x=>x.key<from?{}:monthLeft(x.key)); if(rows.some(x=>!x)) return wait();
-  const people=visiblePeople().filter(p=>rows.some(x=>x[p.id]?.got>=0.005)); if(!people.length) return '';
-  const p=people.find(x=>x.id===trendBal)||people[0], col=personColor(p.id);
-  const start=rows.findIndex(x=>x[p.id]?.got>=0.005), vals=rows.map((x,i)=>i<start?null:x[p.id].left); // starts with their first pay
-  const last=vals.slice(-12).filter(v=>v!=null), sum=last.reduce((a,b)=>a+b,0), now=rows[rows.length-1][p.id];
-  const spend=projectCurrent(now?.used||0,curData,cur,t=>personShare(t,p.id));
-  const box=(k,v)=>`<div><span class="k">${k}</span><span class="n${v<0?' neg':''}">${v==null?'—':fmtBase(v)}</span></div>`;
-  return wrap(`<div class="trend-chips tc-cats">${people.map(x=>`<button class="tc-chip${x===p?' sel':''}" onclick="selectTrendBal('${x.id}')" style="--cc:${personColor(x.id)}">${ic('user')}<span>${escapeHtml(x.name)}</span></button>`).join('')}</div>
-      <div class="trend-12">${box('12-mo total',sum)}${box('Avg / month',last.length?sum/last.length:null)}${box(monYr(sel.m,sel.y),vals[selIdx])}</div>
-      <div class="trend-scroll" data-chart="tc-bal">${snapMarks(months.length)}${lineChart('tc-bal',months,[{vals,color:col,area:true,labels:true}],{signed:true,proj:spend==null||vals[vals.length-1]==null?null:{val:now.got-spend},avg:vals.map((v,i)=>i===months.length-1?null:v)})}</div>`);
+const TREND_SMALL={H:132,TOP:30,BOT:12}; // a line chart with another chart under it, which has the month names
+// The name of a chart and its last 12 months; stays in view while the months scroll
+function trendRowHead(name,vals,w){
+  const last=vals.slice(-12).filter(v=>v!=null), n=last.length, sum=last.reduce((a,b)=>a+b,0);
+  return `<div class="trend-row-head" style="width:${w}px"><span class="eyebrow">${name}</span><span>${_zh()?'12 個月':'12 mo'} <b${sum<0?' class="neg"':''}>${fmtBase(sum)}</b></span><span>${_zh()?'月均':'Avg'} <b${sum<0?' class="neg"':''}>${fmtBase(n?sum/n:0)}</b></span></div>`;
+}
+// My income and what I saved of it, by month (income is private, so there is nobody else's). null: no income; {}: still loading
+function trendIncome(months,curData){
+  const pid=myPersonId(), first=firstIncomeDay(); if(!pid||!first) return null;
+  const from=monthKeyOf(first), cur=months[months.length-1].key; if(from>cur) return null;
+  if(!recordsBetween(from+'-01',cur+'-28')) return {}; // one load for all the months
+  const rows=months.map(x=>x.key<from?{got:0}:monthLeft(x.key)); if(rows.some(x=>!x)) return {};
+  const start=rows.findIndex(x=>x.got>=0.005); if(start<0) return null; // both start with the first pay
+  const now=rows[rows.length-1], spend=projectCurrent(now.used||0,curData,cur,t=>personShare(t,pid));
+  return {inc:rows.map((x,i)=>i<start?null:x.got), left:rows.map((x,i)=>i<start?null:x.left), proj:spend==null?null:now.got-spend};
 }
 function trendByPersonHtml(sel){
   const fromStats=pcFromStats([sel.key]);
@@ -8778,7 +8837,7 @@ function safeFileName(name){
 async function fetchLedgerRowsForExport(ledger){
   const col=collection(db,'ledgers',ledger.id,'transactions');
   const snap=await getDocs(query(col, orderBy('date','desc')));
-  return snap.docs.map(d=>txToExportRow({id:d.id,...d.data()}, ledger));
+  return snap.docs.filter(d=>d.data().type!=='income').map(d=>txToExportRow({id:d.id,...d.data()}, ledger)); // income is private
 }
 function downloadCsvFile(filename, csv){
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
@@ -8948,7 +9007,7 @@ async function importRows(rows){
   const txsToImport=[];
   for(const row of rows){
     const tx=normalizeImportRow(row);
-    if(tx) txsToImport.push(tx);
+    if(tx&&(tx.type!=='income'||tx.toPersonId===myPersonId())) txsToImport.push(tx); // income is private: only one's own
   }
   if(!txsToImport.length) return showToast('No importable rows found');
   if(!await uiConfirm('New people and categories will be added and synced to all devices.',{ok:'Import',title:`Import ${txsToImport.length} transactions?`})) return;
@@ -8956,6 +9015,7 @@ async function importRows(rows){
   const statChanges=[];
   let batch=writeBatch(db), n=0, batchN=0;
   for(const tx of txsToImport){
+    if(tx.type==='income'){ privSave(currentLedgerId(),randomId(20,'abcdefghijklmnopqrstuvwxyz234567'),{...tx,private:true,_imported:true,_created:Date.now()}); n++; continue; }
     const saved={...tx,_created:serverTimestamp(),_imported:true};
     const ref=doc(ledgerCol());
     batch.set(ref, saved);
