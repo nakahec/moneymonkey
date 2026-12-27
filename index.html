@@ -6649,9 +6649,10 @@ function renderTxCard(t){
   if(t._imported) badges.push('<span class="lbl-badge">Imported</span>');
   const hero=badges.length?`<div class="tx-x-badges">${badges.join('')}</div>`:'';
   let rows='';
-  const added=row('clock','Added',createdMs?fmtStamp(createdMs):'<span class="muted">Not recorded (older entry)</span>');
+  const at=(d,time)=>`<span class="nw">${fmtDateShort(d)}</span>${time?` <span class="nw">${time}</span>`:''}`, stamp=ms=>at(isoDate(new Date(ms)),fmtStamp(ms).slice(-5));
+  const added=row('clock','Added',createdMs?stamp(createdMs):'<span class="muted">Not recorded (older entry)</span>');
   const time=/^\d{1,2}:\d{2}/.test(t.time||'')?String(t.time).slice(0,5).padStart(5,'0'):'';
-  rows+=row('calendar','Date',`<span class="nw">${fmtDateLong(t.date)}</span>${time?` <span class="nw">${time}</span>`:''}`);
+  rows+=row('calendar','Date',at(t.date,time));
   if(!t._virtual) rows+=added;
   if(foreign) rows+=row('coins','Rate',`1 ${t.currency} = ${Number(t.fxRate||0).toFixed(4)} ${baseCur()}`);
   if(isTransfer){
@@ -6674,12 +6675,12 @@ function renderTxCard(t){
     if(!t.private){
     rows+=row('wallet','Paid by',t._virtual&&!t.paidByPersonId?'<span class="muted">Ask when due</span>':personName(t.paidByPersonId));
     const share=users.length?t.baseAmount/users.length:0;
-    rows+=row('users','Used by',users.length?users.map(personName).join(', '):'<span class="muted">—</span>');
+    rows+=row('users','Used by',users.length?users.map(personName).join(' · '):'<span class="muted">—</span>');
     }
   }
   if(t.shop) rows+=row('bag','Shop',escapeHtml(String(t.shop)));
   if(t.remark) rows+=row('note','Note',escapeHtml(String(t.remark)));
-  if(updatedMs) rows+=row('edit','Edited',fmtStamp(updatedMs));
+  if(updatedMs) rows+=row('edit','Edited',stamp(updatedMs));
   const detail=`<div class="tx-expand" id="${expandId}" onclick="event.stopPropagation()">
     ${hero}
     ${rows}
