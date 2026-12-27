@@ -1771,7 +1771,10 @@ body::after{content:'';display:block;height:1px}
 .tx-expand::before{content:'';position:absolute;z-index:1;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.13)}
 .rc-sec{display:flex;align-items:center;gap:6px;padding:14px 0 4px;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
 .rc-sec .ic{font-size:14px;color:var(--text-3)}
-.rc-item{border-bottom:1px solid rgba(0,0,0,.09)}
+/* a shop's receipt has a line between its parts only, not between the rows */
+.tx-expand .rc-body.shop .tx-detail-row{border:none}
+.rc-sec{margin-top:4px;border-top:1px solid rgba(0,0,0,.09)}
+.rc-body.shop .rc-total{margin-top:4px;border-top:1px solid rgba(0,0,0,.09)}
 .rc-line{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:6px 0;text-align:left;font-size:var(--fs-body);line-height:1.45;color:var(--text)}
 .rc-name{min-width:0;overflow-wrap:anywhere}
 .rc-name small{display:block;font-size:var(--fs-small);color:var(--text-2)}
@@ -6665,7 +6668,7 @@ function renderShopCard(list){
     <div class="tx-card-main"><div class="tx-name">${escapeHtml(shop)}</div><div class="tx-sub">${z?`${list.length} 項`:`${list.length} items`}${payer?` <span class="tx-sub-dot">·</span> ${z?`${payer} 付款`:`Paid by ${payer}`}`:''}</div><div class="tx-x-date"><span class="nw">${fmtDateShort(f.date)}</span>${time?` <span class="nw">${time}</span>`:''}</div></div>
     <div class="tx-amt"><div class="tx-amt-main">${foreign?`<small>${cur}</small>`:''}${total}</div>${foreign?`<div class="tx-amt-fx">${base}</div>`:''}</div>
   </div><div class="tx-expand" id="exp-${id}" onclick="event.stopPropagation()">
-    <div class="rc-paper"><div class="rc-body">
+    <div class="rc-paper"><div class="rc-body shop">
       ${foreign&&same(t=>t.fxRate)?row('coins','Rate',`1 ${cur} = ${Number(f.fxRate||0).toFixed(4)} ${bc}`):''}${row('tag','Category',one?`${catIcon(cats[0],true)} ${catName(cats[0])}`:cats.map(catName).map(escapeHtml).join(' · '))}${payer?row('wallet','Paid by',payers.join(' · ')):''}
       ${items}
       <div class="rc-total"><span class="tx-dl">${ic('coins')}Amount</span><div class="rc-amt"><small>${cur}</small>${total}${foreign?`<div class="rc-fx">${base}</div>`:''}</div></div>
