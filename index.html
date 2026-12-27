@@ -657,7 +657,9 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-expand .tx-btn-dup{background:rgba(0,0,0,.07);color:#3a3a3f}
 .tx-expand .tx-meta{background:rgba(0,0,0,.05)}
 .tx-expand .tx-hero-amt small,.tx-expand .tx-dl{font-family:var(--mono);letter-spacing:.4px}
-.tx-expand .tx-dl{font-size:var(--fs-small);text-transform:uppercase}
+.tx-expand .tx-dl{font-size:var(--fs-small);text-transform:uppercase;width:auto}
+.tx-expand .tx-dv{font-family:var(--mono)}
+.tx-dv .nw{white-space:nowrap}
 .hero-light{background:var(--light-card);border:none;box-shadow:none;border-radius:var(--radius);padding:16px 16px 18px}
 .hero-light .hero-top{display:flex;justify-content:space-between;align-items:center}
 .eyebrow{font-family:var(--mono);font-size:var(--fs-small);font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#111113}
@@ -2583,7 +2585,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.14.3';
+window.APP_VER='v1.14.4';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -5577,7 +5579,7 @@ function refreshDetailAmountOnly(){
   if(audEl){
     const meta=fxMetaForDate(npCur,date);
     const srcDate=meta?.sourceDate && meta.sourceDate!==date ? ` · source ${meta.sourceDate}` : '';
-    audEl.innerHTML=npCur!==baseCur()?`≈ ${baseCur()} ${amtHtml(fmtBase(base))} · rate ${Number(rate).toFixed(4)} · ${escapeHtml(date)}${escapeHtml(srcDate)}`:'';
+    audEl.innerHTML=npCur!==baseCur()?`≈ ${baseCur()} ${amtHtml(fmtBase(base))} · ${_zh()?'匯率':'rate'} ${Number(rate).toFixed(4)} · ${escapeHtml(date)}${_zh()?'':escapeHtml(srcDate)}`:'';
   }
 }
 window.refreshDetailAmountOnly=refreshDetailAmountOnly;
@@ -6642,13 +6644,15 @@ function renderTxCard(t){
   const createdMs=txMillis(t._created), updatedMs=txMillis(t._updated);
   const badges=[];
   if(t.status==='scheduled') badges.push(`<span class="lbl-badge">${t._virtual?'Upcoming':'Scheduled'}</span>`);
-  if(t.recurringRuleId) badges.push('<span class="lbl-badge recur">Recurring</span>');
+  if(t.recurringRuleId) badges.push(`<span class="lbl-badge recur">${repeatTag(t)}</span>`);
   if(t.private) badges.push(`<span class="lbl-badge">${_zh()?'私人':'Private'}</span>`);
   if(t._imported) badges.push('<span class="lbl-badge">Imported</span>');
   const hero=badges.length?`<div class="tx-x-badges">${badges.join('')}</div>`:'';
   let rows='';
-  rows+=row('calendar','Date',fmtDateLong(t.date));
-  if(t.time&&/^\d{1,2}:\d{2}/.test(t.time)) rows+=row('clock','Time',String(t.time).slice(0,5).padStart(5,'0'));
+  const added=row('clock','Added',createdMs?fmtStamp(createdMs):'<span class="muted">Not recorded (older entry)</span>');
+  const time=/^\d{1,2}:\d{2}/.test(t.time||'')?String(t.time).slice(0,5).padStart(5,'0'):'';
+  rows+=row('calendar','Date',`<span class="nw">${fmtDateLong(t.date)}</span>${time?` <span class="nw">${time}</span>`:''}`);
+  if(!t._virtual) rows+=added;
   if(foreign) rows+=row('coins','Rate',`1 ${t.currency} = ${Number(t.fxRate||0).toFixed(4)} ${baseCur()}`);
   if(isTransfer){
     rows+=row('user',_zh()?'付款人':'From',personName(t.fromPersonId));
@@ -6664,7 +6668,7 @@ function renderTxCard(t){
         const iso=d=>isoDate(d);
         const days=daysInclusive(bp.ds,bp.de);
         const perDay=days>0?(Number(t.baseAmount)||0)/days:0;
-        rows+=row('calendarRange','Bill period',`${fmtDateShort(iso(bp.ds))} – ${fmtDateShort(iso(bp.de))}<br><span class="muted">${days} days · ${baseCur()} ${amtHtml(fmtBase(perDay))}/day${t.utilityPeriodStart?'':' · estimated'}</span>`);
+        rows+=row('calendarRange','Bill period',`${fmtDateShort(iso(bp.ds))} – ${fmtDateShort(iso(bp.de))}<br><span class="muted">${_zh()?`${days} 日 · 每日 ${baseCur()} ${amtHtml(fmtBase(perDay))}`:`${days} days · ${baseCur()} ${amtHtml(fmtBase(perDay))}/day`}${t.utilityPeriodStart?'':_zh()?' · 估算':' · estimated'}</span>`);
       }
     }
     if(!t.private){
@@ -6675,8 +6679,6 @@ function renderTxCard(t){
   }
   if(t.shop) rows+=row('bag','Shop',escapeHtml(String(t.shop)));
   if(t.remark) rows+=row('note','Note',escapeHtml(String(t.remark)));
-  if(t.recurringRuleId) rows+=row('repeat','Repeats',(freqLabel(t.recurringFreq)||(_zh()?'定期':'Recurring')));
-  if(!t._virtual) rows+=row('clock','Added',createdMs?fmtStamp(createdMs):'<span class="muted">Not recorded (older entry)</span>');
   if(updatedMs) rows+=row('edit','Edited',fmtStamp(updatedMs));
   const detail=`<div class="tx-expand" id="${expandId}" onclick="event.stopPropagation()">
     ${hero}
@@ -7052,6 +7054,8 @@ function ruleCanOccur(r,date,done){
 }
 const _zh=()=>window.UI_LANG==='zh';
 const FREQ_ZH={weekly:'每週',fortnightly:'每兩週',every28:'每 28 日',monthly:'每月',yearly:'每年'};
+// 「每月重複」 on a record made by a recurring rule
+const repeatTag=t=>{ const f=freqLabel(t.recurringFreq); return !f?(_zh()?'定期':'Recurring'):_zh()?`${f}重複`:`Repeats ${f.toLowerCase()}`; };
 const freqLabel=f=>_zh()?(FREQ_ZH[f]||''):(RECUR_FREQ[f]||'');
 function ruleEndText(r){
   if(r.endDate) return _zh()?`到 ${fmtDate(r.endDate)}`:`until ${fmtDate(r.endDate)}`;
