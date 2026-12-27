@@ -1769,6 +1769,20 @@ body::after{content:'';display:block;height:1px}
 .tx-card.expanded,.tx-card.collapsing{border-radius:var(--radius);position:relative;z-index:1;margin-bottom:0}
 .tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 14px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
 .tx-expand::before{content:'';position:absolute;z-index:1;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.13)}
+.rc-sec{display:flex;align-items:center;gap:6px;padding:14px 0 4px;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
+.rc-sec .ic{font-size:14px;color:var(--text-3)}
+.rc-item{border-bottom:1px solid rgba(0,0,0,.09)}
+.rc-line{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:6px 0;text-align:left;font-size:var(--fs-body);line-height:1.45;color:var(--text)}
+.rc-name{min-width:0;overflow-wrap:anywhere}
+.rc-name small{display:block;font-size:var(--fs-small);color:var(--text-2)}
+.rc-val{flex-shrink:0;font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
+.rc-val small{margin-right:4px;font-size:var(--fs-small);font-weight:500;color:var(--text-2)}
+.rc-acts{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .26s cubic-bezier(.32,.72,0,1),visibility 0s .26s}
+.rc-acts>div{min-height:0;overflow:hidden}
+.rc-item.open .rc-acts{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.rc-acts .tx-expand-actions{margin:2px 0 12px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif}
+.rc-acts .tx-btn{min-width:0;padding-left:4px;padding-right:4px}
+.tx-expand .rc-acts .tx-btn-dup{background:rgba(0,0,0,.07);box-shadow:none!important}
 /* the paper, torn off at the bottom. The mask is on the two layers behind the text: in the light theme the first one shows 1px around as the outline */
 .rc-paper{position:relative;isolation:isolate;overflow:hidden}
 .rc-paper::before,.rc-paper::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--light-card);--tear:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 8px repeat-x;-webkit-mask:var(--tear);mask:var(--tear)}
@@ -2600,7 +2614,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.14.5';
+window.APP_VER='v1.15';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6157,7 +6171,7 @@ function swipeOpen(card){
 }
 document.addEventListener('pointerdown',e=>{
   if(e.target.closest('.swipe-acts')) return;
-  swipe=e.target.closest('.tx-card:not(.virtual):not(.expanded):not(.whiten)');
+  swipe=e.target.closest('.tx-card:not(.virtual):not(.shop):not(.expanded):not(.whiten)');
   if(!swipe?.classList.contains('swiped')) swipeClose();
   if(!swipe) return;
   swipe._start={x:e.clientX,y:e.clientY,dx:swipe.classList.contains('swiped')?swipe._dx:0};
@@ -6597,15 +6611,17 @@ function renderHistory(keepPage=false){
   }
   // Upcoming: soonest first (Past stays newest first)
   if(isFuture) list=[...list].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  const visible=list.slice(0,historyShown);
-  const hasMore=list.length>historyShown;
+  let shown=historyShown;
+  while(shown<list.length&&list[shown].date===list[shown-1].date) shown++; // never cut a day (and a shop's receipt) in two
+  const visible=list.slice(0,shown);
+  const hasMore=list.length>shown;
   const grp={};
   visible.forEach(t=>{ if(!grp[t.date]) grp[t.date]=[]; grp[t.date].push(t); });
   const loadAllBtn=db?`<div style="padding:16px 0 8px;text-align:center"><button onclick="rebuildLedgerStats()" class="btn-secondary btn-sm" style="color:var(--text-2)">Load all records</button></div>`:'';
   body.innerHTML=Object.entries(grp).sort((a,b)=>isFuture?a[0].localeCompare(b[0]):b[0].localeCompare(a[0])).map(([date,items])=>{
     items=sortTxList(items);
     const dayTotal=items.filter(t=>t.type==='expense').reduce((s,t)=>s+t.baseAmount,0);
-    return `<div class="tx-group-hdr"><span>${fmtDate(date)}</span>${dayTotal?`<span class="tx-group-sum">${baseCur()} ${fmtBase(dayTotal)}</span>`:''}</div>`+items.map(t=>renderTxCard(t)).join('');
+    return `<div class="tx-group-hdr"><span>${fmtDate(date)}</span>${dayTotal?`<span class="tx-group-sum">${baseCur()} ${fmtBase(dayTotal)}</span>`:''}</div>`+shopGroups(items).map(g=>g.length>1?renderShopCard(g):renderTxCard(g[0])).join('');
   }).join('')+(hasMore?'<div id="history-sentinel" style="height:1px;margin-bottom:1px"></div>':'')+loadAllBtn;
 
   if(hasMore){
@@ -6622,6 +6638,52 @@ function renderHistory(keepPage=false){
   }
 }
 
+// One row for everything bought at a shop on a day; the records themselves stay separate. Takes one day's records
+function shopGroups(items){
+  const by=new Map();
+  items.forEach(t=>{ const k=t.type==='expense'&&!t._virtual&&txShopKey(t)||t, g=by.get(k); if(g) g.push(t); else by.set(k,[t]); });
+  return [...by.values()];
+}
+const shopItemName=t=>escapeHtml(String(t.itemName||'').replace(/^\s*\[.+?\]\s*/,'')||'—');
+function renderShopCard(list){
+  const z=_zh(), f=list[0], bc=baseCur(), sum=k=>list.reduce((a,t)=>a+(Number(t[k])||0),0), same=g=>list.every(t=>g(t)===g(f));
+  const shop=String(f.shop||(String(f.itemName||'').match(/^\s*\[(.+?)\]/)||[])[1]||'').trim(), id=`shop-${f.date}-${encodeURIComponent(txShopKey(f)).replace(/'/g,'%27')}`;
+  const cur=same(t=>t.currency)?f.currency:bc, foreign=cur!==bc, total=fmt(cur===bc?sum('baseAmount'):sum('amount'),cur), base=`≈ ${bc} ${fmtBase(sum('baseAmount'))}`;
+  const cats=[...new Set(list.map(t=>t.categoryId))], one=cats.length===1, col=one?catColor(cats[0]):'#8e8e93';
+  const payers=[...new Set(list.map(t=>t.paidByPersonId))].filter(Boolean).map(personName).map(escapeHtml), payer=payers.join(z?'、':' & ');
+  const time=same(t=>t.time)&&/^\d{1,2}:\d{2}/.test(f.time||'')?String(f.time).slice(0,5).padStart(5,'0'):'';
+  const row=(icon,label,value)=>`<div class="tx-detail-row"><span class="tx-dl">${ic(icon)}${label}</span><span class="tx-dv">${value}</span></div>`;
+  // the items, by who used them: the most people first
+  const order=id=>{ const i=cfg.people.findIndex(p=>p.id===id); return i<0?99:i; }, parts=new Map();
+  list.forEach(t=>{ const ids=t.private?[]:[...(t.usedByPersonIds||[])].sort((a,b)=>order(a)-order(b)), k=t.private?'private':ids.join(); if(!parts.has(k)) parts.set(k,{ids,priv:!!t.private,items:[],sum:0}); const p=parts.get(k); p.items.push(t); p.sum+=Number(t.baseAmount)||0; });
+  const items=[...parts.values()].sort((a,b)=>b.ids.length-a.ids.length||a.priv-b.priv||b.sum-a.sum).map(p=>`<div class="rc-sec">${ic(p.priv?'lock':p.ids.length===1?'user':'users')}${p.priv?(z?'私人':'Private'):p.ids.map(personName).map(escapeHtml).join(' · ')||'—'}</div>${p.items.map(t=>`<div class="rc-item" data-tx="${t.id}">
+      <button type="button" class="rc-line" aria-expanded="false" onclick="toggleShopItem(this)"><span class="rc-name">${shopItemName(t)}${t.remark?`<small>${escapeHtml(String(t.remark))}</small>`:''}</span><span class="rc-val">${t.currency!==cur?`<small>${t.currency}</small>`:''}${fmt(t.amount,t.currency)}</span></button>
+      <div class="rc-acts"><div>${txActions(t.id)}</div></div></div>`).join('')}`).join('');
+  const days=list.map(t=>txMillis(t._created)).filter(Boolean), foot=days.length?fmtDateShort(isoDate(new Date(Math.min(...days)))):'';
+  return `<div class="tx-card shop" onclick="toggleTxExpand('${id}')">
+    <div class="tx-cat-avatar" style="background:${col}22;color:${col}">${one?txIcon(f):ic('bag')}</div>
+    <div class="tx-card-main"><div class="tx-name">${escapeHtml(shop)}</div><div class="tx-sub">${z?`${list.length} 項`:`${list.length} items`}${payer?` <span class="tx-sub-dot">·</span> ${z?`${payer} 付款`:`Paid by ${payer}`}`:''}</div><div class="tx-x-date"><span class="nw">${fmtDateShort(f.date)}</span>${time?` <span class="nw">${time}</span>`:''}</div></div>
+    <div class="tx-amt"><div class="tx-amt-main">${foreign?`<small>${cur}</small>`:''}${total}</div>${foreign?`<div class="tx-amt-fx">${base}</div>`:''}</div>
+  </div><div class="tx-expand" id="exp-${id}" onclick="event.stopPropagation()">
+    <div class="rc-paper"><div class="rc-body">
+      ${foreign&&same(t=>t.fxRate)?row('coins','Rate',`1 ${cur} = ${Number(f.fxRate||0).toFixed(4)} ${bc}`):''}${row('tag','Category',one?`${catIcon(cats[0],true)} ${catName(cats[0])}`:cats.map(catName).map(escapeHtml).join(' · '))}${payer?row('wallet','Paid by',payers.join(' · ')):''}
+      ${items}
+      <div class="rc-total"><span class="tx-dl">${ic('coins')}Amount</span><div class="rc-amt"><small>${cur}</small>${total}${foreign?`<div class="rc-fx">${base}</div>`:''}</div></div>
+      ${foot?`<div class="rc-foot">${z?`${foot} 新增`:`Added ${foot}`}</div>`:''}
+    </div></div>
+  </div>`;
+}
+// an item of a shop's receipt opens to its own edit, duplicate and delete
+window.toggleShopItem=function(btn){
+  const it=btn.parentNode, on=!it.classList.contains('open');
+  it.parentNode.querySelectorAll('.rc-item.open').forEach(x=>{ x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded','false'); });
+  if(on){ it.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+};
+const txActions=id=>`<div class="tx-expand-actions">
+      <div class="tx-btn tx-btn-edit" onclick="openAddFlow('${id}')">${ic('edit')}Edit</div>
+      <div class="tx-btn tx-btn-dup" onclick="duplicateTx('${id}')">${ic('copy')}Duplicate</div>
+      <div class="tx-btn tx-btn-del" onclick="deleteTx('${id}')">${ic('trash')}Delete</div>
+    </div>`;
 const privTag=()=>`<span class="priv-tag">${ic('lock')}${_zh()?'私人':'Private'}</span>`;
 function renderTxCard(t){
   const isTransfer=t.type==='transfer', isIncome=t.type==='income', plus=isIncome?'+':'';
@@ -6698,11 +6760,7 @@ function renderTxCard(t){
       ${tags}${rows}${total}
       ${t._virtual?'':createdMs?foot(createdMs,'新增','Added'):`<div class="rc-foot">${_zh()?'未有新增日期':'Date added not recorded'}</div>`}${updatedMs?foot(updatedMs,'更改','Edited'):''}
     </div></div>
-    ${t._virtual?`<div class="tx-expand-actions"><div class="tx-btn tx-btn-edit" onclick="openRecurringEdit('${t.recurringRuleId}')">${ic('edit')}Edit</div><div class="tx-btn tx-btn-dup" onclick="openRecurringSheet()">${ic('repeat')}Manage recurring</div></div>`:`<div class="tx-expand-actions">
-      <div class="tx-btn tx-btn-edit" onclick="openAddFlow('${t.id}')">${ic('edit')}Edit</div>
-      <div class="tx-btn tx-btn-dup" onclick="duplicateTx('${t.id}')">${ic('copy')}Duplicate</div>
-      <div class="tx-btn tx-btn-del" onclick="deleteTx('${t.id}')">${ic('trash')}Delete</div>
-    </div>`}
+    ${t._virtual?`<div class="tx-expand-actions"><div class="tx-btn tx-btn-edit" onclick="openRecurringEdit('${t.recurringRuleId}')">${ic('edit')}Edit</div><div class="tx-btn tx-btn-dup" onclick="openRecurringSheet()">${ic('repeat')}Manage recurring</div></div>`:txActions(t.id)}
   </div>`;
   return `<div class="${cardClass}" onclick="toggleTxExpand('${t.id}')">
     <div class="${avatarClass}" style="background:${avatarColor}22;color:${avatarColor}">${avatarText}</div>
@@ -6715,16 +6773,16 @@ function _reduceMotion(){ return matchMedia('(prefers-reduced-motion: reduce)').
 // The details open like a receipt being printed: the paper feeds out from under the card, total first, with its torn edge
 // always at the end; closing rolls it back in. Both start from where the paper is, so a quick second tap doesn't jump.
 function feedTx(el,open,done){
-  const paper=el.querySelector('.rc-paper'), body=el.querySelector('.rc-body'), acts=el.querySelector('.tx-expand-actions'), all=[el,paper,body,acts];
+  const paper=el.querySelector('.rc-paper'), body=el.querySelector('.rc-body'), acts=el.querySelector(':scope>.tx-expand-actions'), all=[el,paper,body,acts].filter(Boolean);
   const tuck=-parseFloat(getComputedStyle(el).marginTop)||16; // the part that lies under the card
   const running=paper.getAnimations().length>0, p0=running?paper.offsetHeight:open?tuck:0, e0=running?el.offsetHeight:open?tuck:0;
   all.forEach(x=>x.getAnimations().forEach(a=>{ a.onfinish=null; a.cancel(); }));
   const P=paper.offsetHeight, E=el.offsetHeight, pa=p0||P, ea=e0||E, pb=open?P:tuck, eb=open?E:tuck;
-  const t={duration:open?520:260,easing:open?'cubic-bezier(.35,.45,.2,1)':'cubic-bezier(.4,0,.3,1)',fill:'forwards'};
+  const t={duration:open?Math.min(800,520+Math.max(0,P-320)*.4):260,easing:open?'cubic-bezier(.35,.45,.2,1)':'cubic-bezier(.4,0,.3,1)',fill:'forwards'};
   el.style.overflow='hidden';
   el.animate([{height:ea+'px'},{height:eb+'px'}],t);
   paper.animate([{height:pa+'px'},{height:pb+'px'}],t);
-  acts.animate(open?[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}]:[{opacity:1},{opacity:0}],open?{duration:240,delay:320,easing:'ease-out',fill:'both'}:{duration:90,fill:'forwards'});
+  acts?.animate(open?[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}]:[{opacity:1},{opacity:0}],open?{duration:240,delay:320,easing:'ease-out',fill:'both'}:{duration:90,fill:'forwards'});
   body.animate([{transform:`translateY(${pa-P}px)`},{transform:`translateY(${pb-P}px)`}],t).onfinish=()=>{ el.style.overflow=''; done?.(); all.forEach(x=>x.getAnimations().forEach(a=>a.cancel())); };
 }
 function collapseTx(el,animate=true){
