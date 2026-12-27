@@ -2621,7 +2621,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.1';
+window.APP_VER='v1.16.2';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4968,7 +4968,7 @@ async function rebuildLedgerStats(mode){
     all.forEach(t=>applyTxToStats(t,+1,ledgerId));
     ledgerStats[ledgerId].rebuiltAt=isoDate();
     await persistStats();
-    renderHistory(); renderSummary(); renderSettle();
+    renderHistoryStay(); renderSummary(); renderSettle();
     setSyncDot('ok');
     showToast(isRebuild?`Stats rebuilt from ${snap.size} records`:`Loaded all ${snap.size} records`);
   }catch(e){ console.error(e); setSyncDot('err'); showToast((isRebuild?'Rebuild failed: ':'Loading failed: ')+(e?.code||e?.message||e)); }
@@ -6365,7 +6365,7 @@ async function ensureFilteredHistoryLoaded(){
   try{
     await loadTxRange(filters.dateFrom,filters.dateTo);
     lastFilterLoadKey=key;
-    renderHistory();
+    renderHistoryStay();
   }catch(e){
     console.error('Filtered history load failed:', e);
     showToast('Could not load filtered records');
@@ -6573,14 +6573,31 @@ const HISTORY_PAGE = 40; // more are added as you scroll
 let historyShown = HISTORY_PAGE;
 let _historyObs = null;
 
-// Redraw after data changes without losing your place: keeps loaded pages, scroll position and the open record
+// Redraw after data changes without losing your place: what is open stays open, and what you are looking at stays where it is
+// on the screen, even when records above it came, went or changed height
 function renderHistoryStay(){
-  const pg=document.getElementById('page-history');
-  const st=pg?pg.scrollTop:0;
-  const openId=document.querySelector('#tx-body .tx-expand.open')?.id;
+  const pg=document.getElementById('page-history'), body=document.getElementById('tx-body'), st=pg.scrollTop;
+  const open=[...body.querySelectorAll('.tx-expand.open')].find(e=>!e.previousElementSibling?.classList.contains('collapsing')), openId=open?.id;
+  const item=open?.querySelector('.rc-item.open')?.dataset.tx;
+  const box=c=>c.getBoundingClientRect(), txOf=c=>{ const x=c.nextElementSibling, l=[...x.querySelectorAll('[data-tx]')]; return l.length?l.map(e=>e.dataset.tx):[x.id.slice(4)]; };
+  const from=(document.querySelector('.future-tabs')?.getBoundingClientRect().bottom||0)+8; // the bar at the top covers what is above this
+  // the cards on the screen: the open one first, then from the top down
+  let marks=[];
+  if(pg.classList.contains('active')&&(st>0||open)) marks=[...body.querySelectorAll('.tx-card')].map(c=>({c,open:c.nextElementSibling===open,top:box(c).top}))
+    .filter(m=>m.top<innerHeight&&(m.open?box(open).bottom:m.top)>from).sort((a,b)=>b.open-a.open).map(m=>({...m,date:m.c.dataset.date,ids:txOf(m.c)}));
   renderHistory(true);
-  if(openId){ const el=document.getElementById(openId); if(el){ el.classList.add('open'); el.previousElementSibling?.classList.add('expanded'); } }
-  if(pg) pg.scrollTop=st;
+  const el=openId&&document.getElementById(openId);
+  if(el){
+    el.classList.add('open'); el.previousElementSibling?.classList.add('expanded');
+    if(item) [...el.querySelectorAll('.rc-item')].find(x=>x.dataset.tx===item)?.querySelector('.rc-line').click();
+  }
+  if(pg.scrollTop!==st) pg.scrollTop=st; // writing it stops a flick on iOS, so only when it has to
+  if(!marks.length) return;
+  const now=new Map(); body.querySelectorAll('.tx-card').forEach(c=>txOf(c).forEach(id=>now.set(id,c)));
+  for(const m of marks){
+    const c=m.ids.map(id=>now.get(id)).find(c=>c?.dataset.date===m.date); // a record moved to another day is not followed there
+    if(c){ const d=box(c).top-(m.open&&!el?Math.max(m.top,from+36):m.top); if(Math.abs(d)>=1) pg.scrollTop+=d; break; }
+  }
 }
 window.renderHistoryStay=renderHistoryStay;
 function renderHistory(keepPage=false){
@@ -6639,7 +6656,7 @@ function renderHistory(keepPage=false){
         if(!entries[0].isIntersecting) return;
         _historyObs.disconnect(); _historyObs=null;
         historyShown+=HISTORY_PAGE;
-        renderHistory(true);
+        renderHistoryStay();
       },{rootMargin:'300px'});
       _historyObs.observe(sentinel);
     }
@@ -6668,7 +6685,7 @@ function renderShopCard(list){
       <button type="button" class="rc-line" aria-expanded="false" onclick="toggleShopItem(this)"><span class="rc-name">${shopItemName(t)}${t.remark?`<small>${escapeHtml(String(t.remark))}</small>`:''}</span><span class="rc-val">${t.currency!==cur?`<small>${t.currency}</small>`:''}${fmt(t.amount,t.currency)}</span></button>
       <div class="rc-acts"><div>${txActions(t.id)}</div></div></div>`).join('')}`).join('');
   const days=list.map(t=>txMillis(t._created)).filter(Boolean), foot=days.length?fmtDateShort(isoDate(new Date(Math.min(...days)))):'';
-  return `<div class="tx-card shop" onclick="toggleTxExpand('${id}')">
+  return `<div class="tx-card shop" data-date="${f.date}" onclick="toggleTxExpand('${id}')">
     <div class="tx-cat-avatar" style="background:${col}22;color:${col}">${one?txIcon(f):ic('bag')}</div>
     <div class="tx-card-main"><div class="tx-name">${escapeHtml(shop)}</div><div class="tx-sub">${z?`${list.length} 項`:`${list.length} items`}${payer?` <span class="tx-sub-dot">·</span> ${z?`${payer} 付款`:`Paid by ${payer}`}`:''}</div><div class="tx-x-date"><span class="nw">${fmtDateShort(f.date)}</span>${time?` <span class="nw">${time}</span>`:''}</div></div>
     <div class="tx-amt"><div class="tx-amt-main">${foreign?`<small>${cur}</small>`:''}${total}</div>${foreign?`<div class="tx-amt-fx">${base}</div>`:''}</div>
@@ -6770,7 +6787,7 @@ function renderTxCard(t){
     </div></div>
     ${t._virtual?`<div class="tx-expand-actions"><div class="tx-btn tx-btn-edit" onclick="openRecurringEdit('${t.recurringRuleId}')">${ic('edit')}Edit</div><div class="tx-btn tx-btn-dup" onclick="openRecurringSheet()">${ic('repeat')}Manage recurring</div></div>`:txActions(t.id)}
   </div>`;
-  return `<div class="${cardClass}" onclick="toggleTxExpand('${t.id}')">
+  return `<div class="${cardClass}" data-date="${t.date}" onclick="toggleTxExpand('${t.id}')">
     <div class="${avatarClass}" style="background:${avatarColor}22;color:${avatarColor}">${avatarText}</div>
     <div class="tx-card-main">${nameHtml}<div class="tx-sub">${subHtml}</div><div class="tx-x-date">${t.shop?escapeHtml(String(t.shop))+'&nbsp;· ':''}${at(t.date,time)}</div></div>
     <div class="tx-amt"><div class="tx-amt-main">${mainAmt}</div>${fxHint}</div>
@@ -9452,7 +9469,7 @@ window.findDuplicates=findDuplicates;
 function renderAll(){
   const active=document.querySelector('.page.active')?.id;
   if(active==='page-summary') renderSummary();
-  if(active==='page-history') renderHistory();
+  if(active==='page-history') renderHistoryStay(); // data arrives at any time, also right after your own edit
   if(active==='page-settle') renderSettle();
   if(active==='page-settings') renderSettings();
 }
