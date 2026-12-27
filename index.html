@@ -840,6 +840,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .trend-key i.k-dot{border-top:1.8px dotted var(--accent)}
 .trend-svg .t-avg-lbl{font-family:var(--num);font-size:var(--fs-micro);fill:var(--text-2)}
 .trend-card .trend-scroll{margin-top:2px}
+.hero-sub b{font-weight:600;color:#111113}
 .trend-head{flex-wrap:wrap;row-gap:6px}
 
 /* round 5 */
@@ -7615,7 +7616,7 @@ function projectCurrent(curTotal,data,key,amountOf){
   return curTotal+rate*(dim-elapsed)+sum(recurringLeft(key+'-01',key+'-31'));
 }
 function lineChart(id, months, series, opts={}){
-  const {COL,H,TOP,BOT,PADX}={...TC,...opts.size}, axis=!opts.size;
+  const {COL,H,TOP,BOT,PADX}={...TC,...opts.size}, axis=opts.size!==TREND_SMALL;
   const W=PADX*2+COL*(months.length-1);
   const proj=opts.proj;
   const all=[...series.flatMap(s=>s.vals.map(v=>Number(v)||0)),proj?proj.val:0];
@@ -7859,7 +7860,7 @@ function renderTrend(body){
   const projAll=projectCurrent(totals[totals.length-1],curData,curKey,trendShare);
   const avgVals=totals.map((v,i)=>i===months.length-1?null:v); // exclude the partial current month
   const own=trendIncome(months,curData);
-  const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals});
+  const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals,size:{H:172,BOT:38}});
 
   // ── category ──
   const catTotals={};
@@ -7915,10 +7916,10 @@ function renderTrend(body){
   let html=renderDuePanel()+`<div class="card hero-light">
     <div class="hero-top"><span class="eyebrow">${_zh()?'近 12 個月支出':'12-month spending'}</span><span class="eyebrow">${baseCur()}</span></div>
     <div class="hero-num">${fmtBase(sum12)}</div>
-    <div class="hero-sub"><span></span><span class="hero-tag">${cnt12} records</span></div>
+    <div class="hero-sub"><span>${_zh()?'月均':'Avg'} <b class="amt">${fmtBase(avg12)}</b></span><span class="hero-tag">${cnt12} records</span></div>
   </div>
   <div class="card trend-card">
-    ${trendRowHead(_zh()?'每月支出':'Spending',totals.map(v=>v||null))}
+    <div class="trend-row-head"><span class="eyebrow">${_zh()?'每月支出':'Monthly spending'}</span></div>
     <div class="trend-scroll" data-chart="tc-all">${snapMarks(months.length)}${overall}</div>
   </div>
   <div class="card">
@@ -7953,10 +7954,10 @@ function renderTrend(body){
 }
 window.selectTrendCat=function(id){ keepTrendAnchor(()=>{ trendCat=id; window._trendKeepScroll=true; renderSummary(); }); };
 const TREND_SMALL={H:132,TOP:30,BOT:12}; // a line chart with another chart under it, which has the month names
-// The name of a chart and its last 12 months. w: the width on screen, inside a scroller, where it stays in view
+// The name of a chart and its last 12 months; stays in view while the months scroll. w: the width on screen
 function trendRowHead(name,vals,w){
   const last=vals.slice(-12).filter(v=>v!=null), n=last.length, sum=last.reduce((a,b)=>a+b,0), neg=sum<0?' class="neg"':'';
-  return `<div class="trend-row-head"${w?` style="width:${w}px"`:''}><span class="eyebrow">${name}</span><i>${_zh()?'12 個月':'12 mo'} <b${neg}>${fmtBase(sum)}</b></i><i>${_zh()?'月均':'Avg'} <b${neg}>${fmtBase(n?sum/n:0)}</b></i></div>`;
+  return `<div class="trend-row-head" style="width:${w}px"><span class="eyebrow">${name}</span><i>${_zh()?'12 個月':'12 mo'} <b${neg}>${fmtBase(sum)}</b></i><i>${_zh()?'月均':'Avg'} <b${neg}>${fmtBase(n?sum/n:0)}</b></i></div>`;
 }
 // My income and what I saved of it, by month (income is private, so there is nobody else's). null: no income; {}: still loading
 function trendIncome(months,curData){
