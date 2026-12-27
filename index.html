@@ -655,8 +655,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 .tx-expand .lbl-badge.blue{background:var(--accent);color:var(--on-accent)}
 .tx-expand .tx-btn-edit{background:var(--accent);color:var(--on-accent)}
 .tx-expand .tx-btn-dup{background:rgba(0,0,0,.07);color:#3a3a3f}
-.tx-expand .tx-meta{background:rgba(0,0,0,.05)}
-.tx-expand .tx-hero-amt small,.tx-expand .tx-dl{font-family:var(--mono);letter-spacing:.4px}
+.tx-expand .tx-dl{font-family:var(--mono);letter-spacing:.4px}
 .tx-expand .tx-dl{font-size:var(--fs-small);text-transform:uppercase;width:auto}
 .tx-expand .tx-dv{font-family:var(--mono)}
 .tx-dv .nw{white-space:nowrap}
@@ -966,9 +965,8 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 :root[data-theme="light"] .fab{box-shadow:0 8px 20px rgba(var(--acc-rgb),.35)}
 :root[data-theme="light"] .nav-title .ic,:root[data-theme="light"] .settings-lbl[style*="accent"]{color:var(--deep)!important}
 
-:root[data-theme="light"] .hero-light,:root[data-theme="light"] .amount-display.pass,:root[data-theme="light"] :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass,:root[data-theme="light"] .tx-card.expanded,:root[data-theme="light"] .tx-expand{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+:root[data-theme="light"] .hero-light,:root[data-theme="light"] .amount-display.pass,:root[data-theme="light"] :is(#detail-amt-box,#rec-amt-box,#bud-amt-box,#scan-total).pass,:root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1);clip-path:inset(-2px -2px 0 -2px)}
-:root[data-theme="light"] .tx-expand{clip-path:inset(0 -2px -2px -2px)}
 
 #scan-payer.shake{animation:payerShake .45s}
 @keyframes payerShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
@@ -1184,12 +1182,11 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 :root[data-theme="light"] .future-tabs .future-tab.active{color:var(--deep)}
 
 /* expanded record: amount moves into the header, subtitle swaps to the date */
-.tx-card .tx-x-date,.tx-card .tx-x-amt,.tx-card .tx-x-fx{display:none}
-.tx-card.expanded .tx-sub,.tx-card.expanded .tx-amt-main,.tx-card.expanded .tx-amt-fx{display:none}
-.tx-card.expanded .tx-x-date{display:block;font-size:var(--fs-small);color:var(--text-2);margin-top:2px}
-.tx-card.expanded .tx-x-amt{display:block;font-family:var(--num);font-size:var(--fs-figure);font-weight:700;letter-spacing:-.03em;color:var(--text);white-space:nowrap}
-.tx-card.expanded .tx-x-amt small{font-size:var(--fs-small);font-weight:700;color:var(--text-2);margin-right:4px;letter-spacing:.04em}
-.tx-card.expanded .tx-x-fx{display:block;font-family:var(--num);font-size:var(--fs-small);color:var(--text-2);margin-top:2px;text-align:right}
+.tx-card .tx-x-date{display:none}
+.tx-card.expanded :is(.tx-sub,.tx-amt){display:none}
+.tx-card.expanded{border-left-color:transparent!important} /* the colour of income and transfers would stop halfway down the receipt */
+.tx-card.expanded .tx-x-date{display:block;font-family:var(--mono);font-size:var(--fs-small);line-height:1.5;color:var(--text-2);margin-top:2px}
+.tx-x-date .nw{white-space:nowrap}
 .tx-card.expanded .tx-name{font-size:var(--fs-body);font-weight:600}
 .tx-x-badges{display:flex;gap:6px;flex-wrap:wrap;padding:12px 0 2px}
 .tx-expand .tx-x-badges .lbl-badge{background:rgba(0,0,0,.07);color:#3a3a3f}
@@ -1348,8 +1345,8 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 
 /* smooth record expand */
 .tx-card{transition:padding .3s cubic-bezier(.32,.72,0,1)}
-.tx-card.expanded .tx-x-date,.tx-card.expanded .tx-x-amt,.tx-card.expanded .tx-x-fx{animation:txFadeUp .28s cubic-bezier(.2,.8,.2,1) both}
-.tx-card.collapsing .tx-x-date,.tx-card.collapsing .tx-x-amt,.tx-card.collapsing .tx-x-fx{opacity:.4;transition:opacity .2s}
+.tx-card.expanded .tx-x-date{animation:txFadeUp .28s cubic-bezier(.2,.8,.2,1) both}
+.tx-card.collapsing .tx-x-date{opacity:.4;transition:opacity .2s}
 @keyframes txFadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* same gap under the header on every tab */
@@ -1770,12 +1767,30 @@ body::after{content:'';display:block;height:1px}
 
 /* expanded record = one rounded card growing downward; the panel tucks under the card's rounded bottom */
 .tx-card.expanded,.tx-card.collapsing{border-radius:var(--radius);position:relative;z-index:1;margin-bottom:0}
-.tx-expand{position:relative;z-index:0;margin-top:calc(-1 * var(--radius));padding-top:calc(2px + var(--radius));margin-bottom:6px;border-top:none!important;border-radius:0 0 var(--radius) var(--radius)}
-.tx-expand::before{content:'';position:absolute;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.08)}
+.tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 14px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
+.tx-expand::before{content:'';position:absolute;z-index:1;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.13)}
+/* the paper, torn off at the bottom. The mask is on the two layers behind the text: in the light theme the first one shows 1px around as the outline */
+.rc-paper{position:relative;isolation:isolate;overflow:hidden}
+.rc-paper::before,.rc-paper::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--light-card);--tear:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 8px repeat-x;-webkit-mask:var(--tear);mask:var(--tear)}
+.rc-paper::before{display:none;top:var(--radius);background:rgba(0,0,0,.14)}
+.rc-body{padding:calc(var(--radius) + 1px) 16px 22px;font-family:var(--mono)}
+.tx-expand .tx-x-badges{padding:12px 0 5px}
+.tx-expand .tx-detail-row{padding:5px 0;min-height:38px;border-bottom:1px solid rgba(0,0,0,.09)}
+.rc-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+.tx-expand .rc-total .tx-dl{font-size:var(--fs-body);font-weight:700;color:var(--text)}
+.rc-amt{text-align:right;font-family:var(--num);font-size:var(--fs-figure);font-weight:700;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.rc-amt small{margin-right:5px;font-size:var(--fs-small);font-weight:500;letter-spacing:0;color:var(--text-2)}
+.rc-fx{margin-top:2px;font-size:var(--fs-small);font-weight:400;letter-spacing:0;color:var(--text-2)}
+.rc-foot{font-size:var(--fs-micro);line-height:1.6;text-align:center;color:var(--text-3)}
+.rc-total+.rc-foot{margin-top:12px}
+.tx-expand-actions{margin-top:10px}
+.tx-expand .tx-btn-dup{background:var(--light-card)}
+.tx-expand .tx-btn-del{background:color-mix(in srgb,#d63028 14%,var(--light-card))}
+:root[data-theme="light"] .rc-paper::before{display:block}
+:root[data-theme="light"] .rc-paper::after{inset:0 1px 1px}
+:root[data-theme="light"] .tx-expand .tx-btn-dup{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:none;clip-path:none}
-:root[data-theme="light"] .tx-card.expanded::after{content:'';position:absolute;inset:0;border:1px solid rgba(0,0,0,.1);border-bottom:none;border-radius:var(--radius) var(--radius) 0 0;pointer-events:none}
-:root[data-theme="light"] .tx-expand{clip-path:none;box-shadow:none}
-:root[data-theme="light"] .tx-expand::after{content:'';position:absolute;left:0;right:0;bottom:0;top:var(--radius);border:1px solid rgba(0,0,0,.1);border-top:none;border-radius:0 0 var(--radius) var(--radius);pointer-events:none}
+:root[data-theme="light"] .tx-card.expanded::after{content:'';position:absolute;inset:0;border:1px solid rgba(0,0,0,.14);border-bottom:none;border-radius:var(--radius) var(--radius) 0 0;pointer-events:none}
 
 /* summary category bars: even rhythm, longer bars, amounts snug to the right */
 .card:has(> :is(.bp-row,.pie-list)){padding:4px 0}
@@ -2585,7 +2600,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.14.4';
+window.APP_VER='v1.14.5';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -6647,13 +6662,10 @@ function renderTxCard(t){
   if(t.recurringRuleId) badges.push(`<span class="lbl-badge recur">${repeatTag(t)}</span>`);
   if(t.private) badges.push(`<span class="lbl-badge">${_zh()?'私人':'Private'}</span>`);
   if(t._imported) badges.push('<span class="lbl-badge">Imported</span>');
-  const hero=badges.length?`<div class="tx-x-badges">${badges.join('')}</div>`:'';
+  const tags=badges.length?`<div class="tx-x-badges">${badges.join('')}</div>`:'';
   let rows='';
   const at=(d,time)=>`<span class="nw">${fmtDateShort(d)}</span>${time?` <span class="nw">${time}</span>`:''}`, stamp=ms=>at(isoDate(new Date(ms)),fmtStamp(ms).slice(-5));
-  const added=row('clock','Added',createdMs?stamp(createdMs):'<span class="muted">Not recorded (older entry)</span>');
   const time=/^\d{1,2}:\d{2}/.test(t.time||'')?String(t.time).slice(0,5).padStart(5,'0'):'';
-  rows+=row('calendar','Date',at(t.date,time));
-  if(!t._virtual) rows+=added;
   if(foreign) rows+=row('coins','Rate',`1 ${t.currency} = ${Number(t.fxRate||0).toFixed(4)} ${baseCur()}`);
   if(isTransfer){
     rows+=row('user',_zh()?'付款人':'From',personName(t.fromPersonId));
@@ -6678,12 +6690,14 @@ function renderTxCard(t){
     rows+=row('users','Used by',users.length?users.map(personName).join(' · '):'<span class="muted">—</span>');
     }
   }
-  if(t.shop) rows+=row('bag','Shop',escapeHtml(String(t.shop)));
   if(t.remark) rows+=row('note','Note',escapeHtml(String(t.remark)));
-  if(updatedMs) rows+=row('edit','Edited',stamp(updatedMs));
+  const foot=(ms,zh,en)=>`<div class="rc-foot">${_zh()?`${fmtDateShort(isoDate(new Date(ms)))} ${zh}`:`${en} ${stamp(ms)}`}</div>`;
+  const total=`<div class="rc-total"><span class="tx-dl">${ic('coins')}Amount</span><div class="rc-amt"><small>${t.currency}</small>${plus}${fmt(t.amount,t.currency)}${foreign?`<div class="rc-fx">≈ ${baseCur()} ${fmtBase(t.baseAmount)}</div>`:''}</div></div>`;
   const detail=`<div class="tx-expand" id="${expandId}" onclick="event.stopPropagation()">
-    ${hero}
-    ${rows}
+    <div class="rc-paper"><div class="rc-body">
+      ${tags}${rows}${total}
+      ${t._virtual?'':createdMs?foot(createdMs,'新增','Added'):`<div class="rc-foot">${_zh()?'未有新增日期':'Date added not recorded'}</div>`}${updatedMs?foot(updatedMs,'更改','Edited'):''}
+    </div></div>
     ${t._virtual?`<div class="tx-expand-actions"><div class="tx-btn tx-btn-edit" onclick="openRecurringEdit('${t.recurringRuleId}')">${ic('edit')}Edit</div><div class="tx-btn tx-btn-dup" onclick="openRecurringSheet()">${ic('repeat')}Manage recurring</div></div>`:`<div class="tx-expand-actions">
       <div class="tx-btn tx-btn-edit" onclick="openAddFlow('${t.id}')">${ic('edit')}Edit</div>
       <div class="tx-btn tx-btn-dup" onclick="duplicateTx('${t.id}')">${ic('copy')}Duplicate</div>
@@ -6692,43 +6706,46 @@ function renderTxCard(t){
   </div>`;
   return `<div class="${cardClass}" onclick="toggleTxExpand('${t.id}')">
     <div class="${avatarClass}" style="background:${avatarColor}22;color:${avatarColor}">${avatarText}</div>
-    <div class="tx-card-main">${nameHtml}<div class="tx-sub">${subHtml}</div></div>
-    <div class="tx-amt"><div class="tx-amt-main">${mainAmt}</div>${fxHint}<div class="tx-x-amt"><small>${t.currency}</small>${plus}${fmt(t.amount,t.currency)}</div>${foreign?`<div class="tx-x-fx">≈ ${baseCur()} ${fmtBase(t.baseAmount)}</div>`:''}</div>
+    <div class="tx-card-main">${nameHtml}<div class="tx-sub">${subHtml}</div><div class="tx-x-date">${t.shop?escapeHtml(String(t.shop))+'&nbsp;· ':''}${at(t.date,time)}</div></div>
+    <div class="tx-amt"><div class="tx-amt-main">${mainAmt}</div>${fxHint}</div>
   </div>${detail}`;
 }
 
 function _reduceMotion(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
-function collapseTx(el,animate=true){
-  const card=el.previousElementSibling;
-  el.getAnimations?.().forEach(a=>a.cancel());
-  clearTimeout(el._xt);
-  if(!animate||_reduceMotion()||!el.animate||!el.classList.contains('open')){ el.classList.remove('open'); card?.classList.remove('expanded','whiten'); return; }
-  const h=el.offsetHeight;
+// The details open like a receipt being printed: the paper feeds out from under the card, total first, with its torn edge
+// always at the end; closing rolls it back in. Both start from where the paper is, so a quick second tap doesn't jump.
+function feedTx(el,open,done){
+  const paper=el.querySelector('.rc-paper'), body=el.querySelector('.rc-body'), acts=el.querySelector('.tx-expand-actions'), all=[el,paper,body,acts];
+  const tuck=-parseFloat(getComputedStyle(el).marginTop)||16; // the part that lies under the card
+  const running=paper.getAnimations().length>0, p0=running?paper.offsetHeight:open?tuck:0, e0=running?el.offsetHeight:open?tuck:0;
+  all.forEach(x=>x.getAnimations().forEach(a=>{ a.onfinish=null; a.cancel(); }));
+  const P=paper.offsetHeight, E=el.offsetHeight, pa=p0||P, ea=e0||E, pb=open?P:tuck, eb=open?E:tuck;
+  const t={duration:open?520:260,easing:open?'cubic-bezier(.35,.45,.2,1)':'cubic-bezier(.4,0,.3,1)',fill:'forwards'};
   el.style.overflow='hidden';
-  const a=el.animate([{height:h+'px'},{height:getComputedStyle(el).marginTop.replace('-',''),paddingBottom:'0px'}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)'});
-  el.querySelectorAll('.tx-detail-row,.tx-x-badges,.tx-expand-actions').forEach(r=>r.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}));
+  el.animate([{height:ea+'px'},{height:eb+'px'}],t);
+  paper.animate([{height:pa+'px'},{height:pb+'px'}],t);
+  acts.animate(open?[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}]:[{opacity:1},{opacity:0}],open?{duration:240,delay:320,easing:'ease-out',fill:'both'}:{duration:90,fill:'forwards'});
+  body.animate([{transform:`translateY(${pa-P}px)`},{transform:`translateY(${pb-P}px)`}],t).onfinish=()=>{ el.style.overflow=''; done?.(); all.forEach(x=>x.getAnimations().forEach(a=>a.cancel())); };
+}
+function collapseTx(el,animate=true){
+  const card=el.previousElementSibling, shut=()=>{ el.classList.remove('open'); card?.classList.remove('expanded','collapsing','whiten'); };
+  clearTimeout(el._xt);
+  if(!animate||_reduceMotion()||!el.animate||!el.classList.contains('open')) return shut();
   card?.classList.add('collapsing');
-  a.onfinish=()=>{ el.classList.remove('open'); el.style.overflow=''; card?.classList.remove('expanded','collapsing','whiten'); txRowAnims(el).forEach(x=>x.cancel()); };
+  feedTx(el,false,shut);
 }
 function expandTx(el){
   const card=el.previousElementSibling;
   if(_reduceMotion()||!el.animate){ card?.classList.add('expanded'); el.classList.add('open'); return; }
-  // step 1: the card turns white in place; step 2: the details unfold downward from it
+  if(card?.classList.contains('collapsing')){ card.classList.remove('collapsing'); return feedTx(el,true); }
+  // step 1: the card turns white in place; step 2: the paper comes out of it
   card?.classList.add('whiten');
   clearTimeout(el._xt);
-  el._xt=setTimeout(()=>{ if(!card?.classList.contains('whiten')) return; card.classList.add('expanded'); el.classList.add('open'); unfoldTx(el); },120);
-}
-function txRowAnims(el){ return [...el.querySelectorAll('.tx-detail-row,.tx-x-badges,.tx-expand-actions')].flatMap(r=>r.getAnimations?r.getAnimations():[]); }
-function unfoldTx(el){
-  txRowAnims(el).forEach(x=>x.cancel()); // clear the fade-out left over from the last close
-  const h=el.offsetHeight, cs=getComputedStyle(el);
-  el.style.overflow='hidden';
-  el.animate([{height:cs.marginTop.replace('-',''),paddingBottom:'0px'},{height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{ el.style.overflow=''; };
-  el.querySelectorAll('.tx-detail-row,.tx-x-badges,.tx-expand-actions').forEach((r,i)=>r.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,delay:60+Math.min(i,8)*22,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}));
+  el._xt=setTimeout(()=>{ if(!card?.classList.contains('whiten')) return; card.classList.add('expanded'); el.classList.add('open'); feedTx(el,true); },90);
 }
 window.toggleTxExpand=function(id){
   const el=document.getElementById('exp-'+id); if(!el) return;
-  const open=el.classList.contains('open');
+  const open=el.classList.contains('open')&&!el.previousElementSibling?.classList.contains('collapsing');
   document.querySelectorAll('.tx-expand.open').forEach(e=>{ if(e!==el) collapseTx(e); });
   if(open) collapseTx(el); else expandTx(el);
 };
