@@ -1004,7 +1004,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .pk-colon{font-family:var(--num);font-size:var(--fs-figure);font-weight:700;color:var(--text)}
 
 /* light theme: one consistent hairline outline on every card */
-:root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-tx-row,.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,.amount-cur-pick,:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)),.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+:root[data-theme="light"] :is(.card,.card-glass,.tx-card,.sheet-inner,.scan-tx-row,.trend-card,.due-card,.ui-dialog,.seg-ctrl,.settings-mini-chip,:is(.numpad-action.cancel,.ui-dialog-btn.cancel,.pk-btn:not(.primary,.ghost),.asset-btn:not(.pri)),.npk){border:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 :root[data-theme="light"] .tx-card.expanded{box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 
 
@@ -1067,8 +1067,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .glass-seg.set-seg.seg3{width:min(186px,50vw)}
 .glass-seg.set-seg>.seg-btn{padding:7px 0}
 .glass-seg.asset-cur-seg{margin:2px 0 12px!important}
-.glass-seg.amount-cur-pick{margin:0 20px 16px!important}
-.glass-seg:is(.asset-cur-seg,.amount-cur-pick)>.seg-btn{font-family:var(--num);letter-spacing:.04em}
+.glass-seg.asset-cur-seg>.seg-btn{font-family:var(--num);letter-spacing:.04em}
 /* what's on the glass */
 .tab{color:var(--gl-ink)}
 .tab.active{color:var(--gl-on)!important}
@@ -1648,7 +1647,10 @@ body::after{content:'';display:block;height:1px}
 /* ── number pad: big plain figures, round glass keys ── */
 .numpad-sheet .sheet-title{padding-bottom:0}
 #sheet-numpad .amount-display{background:none!important;box-shadow:none!important;border:none!important;margin:0 20px 14px;padding:6px 0 0;text-align:right}
-.np-cur{margin-top:8px;font:600 var(--fs-body)/1 var(--num);letter-spacing:.08em;color:var(--gl-on);height:14px}
+.np-head{display:flex;align-items:center;justify-content:space-between;padding-right:20px}
+.np-cur{position:relative;display:flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 14px;border-radius:var(--radius-sm);background:rgba(var(--ov),.07);color:var(--text);font:600 var(--fs-body)/1 var(--num);letter-spacing:.06em}
+.np-cur::before{content:'';position:absolute;inset:-5px 0}
+.np-cur .ic{width:16px;height:16px;margin:0;color:var(--accent)}
 #sheet-numpad .np-expr{font-family:var(--num);font-size:var(--fs-body);line-height:20px;height:20px;color:var(--text-2);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet-numpad .amount-number{font-size:60px;font-weight:600;letter-spacing:-.05em;display:block;height:70px;min-height:0;line-height:70px;color:var(--text);white-space:nowrap} /* block, not flex: the auto-shrink can't see text spilling off the left of a flex box */
 #sheet-numpad .amount-number.small{font-size:46px}
@@ -2169,14 +2171,12 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 <div class="overlay" id="sheet-numpad">
   <div class="sheet numpad-sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-title" id="numpad-title">New expense</div>
+    <div class="np-head"><div class="sheet-title" id="numpad-title">New expense</div><button class="np-cur" onclick="pickNpCur()"><span id="np-cur-lbl"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
     <div class="amount-display">
-      <div class="np-cur" id="np-cur-lbl"></div>
       <div class="np-expr" id="np-expr"></div>
       <div class="amount-number" id="np-display">0</div>
       <div class="amount-fx" id="np-fx"></div>
     </div>
-    <div class="seg-ctrl glass-seg amount-cur-pick" id="cur-pills"></div>
     <div class="numpad">
       <div class="npk" ontouchstart="npTouch(this,'7')" onclick="npKey('7')">7</div>
       <div class="npk" ontouchstart="npTouch(this,'8')" onclick="npKey('8')">8</div>
@@ -2579,7 +2579,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.14.1';
+window.APP_VER='v1.14.2';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -5374,20 +5374,28 @@ function openNumpadFromFab(){
 let npForRec=false; // the number pad was opened from the recurring form
 function refreshNumpad(){
   if(npForRec){ npForRec=false; document.getElementById('sheet-numpad').classList.remove('for-rec'); document.getElementById('numpad-title').textContent='New expense'; }
-  // currency pills
-  const ledger=cfg.ledgers.find(l=>l.id===cfg.currentLedgerId);
-  const curs=[ledger?.baseCurrency||'AUD','HKD','JPY','NTD','AUD','USD'].filter((c,i,a)=>a.indexOf(c)===i).slice(0,5);
-  const wrap=document.getElementById('cur-pills');
-  wrap.querySelectorAll('.seg-btn').forEach(b=>b.remove()); // keep the glass layers, swap only the options
-  wrap.insertAdjacentHTML('beforeend',curs.map(c=>`<button class="seg-btn${c===npCur?' active':''}" data-c="${c}" onclick="selectNpCur('${c}')">${c}</button>`).join(''));
-  segThumb(wrap,false);
   updateNpDisplay();
 }
-window.selectNpCur=function(c){
-  if(c===npCur) return;
-  npCur=c; const wrap=document.getElementById('cur-pills');
-  wrap.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.c===c)); segThumb(wrap);
-  updateNpDisplay(); updateFxForCurrentInput();
+// Currency wheel, like the one for the time
+window.pickNpCur=function(){
+  const z=_zh(), list=[...new Set([baseCur(),npCur,...CURRENCIES])].sort((a,b)=>(CURRENCIES.indexOf(a)+99)%99-(CURRENCIES.indexOf(b)+99)%99), IH=40;
+  let at=list.indexOf(npCur), ready=false;
+  const {ov,close}=pickerShell(`<div class="pk-head"><div class="pk-title">${z?'貨幣':'Currency'}</div></div>
+    <div class="pk-wheels"><div class="pk-band"></div><div class="pk-wheel" role="listbox" aria-label="${z?'貨幣':'Currency'}" tabindex="0"><div class="pk-pad"></div>${list.map((c,i)=>`<div class="pk-item" role="option" data-i="${i}">${c}</div>`).join('')}<div class="pk-pad"></div></div></div>
+    <div class="pk-foot"><button class="pk-btn" data-act="cancel">${z?'取消':'Cancel'}</button><button class="pk-btn primary" data-act="set">${z?'確定':'Set'}</button></div>`);
+  const w=ov.querySelector('.pk-wheel'), items=[...w.querySelectorAll('.pk-item')];
+  const mark=i=>{ at=Math.max(0,Math.min(list.length-1,i)); items.forEach((e,k)=>{ e.classList.toggle('sel',k===at); e.setAttribute('aria-selected',k===at); }); };
+  const go=i=>{ ready=true; mark(i); w.scrollTo({top:at*IH,behavior:_reduceMotion()?'auto':'smooth'}); };
+  // iOS drops scrollTop set while the sheet is still sliding in (see openTimePicker)
+  const place=()=>{ if(!ready) w.scrollTop=at*IH; };
+  mark(at); place(); requestAnimationFrame(place); setTimeout(place,120); setTimeout(()=>{ place(); ready=true; },320);
+  w.addEventListener('scroll',()=>{ if(ready) mark(Math.round(w.scrollTop/IH)); },{passive:true});
+  w.addEventListener('keydown',e=>{ const d={ArrowDown:1,ArrowUp:-1}[e.key]; if(d){ e.preventDefault(); go(at+d); } });
+  ov.addEventListener('click',e=>{
+    const it=e.target.closest('.pk-item'); if(it) return go(+it.dataset.i);
+    const act=e.target.closest('.pk-btn')?.dataset.act; if(!act) return;
+    close(); if(act==='set'&&list[at]!==npCur){ npCur=list[at]; updateNpDisplay(); updateFxForCurrentInput(); }
+  });
 };
 
 function npTouch(el,k){ el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),120); }
@@ -5425,7 +5433,7 @@ function updateNpDisplay(){
   const val=npAmount();
   const span=document.getElementById('np-display');
   const exprEl=document.getElementById('np-expr');
-  const curEl=document.getElementById('np-cur-lbl'); if(curEl) curEl.textContent=npCur;
+  const curEl=document.getElementById('np-cur-lbl'); if(curEl){ curEl.textContent=npCur; curEl.parentElement.setAttribute('aria-label',`${_zh()?'貨幣':'Currency'} ${npCur}`); }
   const hasOp=npHasOp();
   if(exprEl) exprEl.textContent=hasOp?npPretty(npVal):'';
   const shown=hasOp?(isNaN(npEval(npVal))?'—':fmt(val,npCur)):npVal.replace(/^(-?)(\d+)/,(m,sg,d)=>sg+d.replace(/\B(?=(\d{3})+(?!\d))/g,',')).replace(/^-/, '−');
@@ -9368,7 +9376,6 @@ Object.assign(window, {
   npKey,
   npDel,
   npConfirm,
-  selectNpCur,
   backToNumpad,
   setTxType,
   selectDetailChip,
