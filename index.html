@@ -697,10 +697,11 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
 .trend-scroll::-webkit-scrollbar{display:none}
 .trend-svg{display:block}
-.trend-row-head{position:sticky;left:0;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:2px 16px 0;font-size:var(--fs-small);line-height:1.45;color:var(--text-2);white-space:nowrap}
-.trend-row-head .eyebrow{color:var(--text)}
-.trend-row-head>div:last-child{margin-left:auto;text-align:right}
+.trend-row-head{position:sticky;left:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 16px 0;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
+.trend-row-head .eyebrow{display:block;color:var(--text);line-height:1.5}
+.trend-row-head i{display:inline-block;font-style:normal;margin-right:10px;white-space:nowrap}
 .trend-row-head.narrow .vt-l{display:none}
+.trend-row-head .vt{flex-shrink:0}
 .trend-sel+.summary-tools{margin:0;padding:12px 16px 4px}
 .trend-row-head b{font-family:var(--num);font-weight:600;color:var(--text)}
 .trend-row-head b.neg{color:var(--red-ink,var(--red))}
@@ -7948,7 +7949,7 @@ const TREND_SMALL={H:132,TOP:30,BOT:12}; // a line chart with another chart unde
 // The name of a chart and its last 12 months; stays in view while the months scroll
 function trendRowHead(name,vals,w,tool=''){
   const last=vals.slice(-12).filter(v=>v!=null), n=last.length, sum=last.reduce((a,b)=>a+b,0), neg=sum<0?' class="neg"':'';
-  return `<div class="trend-row-head${w<330?' narrow':''}" style="width:${w}px"><span class="eyebrow">${name}</span>${tool}<div>${_zh()?'12 個月':'12 mo'} <b${neg}>${fmtBase(sum)}</b><br>${_zh()?'月均':'Avg'} <b${neg}>${fmtBase(n?sum/n:0)}</b></div></div>`;
+  return `<div class="trend-row-head${w<330?' narrow':''}" style="width:${w}px"><div><span class="eyebrow">${name}</span><i>${_zh()?'12 個月':'12 mo'} <b${neg}>${fmtBase(sum)}</b></i><i>${_zh()?'月均':'Avg'} <b${neg}>${fmtBase(n?sum/n:0)}</b></i></div>${tool}</div>`;
 }
 // My income and what I saved of it, by month (income is private, so there is nobody else's). null: no income; {}: still loading
 function trendIncome(months,curData){
