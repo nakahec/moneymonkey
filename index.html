@@ -907,13 +907,13 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .tx-sub .tx-sub-dot{margin:0 3px}
 
 /* round 6 */
-.tx-card{padding:10px 16px;gap:11px;margin-bottom:6px}
+.tx-card{padding:7px 16px;gap:11px;margin-bottom:4px}
 .tx-name{font-size:var(--fs-body);font-weight:500}
 .tx-sub{font-size:var(--fs-small);margin-top:2px}
 .tx-amt-main{font-size:var(--fs-body)}
 .tx-amt-fx{font-size:var(--fs-small)}
 .tx-cat-avatar{width:30px;height:30px;font-size:15px}
-.tx-group-hdr{font-size:var(--fs-small);margin:18px 4px 8px}
+.tx-group-hdr{font-size:var(--fs-small);margin:12px 4px 5px}
 .tx-group-sum{font-size:var(--fs-small)}
 .tx-dl{font-size:var(--fs-small)}
 .tx-dv{font-size:var(--fs-body)}
@@ -1184,7 +1184,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 /* expanded record: amount moves into the header, subtitle swaps to the date */
 .tx-card .tx-x-date{display:none}
 .tx-card.expanded :is(.tx-sub,.tx-amt){display:none}
-.tx-card.expanded{border-left-color:transparent!important} /* the colour of income and transfers would stop halfway down the receipt */
+.tx-card.expanded:is(.expanded,.income,.transfer){border-left-width:0!important} /* the colour of income and transfers would stop halfway down the receipt */
 .tx-card.expanded .tx-x-date{display:block;font-family:var(--mono);font-size:var(--fs-small);line-height:1.5;color:var(--text-2);margin-top:2px}
 .tx-x-date .nw{white-space:nowrap}
 .tx-card.expanded .tx-name{font-size:var(--fs-body);font-weight:600}
@@ -1344,7 +1344,7 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 :root[data-theme="light"] .tx-sub-transfer{color:#7c3aed}
 
 /* smooth record expand */
-.tx-card{transition:padding .3s cubic-bezier(.32,.72,0,1)}
+.tx-card{transition:padding .3s cubic-bezier(.32,.72,0,1),border-left-width .3s cubic-bezier(.32,.72,0,1)}
 .tx-card.expanded .tx-x-date{animation:txFadeUp .28s cubic-bezier(.2,.8,.2,1) both}
 .tx-card.collapsing .tx-x-date{opacity:.4;transition:opacity .2s}
 @keyframes txFadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -1767,15 +1767,15 @@ body::after{content:'';display:block;height:1px}
 
 /* expanded record = one rounded card growing downward; the panel tucks under the card's rounded bottom */
 .tx-card.expanded,.tx-card.collapsing{border-radius:var(--radius);position:relative;z-index:1;margin-bottom:0}
-.tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 14px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
+.tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 10px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
 .tx-expand::before{content:'';position:absolute;z-index:1;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.13)}
-.rc-sec{display:flex;align-items:center;gap:6px;padding:14px 0 4px;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
+.rc-sec{display:flex;align-items:center;gap:6px;padding:8px 0 1px;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
 .rc-sec .ic{font-size:14px;color:var(--text-3)}
-/* a shop's receipt has a line between its parts only, not between the rows */
-.tx-expand .rc-body.shop .tx-detail-row{border:none}
-.rc-sec{margin-top:4px;border-top:1px solid rgba(0,0,0,.09)}
-.rc-body.shop .rc-total{margin-top:4px;border-top:1px solid rgba(0,0,0,.09)}
-.rc-line{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:6px 0;text-align:left;font-size:var(--fs-body);line-height:1.45;color:var(--text)}
+/* a shop's receipt: lines between the fields and between its parts; the items sit close together without */
+.rc-sec{margin-top:3px;border-top:1px solid rgba(0,0,0,.09)}
+.tx-detail-row+.rc-sec{margin-top:0;border-top:none}
+.rc-body.shop .rc-total{margin-top:3px;border-top:1px solid rgba(0,0,0,.09)}
+.rc-line{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:30px;padding:2px 0;text-align:left;font-size:var(--fs-body);line-height:1.4;color:var(--text)}
 .rc-name{min-width:0;overflow-wrap:anywhere}
 .rc-name small{display:block;font-size:var(--fs-small);color:var(--text-2)}
 .rc-val{flex-shrink:0;font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
@@ -1783,7 +1783,7 @@ body::after{content:'';display:block;height:1px}
 .rc-acts{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .26s cubic-bezier(.32,.72,0,1),visibility 0s .26s}
 .rc-acts>div{min-height:0;overflow:hidden}
 .rc-item.open .rc-acts{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
-.rc-acts .tx-expand-actions{margin:2px 0 12px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif}
+.rc-acts .tx-expand-actions{margin:2px 0 8px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif}
 .rc-acts .tx-btn{min-width:0;padding-left:4px;padding-right:4px}
 .tx-expand .rc-acts .tx-btn-dup{background:rgba(0,0,0,.07);box-shadow:none!important}
 /* the paper, torn off at the bottom. The mask is on the two layers behind the text: in the light theme the first one shows 1px around as the outline */
