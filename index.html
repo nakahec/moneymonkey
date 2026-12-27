@@ -907,13 +907,13 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .tx-sub .tx-sub-dot{margin:0 3px}
 
 /* round 6 */
-.tx-card{padding:7px 16px;gap:11px;margin-bottom:4px}
+.tx-card{padding:10px 16px;gap:11px;margin-bottom:6px}
 .tx-name{font-size:var(--fs-body);font-weight:500}
 .tx-sub{font-size:var(--fs-small);margin-top:2px}
 .tx-amt-main{font-size:var(--fs-body)}
 .tx-amt-fx{font-size:var(--fs-small)}
 .tx-cat-avatar{width:30px;height:30px;font-size:15px}
-.tx-group-hdr{font-size:var(--fs-small);margin:12px 4px 5px}
+.tx-group-hdr{font-size:var(--fs-small);margin:18px 4px 8px}
 .tx-group-sum{font-size:var(--fs-small)}
 .tx-dl{font-size:var(--fs-small)}
 .tx-dv{font-size:var(--fs-body)}
@@ -1767,7 +1767,7 @@ body::after{content:'';display:block;height:1px}
 
 /* expanded record = one rounded card growing downward; the panel tucks under the card's rounded bottom */
 .tx-card.expanded,.tx-card.collapsing{border-radius:var(--radius);position:relative;z-index:1;margin-bottom:0}
-.tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 10px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
+.tx-expand{position:relative;z-index:0;margin:calc(-1 * var(--radius)) 0 14px;padding:0;border:none!important;border-radius:0;background:none;box-shadow:none}
 .tx-expand::before{content:'';position:absolute;z-index:1;left:16px;right:16px;top:var(--radius);height:1px;background:rgba(0,0,0,.13)}
 .rc-sec{display:flex;align-items:center;gap:6px;padding:8px 0 1px;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
 .rc-sec .ic{font-size:14px;color:var(--text-3)}
@@ -2621,7 +2621,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16';
+window.APP_VER='v1.16.1';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
