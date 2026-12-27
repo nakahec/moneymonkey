@@ -697,11 +697,9 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
 .trend-scroll::-webkit-scrollbar{display:none}
 .trend-svg{display:block}
-.trend-row-head{position:sticky;left:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 16px 0;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
+.trend-row-head{position:sticky;left:0;box-sizing:border-box;padding:2px 16px 0;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
 .trend-row-head .eyebrow{display:block;color:var(--text);line-height:1.5}
 .trend-row-head i{display:inline-block;font-style:normal;margin-right:10px;white-space:nowrap}
-.trend-row-head.narrow .vt-l{display:none}
-.trend-row-head .vt{flex-shrink:0}
 .trend-sel+.summary-tools{margin:0;padding:12px 16px 4px}
 .trend-row-head b{font-family:var(--num);font-weight:600;color:var(--text)}
 .trend-row-head b.neg{color:var(--red-ink,var(--red))}
@@ -2577,7 +2575,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.14.2';
+window.APP_VER='v1.14.3';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4649,10 +4647,10 @@ let summaryChart=localStorage.getItem('summary-chart')==='pie'?'pie':'bar';
 window.setSummaryChart=function(v){ summaryChart=v; localStorage.setItem('summary-chart',v); window._barsAnim=true; redrawHere(); };
 // leave out rent / split by person: two icons on one grey base; one that is on opens up to show its name
 let _viewFx=''; // the one just tapped, so only that one moves
-function viewToggles(rent=true,person=true){
-  const z=_zh(), fx=_viewFx; if(person) _viewFx=''; // the switch on the Trend chart is drawn first and moves with it
+function viewToggles(rent=true){
+  const z=_zh(), fx=_viewFx; _viewFx='';
   const b=(key,on,fn,label,d)=>`<button class="vt-b${on?' on':''}${fx===key?' fx':''}" onclick="${fn}()" aria-label="${label}" aria-pressed="${on}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span class="vt-l"><span>${label}</span></span></button>`;
-  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${!person?'':b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>')}</div>`;
+  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>')}</div>`;
 }
 // One month's categories as bars (against the average of the 3 months before) or as a pie
 function catCardRows(cats,key){
@@ -7788,9 +7786,8 @@ function syncLegend(sc,from,to){
     el.style.display=has?'':'none';
   });
 }
-const syncAvg=sc=>sc.dataset.chart.split(' ').forEach(id=>syncChartAvg(sc,id));
-function syncChartAvg(sc,id){
-  const c=window._trendCharts?.[id]; if(!c) return;
+function syncAvg(sc){
+  const id=sc.dataset.chart, c=window._trendCharts?.[id]; if(!c) return;
   const {COL,PADX}=TC;
   const from=Math.max(0,Math.ceil((sc.scrollLeft-PADX+COL*0.3)/COL));
   const to=Math.min(c.n-1,Math.floor((sc.scrollLeft+sc.clientWidth-PADX-COL*0.3)/COL));
@@ -7854,7 +7851,7 @@ function renderTrend(body){
   const projAll=projectCurrent(totals[totals.length-1],curData,curKey,trendShare);
   const avgVals=totals.map((v,i)=>i===months.length-1?null:v); // exclude the partial current month
   const own=trendIncome(months,curData);
-  const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals,size:own?.inc&&TREND_SMALL});
+  const overall=lineChart('tc-all',months,[{vals:totals,color:(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#3ddc97'),area:true,labels:true}],{proj:projAll?{val:projAll}:null,avg:avgVals});
 
   // ── category ──
   const catTotals={};
@@ -7873,6 +7870,13 @@ function renderTrend(body){
       <div class="trend-12"><div><span class="k">12-mo total</span><span class="n">${fmtBase(c12)}</span></div><div><span class="k">Avg / month</span><span class="n">${fmtBase(cAct?c12/cAct:0)}</span></div><div><span class="k">${monYr(sel.m,sel.y)}</span><span class="n" style="color:${col}">${fmtBase(cSel)}</span></div></div>
       <div class="trend-scroll" data-chart="tc-cat">${snapMarks(months.length)}${lineChart('tc-cat',months,[{vals:cv,color:col,area:true,labels:true}],{proj:cp?{val:cp}:null,avg:cv.map((v,i)=>i===months.length-1?null:v)})}</div>`;
   }
+
+  // ── my income and savings: one scroller, so their months stay in line ──
+  const ownHtml=!own?'':`<div class="sec-label">${_zh()?'收入及結餘':'Income & savings'}</div><div class="card trend-card">${!own.inc?`<div role="status" style="padding:6px 16px;color:var(--text-2);font-size:var(--fs-body)">${_zh()?'載入中…':'Loading…'}</div>`
+    :`<div class="trend-scroll" data-chart="tc-inc">${snapMarks(months.length)}<div style="width:${TC.PADX*2+TC.COL*(months.length-1)}px">
+      ${trendRowHead(_zh()?'每月收入':'Income',own.inc,cw)}${lineChart('tc-inc',months,[{vals:own.inc,color:'var(--green)',area:true,labels:true}],{signed:true,avg:own.inc.map((v,i)=>i===months.length-1?null:v),size:TREND_SMALL})}
+      ${trendRowHead(_zh()?'每月結餘':'Savings',own.left,cw)}${savingsBarChart('tc-bal',months,own.left,own.proj)}
+    </div></div>`}</div>`;
 
   // ── bills (Utilities, spread over each bill's period) ──
   const years=[...new Set(months.map(x=>x.y))];
@@ -7906,12 +7910,8 @@ function renderTrend(body){
     <div class="hero-sub"><span></span><span class="hero-tag">${cnt12} records</span></div>
   </div>
   <div class="card trend-card">
-    <div class="trend-scroll" data-chart="tc-all${own?.inc?' tc-inc':''}">${snapMarks(months.length)}<div style="width:${TC.PADX*2+TC.COL*(months.length-1)}px">
-      ${trendRowHead(_zh()?'每月支出':'Spending',totals.map(v=>v||null),cw,viewToggles(true,false))}${overall}
-      ${own?.inc?trendRowHead(_zh()?'每月收入':'Income',own.inc,cw)+lineChart('tc-inc',months,[{vals:own.inc,color:'var(--green)',area:true,labels:true}],{signed:true,avg:own.inc.map((v,i)=>i===months.length-1?null:v),size:TREND_SMALL})
-        +trendRowHead(_zh()?'每月結餘':'Savings',own.left,cw)+savingsBarChart('tc-bal',months,own.left,own.proj):''}
-    </div></div>
-    ${own&&!own.inc?`<div role="status" style="padding:6px 16px;color:var(--text-2);font-size:var(--fs-body)">${_zh()?'載入中…':'Loading…'}</div>`:''}
+    ${trendRowHead(_zh()?'每月支出':'Spending',totals.map(v=>v||null))}
+    <div class="trend-scroll" data-chart="tc-all">${snapMarks(months.length)}${overall}</div>
   </div>
   <div class="card">
     <div class="trend-sel">
@@ -7926,6 +7926,7 @@ function renderTrend(body){
   ${summaryCatByPerson?trendByPersonHtml(sel):''}
   <div class="sec-label">By category</div>
   <div class="card trend-card">${catHtml}</div>
+  ${ownHtml}
   <div class="sec-label">Bills</div>
   <div class="card trend-card">${billHtml}</div>`;
   body.innerHTML=html;
@@ -7944,10 +7945,10 @@ function renderTrend(body){
 }
 window.selectTrendCat=function(id){ keepTrendAnchor(()=>{ trendCat=id; window._trendKeepScroll=true; renderSummary(); }); };
 const TREND_SMALL={H:132,TOP:30,BOT:12}; // a line chart with another chart under it, which has the month names
-// The name of a chart and its last 12 months; stays in view while the months scroll
-function trendRowHead(name,vals,w,tool=''){
+// The name of a chart and its last 12 months. w: the width on screen, inside a scroller, where it stays in view
+function trendRowHead(name,vals,w){
   const last=vals.slice(-12).filter(v=>v!=null), n=last.length, sum=last.reduce((a,b)=>a+b,0), neg=sum<0?' class="neg"':'';
-  return `<div class="trend-row-head${w<330?' narrow':''}" style="width:${w}px"><div><span class="eyebrow">${name}</span><i>${_zh()?'12 個月':'12 mo'} <b${neg}>${fmtBase(sum)}</b></i><i>${_zh()?'月均':'Avg'} <b${neg}>${fmtBase(n?sum/n:0)}</b></i></div>${tool}</div>`;
+  return `<div class="trend-row-head"${w?` style="width:${w}px"`:''}><span class="eyebrow">${name}</span><i>${_zh()?'12 個月':'12 mo'} <b${neg}>${fmtBase(sum)}</b></i><i>${_zh()?'月均':'Avg'} <b${neg}>${fmtBase(n?sum/n:0)}</b></i></div>`;
 }
 // My income and what I saved of it, by month (income is private, so there is nobody else's). null: no income; {}: still loading
 function trendIncome(months,curData){
