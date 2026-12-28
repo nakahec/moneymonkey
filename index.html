@@ -913,6 +913,7 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .tx-dv{font-size:var(--fs-body)}
 .tx-hero-amt{font-size:var(--fs-figure)}
 .trend-12{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 8px}
+.trend-12:has(>:last-child:nth-child(2)){grid-template-columns:1fr 1fr}
 .trend-12>div{background:rgba(var(--ov),.04);border-radius:12px;padding:8px 10px;min-width:0}
 .trend-12 .k{display:block;font-family:var(--mono);font-size:var(--fs-micro);letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trend-12 .n{display:block;font-family:var(--num);font-size:var(--fs-body);font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1462,8 +1463,7 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 @keyframes budShimmer{to{background-position:-200% 0}}
 .bud-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.32,.72,0,1)}
 .bud-mark{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--text)}
-.bud-new{position:absolute;right:0;top:-15px;font-size:var(--fs-micro);font-family:var(--mono);letter-spacing:.5px;color:var(--text-3);text-transform:uppercase}
-.bud-bar:has(.bud-new) .bud-fill{opacity:.35}
+.bud-bar.first .bud-fill{opacity:.35} /* nothing in the 3 months before to compare with */
 .bp-val{display:flex;flex-direction:column;align-items:flex-end;font-size:var(--fs-body)!important;line-height:1.25;min-width:72px!important}
 .bp-val small{font-size:var(--fs-small);color:var(--text-3)}
 .bp-val small.over{color:var(--bud-over)}
@@ -1742,19 +1742,13 @@ body::after{content:'';display:block;height:1px}
 .tc-chip.sel{background:color-mix(in srgb,var(--cc) 16%,transparent);border-color:color-mix(in srgb,var(--cc) 45%,transparent);color:var(--text);font-weight:600}
 
 /* connection sheets (Firebase / Stock prices / AI) */
-.key-sheet{padding:0 16px calc(16px + var(--safe-b))}
-.key-hd{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
-.key-hd .sheet-title{padding:0!important}
-.key-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent-light);color:var(--accent);flex-shrink:0}
-.key-ic .ic{width:19px;height:19px}
-:root[data-theme="light"] .key-ic{color:var(--deep)}
 .key-field{display:block;background:var(--surface-solid);border:1px solid rgba(var(--ov),.08);border-radius:16px;padding:12px 14px}
 .key-field>span{display:block;font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
 .key-field input,.key-field textarea{width:100%;box-sizing:border-box;background:var(--surface-2);border:1px solid rgba(var(--ov),.06);border-radius:10px;padding:11px 12px;color:var(--text);
   font-family:var(--mono);font-size:13px!important;line-height:1.5;outline:none;resize:none}
 .key-field input:focus,.key-field textarea:focus{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.asset-key{width:100%;min-height:44px;padding:0 4px;background:none;border:0;display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-small);color:var(--text-2)}
 .key-status{min-height:18px;text-align:center;font-size:var(--fs-small);color:var(--text-2);margin:8px 0 2px}
-.key-btn{width:100%;margin-top:12px;background:var(--accent);color:var(--on-accent)}
 
 /* suggested payments: plain text colour */
 .settle-amt{color:var(--text)!important}
@@ -1945,7 +1939,7 @@ body::after{content:'';display:block;height:1px}
 #pdf-status.err{color:var(--red)}
 #pdf-go:disabled{opacity:.45}
 /* ── Button sizes: see the button rule at the top ── */
-:is(.numpad-action,.ui-dialog-btn,.pk-btn,.asset-btn,.key-btn){height:var(--btn-lg);padding:0 12px;border-radius:999px;font-size:var(--fs-body);font-weight:600;display:flex;align-items:center;justify-content:center}
+:is(.numpad-action,.ui-dialog-btn,.pk-btn,.asset-btn){height:var(--btn-lg);padding:0 12px;border-radius:999px;font-size:var(--fs-body);font-weight:600;display:flex;align-items:center;justify-content:center}
 :is(.tx-btn,.trend-go,.btn-sm){position:relative;height:var(--btn-sm);padding:0 14px;border-radius:var(--radius-sm);font-size:var(--fs-small);font-weight:400;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 :is(#app,.overlay,body) :is(.nav-btn,.period-btn,.cat-summary-nav-btn,.pk-nav,.search-side){position:relative;width:var(--btn-sm);height:var(--btn-sm);flex-shrink:0;border-radius:50%}
 :is(.btn-sm,.pk-nav)::before{content:'';position:absolute;inset:-5px}
@@ -2407,16 +2401,6 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
   </div>
 </div>
 
-<!-- Settings Sheets (Firebase) -->
-<div class="overlay" id="sheet-stock">
-  <div class="sheet key-sheet">
-    <div class="sheet-handle"></div>
-    <div class="key-hd"><span class="key-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg></span><span class="sheet-title">Twelve Data</span></div>
-    <label class="key-field"><span>Twelve Data API key</span>
-      <input id="stock-key-input" type="text" spellcheck="false" autocomplete="off" placeholder="Optional"></label>
-    <button class="key-btn" onclick="saveStockKey()">Save</button>
-  </div>
-</div>
 
 <!-- Person/Category Edit Sheet -->
 <div class="overlay" id="sheet-ledgers">
@@ -2589,7 +2573,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.7';
+window.APP_VER='v1.16.8';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4433,7 +4417,7 @@ function renderTrip(body){
   if(summaryCatByPerson) html+=renderByPersonCats(st.pc||catsByPersonFromList(txs));
   else if(ids.length&&summaryChart==='pie') html+=`<div class="card">${pieBlock(ids.map(c=>[c,st.cats[c]||0]),c=>budOf(c)?`<small>/ ${whole(budOf(c))}</small>`:'',c=>budOf(c)&&(st.cats[c]||0)>budOf(c)+0.005?' over':'')}</div>`;
   else if(ids.length) html+=`<div class="card trip-card">${ids.map(c=>{
-    const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=b?Math.min(100,v/b*100):budTotal?0:v/max*100;
+    const v=st.cats[c]||0, b=budOf(c), over=b&&v>b+0.005, w=Math.max(0,v/max*100); // bars compare the amounts; red means over budget
     return `<div class="cat-bar-row bp-row trip-row summary-click${over?' over':''}" data-summary-cat-id="${c}" onclick="summaryCategoryClick('${c}')"><div class="cat-name">${catIcon(c,true)} <span>${catName(c)}</span></div><div class="bud-bar"><div class="bud-fill" style="width:${w.toFixed(1)}%;background:${over?'var(--red)':catColor(c)}"></div></div><div class="cat-val bp-val">${fmtBase(v)}${b?`<small>/ ${whole(b)}</small>`:''}</div></div>`;
   }).join('')}</div>`;
   body.innerHTML=html;
@@ -4569,7 +4553,7 @@ function budgetRow(catId,amt,bud){
   const color=catColor(catId);
   let bar;
   if(bud==null) bar=`<div class="bud-bar loading"></div>`;
-  else if(bud<=0.005) bar=`<div class="bud-bar"><div class="bud-fill" style="width:100%;background:${color}"></div><span class="bud-new">new</span></div>`;
+  else if(bud<=0.005) bar=`<div class="bud-bar first"><div class="bud-fill" style="width:100%;background:${color}"></div></div>`;
   else {
     const scale=Math.max(amt,bud), over=amt>bud;
     const bp=(bud/scale*100).toFixed(1);
@@ -5032,14 +5016,14 @@ function setTxTab(tab,el){
   if(prev!==tab) slideIn(document.getElementById('tx-body'),tab==='future'?1:-1);
 }
 
-window.setStockApiKey=function(){ const el=document.getElementById('stock-key-input'); if(el) el.value=stockKey; openSheet('sheet-stock'); };
-window.saveStockKey=function(){
+async function askStockKey(){
+  const key=await uiDialog({title:_zh()?'Twelve Data API Key（選填）':'Twelve Data API key (optional)',message:_zh()?'Yahoo Finance 查不到股價時使用。':'Used when Yahoo Finance has no price.',input:stockKey,ok:'Save'});
+  if(key==null) return;
   if(!db||!me) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
-  stockKey=String(document.getElementById('stock-key-input')?.value||'').trim(); delete cfg.stockApiKey; saveCfg();
+  stockKey=key.trim(); delete cfg.stockApiKey; saveCfg();
   setDoc(keysDoc(),{twelveData:stockKey},{merge:true}).catch(e=>{ console.error('keys',e); showToast('Couldn’t save'); });
-  closeSheet('sheet-stock'); renderSettings();
   if(stockKey) refreshAssetPrices(true);
-};
+}
 function openSheet(id){
   const ov=document.getElementById(id);
   if(ov?._closing){ ov._closing=false; ov.getAnimations().forEach(a=>a.cancel()); ov.querySelector('.sheet')?.getAnimations().forEach(a=>a.cancel()); ov.classList.remove('morph'); }
@@ -5068,7 +5052,7 @@ function closeSheet(id){
   };
 }
 // ── Closing a form with unsaved changes asks first (saving calls closeSheet directly) ──
-const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style','sheet-stock'];
+const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style'];
 function formState(id){
   const ov=document.getElementById(id);
   return JSON.stringify([[...ov.querySelectorAll('input,textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value),
@@ -5702,6 +5686,10 @@ window.setTxType=function(type, silent=false){
 // PICKER
 // ════════════════════════════════════════════════
 const pickerCfg={
+  'export':{ title:window.UI_LANG==='zh'?'匯出格式':'Export as',
+    items:()=>[{id:'pdf',label:ic('receipt','lead')+(_zh()?'PDF 結單':'PDF report')+` <span class="ent-alt">${escapeHtml(currentLedger().name)}</span>`},{id:'csv',label:ic('copy','lead')+(_zh()?'CSV 試算表':'CSV spreadsheet')}],
+    getVal:()=>null,
+    setVal:v=>{ if(v==='csv') return openPickerSheet('export-csv'); closeSheet('sheet-picker'); openPdfExportSheet(); } },
   'export-csv':{ title:window.UI_LANG==='zh'?'匯出哪本帳簿？':'Export which ledger?',
     items:()=>[...cfg.ledgers.map(l=>({id:l.id,label:`${ic(l.type==='travel'?'plane':'book','lead')}<span class="ent-name">${escapeHtml(l.name)}</span>${l.archived?` <span class="ent-alt">${_zh()?'已封存':'Archived'}</span>`:''}`})),
       ...(cfg.ledgers.length>1?[{id:'all',label:ic('copy','lead')+(_zh()?`全部帳簿（${cfg.ledgers.length} 個檔案）`:`All ledgers (${cfg.ledgers.length} files)`)}]:[])],
@@ -6412,7 +6400,7 @@ function renderHistory(keepPage=false){
   body.innerHTML=Object.entries(grp).sort((a,b)=>isFuture?a[0].localeCompare(b[0]):b[0].localeCompare(a[0])).map(([date,items])=>{
     items=sortTxList(items);
     const dayTotal=items.filter(t=>t.type==='expense').reduce((s,t)=>s+t.baseAmount,0);
-    return `<div class="tx-group-hdr"><span>${fmtDate(date)}</span>${dayTotal?`<span class="tx-group-sum">${baseCur()} ${fmtBase(dayTotal)}</span>`:''}</div>`+shopGroups(items).map(g=>g.length>1?renderShopCard(g):renderTxCard(g[0])).join('');
+    return `<div class="tx-group-hdr"><span>${fmtDate(date)}</span>${dayTotal?`<span class="tx-group-sum">${fmtBase(dayTotal)}</span>`:''}</div>`+shopGroups(items).map(g=>g.length>1?renderShopCard(g):renderTxCard(g[0])).join('');
   }).join('')+(hasMore?'<div id="history-sentinel" style="height:1px;margin-bottom:1px"></div>':'')+loadAllBtn;
 
   if(hasMore){
@@ -6450,7 +6438,7 @@ function renderShopCard(list){
   const items=[...parts.values()].sort((a,b)=>b.ids.length-a.ids.length||a.priv-b.priv||b.sum-a.sum).map(p=>`<div class="rc-sec">${ic(p.priv?'lock':p.ids.length===1?'user':'users')}${p.priv?(z?'私人':'Private'):p.ids.map(personName).map(escapeHtml).join(' · ')||'—'}</div>${p.items.map(t=>`<div class="rc-item" data-tx="${t.id}">
       <button type="button" class="rc-line" aria-expanded="false" onclick="toggleShopItem(this)"><span class="rc-name">${shopItemName(t)}${t.remark?`<small>${escapeHtml(String(t.remark))}</small>`:''}</span><span class="rc-val">${t.currency!==cur?`<small>${t.currency}</small>`:''}${fmt(t.amount,t.currency)}</span></button>
       <div class="rc-acts"><div>${txActions(t.id)}</div></div></div>`).join('')}`).join('');
-  const days=list.map(t=>txMillis(t._created)).filter(Boolean), foot=days.length?fmtDateShort(isoDate(new Date(Math.min(...days)))):'';
+  const days=list.map(t=>txMillis(t._created)).filter(Boolean), added=days.length?isoDate(new Date(Math.min(...days))):'', foot=added&&added!==f.date?fmtDateShort(added):''; // only when it isn't the day of the receipt
   return `<div class="tx-card shop" data-date="${f.date}" onclick="toggleTxExpand('${id}')">
     <div class="tx-cat-avatar" style="background:${col}22;color:${col}">${one?txIcon(f):ic('bag')}</div>
     <div class="tx-card-main"><div class="tx-name">${escapeHtml(shop)}</div><div class="tx-sub">${z?`${list.length} 項`:`${list.length} items`}${payer?` <span class="tx-sub-dot">·</span> ${z?`${payer} 付款`:`Paid by ${payer}`}`:''}</div></div>
@@ -6549,7 +6537,7 @@ function renderTxCard(t){
   const detail=`<div class="tx-expand" id="${expandId}" onclick="event.stopPropagation()">
     <div class="rc-paper"><div class="rc-body">
       ${tags}${rows}${total}
-      ${t._virtual?'':createdMs?foot(createdMs,'新增','Added'):`<div class="rc-foot">${_zh()?'未有新增日期':'Date added not recorded'}</div>`}${updatedMs?foot(updatedMs,'更改','Edited'):''}
+      ${t._virtual||(createdMs&&isoDate(new Date(createdMs))===t.date)?'':createdMs?foot(createdMs,'新增','Added'):`<div class="rc-foot">${_zh()?'未有新增日期':'Date added not recorded'}</div>`}${updatedMs?foot(updatedMs,'更改','Edited'):''}
     </div></div>
     ${t._virtual?`<div class="tx-expand-actions"><div class="tx-btn tx-btn-edit" onclick="openRecurringEdit('${t.recurringRuleId}')">${ic('edit')}Edit</div><div class="tx-btn tx-btn-dup" onclick="openRecurringSheet()">${ic('repeat')}Manage recurring</div></div>`:txActions(t.id)}
   </div>`;
@@ -7687,11 +7675,10 @@ function renderTrend(body){
     const cv=months.map(x=>Number(st.month?.[x.key]?.cats?.[trendCat]||0));
     const cp=projectCurrent(cv[cv.length-1],curData,curKey,t=>t.categoryId===trendCat?Number(t.baseAmount||0):0);
     const col=catColor(trendCat);
-    const cSel=cv[selIdx]||0;
     const c12=cv.slice(-12).reduce((a,b)=>a+b,0);
     const cAct=cv.slice(-12).filter(v=>v>0).length;
     catHtml=`<div class="trend-chips tc-cats">${catList.map(id=>`<button class="tc-chip${id===trendCat?' sel':''}" onclick="selectTrendCat('${id}')" style="--cc:${catColor(id)}">${catIcon(id)}<span>${escapeHtml(catName(id))}</span></button>`).join('')}</div>
-      <div class="trend-12"><div><span class="k">12-mo total</span><span class="n">${fmtBase(c12)}</span></div><div><span class="k">Avg / month</span><span class="n">${fmtBase(cAct?c12/cAct:0)}</span></div><div><span class="k">${monYr(sel.m,sel.y)}</span><span class="n" style="color:${col}">${fmtBase(cSel)}</span></div></div>
+      <div class="trend-12"><div><span class="k">12-mo total</span><span class="n">${fmtBase(c12)}</span></div><div><span class="k">Avg / month</span><span class="n">${fmtBase(cAct?c12/cAct:0)}</span></div></div>
       <div class="trend-scroll" data-chart="tc-cat">${snapMarks(months.length)}${lineChart('tc-cat',months,[{vals:cv,color:col,area:true,labels:true}],{proj:cp?{val:cp}:null,avg:cv.map((v,i)=>i===months.length-1?null:v)})}</div>`;
   }
 
@@ -8090,7 +8077,7 @@ window.openAssetSheet=function(pid,id){
   const d=orig?JSON.parse(JSON.stringify(orig)):{id:'as-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:'bank',name:'',amount:'',currency:baseCur(),holdings:[]};
   if(!Array.isArray(d.holdings)) d.holdings=[];
   if(!d.currency) d.currency=baseCur();
-  const {ov,close,ask}=pickerShell(`<div class="asset-sheet"><div class="sheet-title" style="padding:0 4px 12px">${_zh()?(orig?'編輯資產':'新增資產'):(orig?'Edit asset':'Add asset')} · ${escapeHtml(personName(pid))}</div><div class="asset-form"></div></div>`);
+  const {ov,close,ask}=pickerShell(`<div class="asset-sheet"><div class="sheet-title" style="padding:0 4px 12px">${_zh()?(orig?'編輯資產':'新增資產'):(orig?'Edit asset':'Add asset')}</div><div class="asset-form"></div></div>`);
   const box=ov.querySelector('.asset-form'), kept=()=>JSON.stringify(d,(k,v)=>k[0]==='_'?undefined:v), before=kept();
   ov._dirty=()=>kept()!==before;
   const holdTotal=()=>d.holdings.reduce((s,h)=>s+holdingBase(h),0);
@@ -8105,6 +8092,7 @@ window.openAssetSheet=function(pid,id){
         <div class="asset-holds">${d.holdings.map((x,i)=>`<div class="asset-hold"><input class="form-control" data-h="${i}" data-k="symbol" placeholder="VAS.AX, AAPL, USD" value="${escapeHtml(x.symbol||x.name||'')}" autocapitalize="characters"><input class="form-control num" data-h="${i}" data-k="units" inputmode="decimal" placeholder="0" value="${x.units??''}"><button class="asset-x" data-del="${i}" aria-label="Remove holding">×</button></div>`).join('')}</div>
         <div class="asset-add" data-addh style="margin:2px 0 4px">${ic('plus')} Add holding</div>
         <div class="asset-hint">${_zh()?'使用 Yahoo Finance 代號：澳洲股票加 .AX（例如 VAS.AX），香港股票加 .HK（例如 0700.HK），加密貨幣例如 BTC-AUD。現金請輸入貨幣代號（USD、HKD…），數量填金額。價格每日以收市價更新。':`Use Yahoo Finance tickers: ASX shares end in .AX (VAS.AX), Hong Kong in .HK (0700.HK), crypto like BTC-AUD. For cash, type the currency (USD, HKD…) and the amount as units. Values use the last closing price, updated daily.`}</div>
+        <button type="button" class="asset-key" data-key>Twelve Data API Key<span>${stockKey?(_zh()?'已設定':'Set'):(_zh()?'未設定':'Not set')} ›</span></button>
 `
       :`<label class="asset-lbl">${d.type==='credit'?(_zh()?'欠款':'Amount owing'):(_zh()?'結餘':'Balance')}</label><input class="form-control asset-in num" data-f="amount" inputmode="decimal" placeholder="0.00" value="${groupNum(d.amount)}">
         ${d.currency!==baseCur()?`<div class="asset-hint asset-conv">≈ ${baseCur()} ${fmtBase(numVal(d.amount)*fxNow(d.currency))}</div>`:''}`}
@@ -8134,7 +8122,7 @@ window.openAssetSheet=function(pid,id){
     }
   });
   box.addEventListener('click',async e=>{
-    const c=e.target.closest('[data-t],[data-c],[data-del],[data-addh],[data-act]'); if(!c) return;
+    const c=e.target.closest('[data-t],[data-c],[data-del],[data-addh],[data-key],[data-act]'); if(!c) return;
     if(c.dataset.t){ d.type=c.dataset.t; draw(); return; }
     if(c.dataset.c){
       // switch instantly using the saved rate; fetch today's rate in the background and update the ≈ line when it arrives
@@ -8143,6 +8131,7 @@ window.openAssetSheet=function(pid,id){
       return;
     }
     if(c.dataset.del!=null){ d.holdings.splice(+c.dataset.del,1); draw(); return; }
+    if(c.hasAttribute('data-key')){ await askStockKey(); draw(); return; }
     if(c.hasAttribute('data-addh')){ d.holdings.push({id:'h-'+Date.now().toString(36),symbol:'',units:'',value:''}); draw(); box.querySelector(`[data-h="${d.holdings.length-1}"][data-k="symbol"]`)?.focus(); return; }
     const act=c.dataset.act; const list=assetList(pid).slice();
     if(act==='cancel'){ ask(); return; }
@@ -8225,7 +8214,7 @@ function renderSettings(){
       </div>
     </div>
 
-    <div class="sec-label">Manage</div>
+    <div class="sec-label">Ledger</div>
     <div class="card" style="margin-bottom:8px">
       <div class="settings-row" onclick="openEntitySheet('person')" style="cursor:pointer">
         <span class="row-ic blue">${ic('users')}</span>
@@ -8233,44 +8222,25 @@ function renderSettings(){
         <span class="settings-val">${basicsHere()?cfg.people.length:''}</span>
         <span class="settings-arrow">›</span>
       </div>
-      <div class="settings-row" onclick="openEntitySheet('category')" style="cursor:pointer;border-top:.5px solid var(--sep)">
+      <div class="settings-row" onclick="openEntitySheet('category')" style="cursor:pointer">
         <span class="row-ic purple">${ic('tag')}</span>
         <span class="settings-lbl" style="flex:1">Categories</span>
         <span class="settings-val">${basicsHere()?cfg.categories.length:''}</span>
         <span class="settings-arrow">›</span>
       </div>
-    </div>
-
-    <div class="sec-label">Tools</div>
-    <div class="card" style="margin-bottom:8px">
       ${isTravelLedger()?'':`<div class="settings-row" onclick="openRecurringSheet()" style="cursor:pointer">
         <span class="row-ic blue">${ic('repeat')}</span>
         <span class="settings-lbl" style="flex:1">Recurring expenses</span>
         <span class="settings-val">${recurringRules.filter(r=>r.ledgerId===currentLedgerId()).length||''}</span>
         <span class="settings-arrow">›</span>
       </div>`}
-      <div class="settings-row" onclick="openBankStmt()" style="cursor:pointer${isTravelLedger()?'':';border-top:.5px solid var(--sep)'}">
+      <div class="settings-row" onclick="openBankStmt()" style="cursor:pointer">
         <span class="row-ic green">${ic('bank')}</span>
         <span class="settings-lbl" style="flex:1">Reconcile bank statement</span>
         <span class="settings-arrow">›</span>
       </div>
-    </div>
-
-    <div class="sec-label">Data</div>
-    <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="openPdfExportSheet()" style="cursor:pointer"><span class="row-ic blue">${ic('receipt')}</span><span class="settings-lbl" style="flex:1">Export this ledger as PDF</span><span class="settings-arrow">›</span></div>
-      <div class="settings-row" onclick="openPickerSheet('export-csv')" style="cursor:pointer"><span class="row-ic blue">${ic('copy')}</span><span class="settings-lbl" style="flex:1">Export as CSV</span><span class="settings-arrow">›</span></div>
+      <div class="settings-row" onclick="openPickerSheet('export')" style="cursor:pointer"><span class="row-ic blue">${ic('copy')}</span><span class="settings-lbl" style="flex:1">Export</span><span class="settings-arrow">›</span></div>
       <div class="settings-row" onclick="rebuildLedgerStats('stats')" style="cursor:pointer"><span class="row-ic orange">${ic('refresh')}</span><span class="settings-lbl" style="flex:1">Rebuild stats</span><span class="settings-arrow">›</span></div>
-    </div>
-
-    <div class="sec-label">Connections</div>
-    <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="setStockApiKey()" style="cursor:pointer">
-        <span class="row-ic green">${ic('chart')}</span>
-        <span class="settings-lbl" style="flex:1">Twelve Data</span>
-        <span class="lbl-badge${stockKey?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${stockKey?ic('check')+' Set':ic('x')+' Not set'}</span>
-        <span class="settings-arrow">›</span>
-      </div>
     </div>
 
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
