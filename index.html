@@ -13,18 +13,12 @@
   var t='dark', l='zh';
   try{ t=localStorage.getItem('ui-theme')||'dark'; l=localStorage.getItem('ui-lang')||'zh'; }catch(e){}
   if(t!=='light'&&t!=='auto') t='dark';
-  // [id, 中文, English, background, accent]; the first of each is the standard look
-  var SK=window.SKINS={dark:[['green','墨綠','Green','#0b0b0c','#3ddc97'],['ocean','海藍','Ocean','#0b0b0c','#5ab8ff'],['violet','紫夜','Violet','#0b0b0c','#b79bff'],['ember','暖橙','Ember','#0b0b0c','#ffa35c']],
-    light:[['gold','米黃','Gold','#f8f4ea','#d4a537'],['mist','霧藍','Mist','#f8f4ea','#2f6fd0'],['sage','抹茶','Sage','#f8f4ea','#7fb069'],['sakura','櫻粉','Sakura','#f8f4ea','#e58aa2']]};
-  window._skin=function(mode){ var id=null; try{ id=localStorage.getItem('ui-skin-'+mode); }catch(e){} return SK[mode].find(function(s){ return s[0]===id; })||SK[mode][0]; };
   var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
   function apply(){
     var h=new Date().getHours();
     var light = t==='light' || (t==='auto' && h>=7 && h<19) || (t==='system' && mq && mq.matches);
-    var sk=window._skin(light?'light':'dark');
     document.documentElement.setAttribute('data-theme', light?'light':'dark');
-    document.documentElement.setAttribute('data-skin', sk[0]);
-    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', sk[3]);
+    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', light?'#f8f4ea':'#0b0b0c');
     var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if(sb) sb.setAttribute('content', light?'default':'black');
   }
   apply();
@@ -147,7 +141,7 @@
   --safe-t: env(safe-area-inset-top,0px);
   --safe-b: env(safe-area-inset-bottom,0px);
   --tab-h: 64px;
-  --nav-h: 52px;
+  --nav-h: 48px;
   color-scheme: dark;
   --ov: 255,255,255;
   --acc-rgb: 61,220,151;
@@ -573,7 +567,7 @@ input[type=checkbox]{width:0;height:0;opacity:0;position:absolute}
 #loading-screen.gone{display:none}
 #loading-screen p{font-size:var(--fs-body);color:var(--text-2)}
 
-.toast{position:fixed;top:calc(var(--safe-t) + 9px);left:50%;transform:translateX(-50%) translateY(-10px) scale(.94);z-index:998;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.3,1.4,.5,1);pointer-events:none;width:max-content;max-width:calc(100vw - 40px)}
+.toast{position:fixed;top:calc(var(--safe-t) + 5px);left:50%;transform:translateX(-50%) translateY(-10px) scale(.94);z-index:998;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.3,1.4,.5,1);pointer-events:none;width:max-content;max-width:calc(100vw - 40px)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
 
@@ -702,9 +696,9 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-scroll::-webkit-scrollbar{display:none}
 .trend-svg{display:block}
 .trend-row-head{position:sticky;left:0;box-sizing:border-box;padding:2px 16px 0;font-size:var(--fs-small);line-height:1.5;color:var(--text-2)}
+.trend-row-head:has(.vt){display:flex;align-items:center;justify-content:space-between}
 .trend-row-head .eyebrow{display:block;color:var(--text);line-height:1.5}
 .trend-row-head i{display:inline-block;font-style:normal;margin-right:10px;white-space:nowrap}
-.trend-sel+.summary-tools{margin:0;padding:12px 16px 4px}
 .trend-row-head b{font-family:var(--num);font-weight:600;color:var(--text)}
 .trend-row-head b.neg{color:var(--red-ink,var(--red))}
 .trend-svg+.trend-row-head{padding-top:10px}
@@ -1156,11 +1150,11 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 .dual input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25,1.3);background:rgba(255,255,255,.35)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 0 1px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.15)!important}
 
 /* ── consistent page headers ── */
-.nav{height:calc(var(--safe-t) + 60px);min-height:0;padding:var(--safe-t) 16px 0 20px!important;display:flex;align-items:center;gap:10px;box-sizing:border-box}
-.nav-title{font-size:var(--fs-figure);font-weight:800;letter-spacing:-.5px;line-height:1.3;padding:2px 0;display:flex;align-items:center;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-title .ic{font-size:22px;flex-shrink:0}
+.nav{height:calc(var(--safe-t) + var(--nav-h));min-height:0;padding:var(--safe-t) 16px 0 20px!important;display:flex;align-items:center;gap:10px;box-sizing:border-box}
+.nav-title{font-size:18px;font-weight:800;letter-spacing:-.4px;line-height:1.3;padding:2px 0;display:flex;align-items:center;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-title .ic{font-size:18px;flex-shrink:0}
 .nav-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:0}
-.nav-btn{width:38px;height:38px;border-radius:12px;padding:0;border:none}
+.nav-btn{width:34px;height:34px;border-radius:12px;padding:0;border:none}
 .nav-btn .ic,.nav-btn svg{width:18px!important;height:18px!important;font-size:18px}
 .nav-erase{color:var(--accent);background:rgba(var(--acc-rgb),.12);cursor:pointer}
 .ledger-chip{flex:0 1 auto!important;max-width:150px;height:38px;padding:0 10px 0 11px!important;border-radius:12px!important;font-size:var(--fs-body)!important;gap:6px!important;box-shadow:none!important;background:var(--surface-2)!important;border:1px solid rgba(var(--ov),.08)!important;cursor:pointer;color:var(--accent)}
@@ -1378,6 +1372,8 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 .nav-btn.has-filter{position:relative}
 .nav-btn.has-filter::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .search-side.has-filter{position:relative}
+.clear-all{display:none!important}
+:is(.has-filter,.search-inner:has(#tx-search:not(:placeholder-shown))~.search-side)~.clear-all{display:grid!important}
 .search-side.has-filter::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 
 /* duplicate warning */
@@ -1388,7 +1384,7 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 .dup-note .ic{flex-shrink:0;margin-top:1px}
 .dup-note b{font-weight:600;color:var(--text)}
 /* offline banner */
-#offline-banner{position:fixed;left:50%;top:calc(var(--safe-t) + 66px);transform:translate(-50%,-8px);z-index:950;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--surface-3);color:var(--text);font-size:var(--fs-small);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);border:1px solid rgba(var(--ov),.1);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100vw - 32px)}
+#offline-banner{position:fixed;left:50%;top:calc(var(--safe-t) + var(--nav-h) + 6px);transform:translate(-50%,-8px);z-index:950;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--surface-3);color:var(--text);font-size:var(--fs-small);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);border:1px solid rgba(var(--ov),.1);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100vw - 32px)}
 #offline-banner.show{opacity:1;transform:translate(-50%,0)}
 #offline-banner .ic{color:var(--orange);font-size:15px}
 #offline-banner.syncing .ic{color:var(--accent);animation:spin 1s linear infinite}
@@ -1409,14 +1405,14 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 /* ── settings segmented ── */
 
 /* ledger switcher: bookmark tab sticking out from the right screen edge */
-.nav .ledger-chip.ledger-tab{height:40px;max-width:170px;margin-right:-16px;padding:0 18px 0 14px!important;border-radius:999px 0 0 999px!important;border:none!important;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:700!important;gap:6px!important;box-shadow:-3px 3px 10px rgba(0,0,0,.28)!important;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.nav .ledger-chip.ledger-tab{height:34px;max-width:170px;margin-right:-16px;padding:0 18px 0 14px!important;border-radius:999px 0 0 999px!important;border:none!important;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:700!important;gap:6px!important;box-shadow:-3px 3px 10px rgba(0,0,0,.28)!important;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .nav .ledger-chip.ledger-tab .ic{color:var(--on-accent)!important;font-size:15px}
 .nav .ledger-chip.ledger-tab:active{transform:translateX(-4px)}
 :root[data-theme="light"] .nav .ledger-chip.ledger-tab{background:var(--deep-2)!important;color:#fff!important;border:none!important;box-shadow:-2px 2px 8px rgba(0,0,0,.14)!important}
 :root[data-theme="light"] .nav .ledger-chip.ledger-tab .ic{color:#fff!important}
 
 /* Month / Trend and Past / Upcoming switches: pinned under the header (60px) + 12px, each shown with its own page */
-#app>.pin{display:none;position:absolute;top:calc(var(--safe-t) + 72px);left:0;right:0;z-index:50;width:calc(100% - 32px);max-width:calc(var(--col,100vw) - 32px);margin:0 auto!important}
+#app>.pin{display:none;position:absolute;top:calc(var(--safe-t) + var(--nav-h) + 10px);left:0;right:0;z-index:50;width:calc(100% - 32px);max-width:calc(var(--col,100vw) - 32px);margin:0 auto!important}
 #page-summary.active~#bar-summary,#page-history.active~#bar-history{display:flex!important}
 
 /* swipe left on a record: Edit / Duplicate / Delete */
@@ -1430,7 +1426,7 @@ body.trip #summary-body .pie-row{padding:5px 16px!important}
 
 /* what scrolls under the pinned switches */
 .page-scroll{display:flex;flex-direction:column;flex:1 0 auto;background:var(--bg)}
-:is(#page-summary,#page-history)>.page-scroll{padding-top:68px}
+:is(#page-summary,#page-history)>.page-scroll{padding-top:66px}
 .fab{position:absolute!important;z-index:50!important}
 .pin>.seg-thumb{pointer-events:none}
 
@@ -1578,7 +1574,6 @@ body::after{content:'';display:block;height:1px}
 /* Settings tab: slightly more compact */
 #settings-body .settings-row{padding:9px 16px;gap:10px;min-height:49px} /* every row the same height, with or without a control */
 #settings-body .settings-row:has(>.set-seg){padding-top:4px;padding-bottom:4px}
-#settings-body .skin-row{padding-top:1.5px;padding-bottom:1.5px}
 #settings-body .settings-lbl{font-size:var(--fs-body)}
 #settings-body .row-ic{width:28px;height:28px;border-radius:50%;font-size:15px;background:rgba(var(--ov),.07);color:var(--text-2)}
 #settings-body .ent-row{padding:7px 8px 7px 16px;gap:10px}
@@ -1812,8 +1807,6 @@ body::after{content:'';display:block;height:1px}
 /* summary category bars: even rhythm, longer bars, amounts snug to the right */
 .card:has(> :is(.bp-row,.pie-list)){padding:4px 0}
 .card:has(> .trend-sel){padding:0}
-.card:has(> .trend-sel):has(> :is(.bp-row,.pie-list)){padding-bottom:4px}
-.trend-sel+.bp-row{margin-top:4px}
 .bp-row{padding:6px 16px!important;gap:12px}
 .bp-row .cat-swatch{display:none}
 .bp-row .cat-name{flex:0 0 auto;width:8.2em;font-size:var(--fs-body);display:flex;align-items:center;gap:8px}
@@ -1936,13 +1929,6 @@ body::after{content:'';display:block;height:1px}
 .od-num .od-col{position:absolute;left:0;top:0;display:flex;flex-direction:column;animation:odRoll var(--dur) cubic-bezier(.2,.75,.25,1) both}
 .od-num .od-col span{height:1em;line-height:1;display:block}
 
-/* ── colour sets: data-skin on top of dark or light (the list is SKINS, in the first script) ── */
-:root[data-theme="dark"][data-skin="ocean"]{--accent:#5ab8ff;--accent-2:#5ab8ff;--acc-rgb:90,184,255;--accent-light:rgba(90,184,255,.12);--on-accent:#04192b}
-:root[data-theme="dark"][data-skin="violet"]{--accent:#b79bff;--accent-2:#b79bff;--acc-rgb:183,155,255;--accent-light:rgba(183,155,255,.12);--on-accent:#1a0d3a}
-:root[data-theme="dark"][data-skin="ember"]{--accent:#ffa35c;--accent-2:#ffa35c;--acc-rgb:255,163,92;--accent-light:rgba(255,163,92,.12);--on-accent:#2b1400}
-:root[data-theme="light"][data-skin="mist"]{--accent:#2f6fd0;--accent-2:#2f6fd0;--acc-rgb:47,111,208;--accent-light:rgba(47,111,208,.16);--on-accent:#ffffff;--accent-ink:#1f58ad;--deep:#2a62b8;--deep-2:#2a62b8;--deep-rgb:42,98,184}
-:root[data-theme="light"][data-skin="sage"]{--accent:#7fb069;--accent-2:#7fb069;--acc-rgb:127,176,105;--accent-light:rgba(127,176,105,.16);--on-accent:#12240a;--accent-ink:#3c6424;--deep:#3f6a27;--deep-2:#3f6a27;--deep-rgb:63,106,39}
-:root[data-theme="light"][data-skin="sakura"]{--accent:#e58aa2;--accent-2:#e58aa2;--acc-rgb:229,138,162;--accent-light:rgba(229,138,162,.16);--on-accent:#3a0a18;--accent-ink:#9c2f4d;--deep:#a83a58;--deep-2:#a83a58;--deep-rgb:168,58,88}
 #sheet-pdf-export .form-row{padding:0 16px;min-height:44px;border:0}
 /* the two dates sit close together, each still a 44px target */
 #sheet-pdf-export .form-row :is(.form-label,.pick-btn,.form-control){min-height:44px;height:44px;box-sizing:border-box;display:flex;align-items:center;padding-top:10px;padding-bottom:0}
@@ -2059,12 +2045,6 @@ body::after{content:'';display:block;height:1px}
 .acc-out{display:block;margin:0 auto calc(8px + var(--safe-b));color:var(--red)}
 .acc-foot{display:flex;gap:10px;padding:4px 16px calc(12px + var(--safe-b))}
 .numpad-action.ok.acc-leave{background:var(--red);color:#2b0605}
-.skins{display:flex;flex:0 1 176px;min-width:0;margin-right:-8px}
-.skin{flex:0 1 44px;min-width:0;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
-.skin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(var(--ov),.22)}
-.skin i::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--c)}
-.skin.active i{box-shadow:0 0 0 2px var(--surface-solid),0 0 0 4px var(--accent)}
-.skin:active i{transform:scale(.92)}
 .settings-lbl small{display:block;font-size:var(--fs-small);color:var(--text-2);margin-top:1px}
 </style>
 <script>
@@ -2126,7 +2106,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
         <button class="search-btn search-clear" type="button" aria-label="Clear search" onclick="const i=document.getElementById('tx-search');i.value='';renderHistory();i.focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
       </div>
       <button class="search-btn search-side" type="button" aria-label="Filter" onclick="openFilterSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-      <button class="search-btn search-side" type="button" onclick="clearFilters()" title="Clear filters and search" aria-label="Clear filters and search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h6"/><circle cx="15" cy="7" r="2"/><path d="m14.5 14 6 6M20.5 14l-6 6"/></svg></button>
+      <button class="search-btn search-side clear-all" type="button" onclick="clearFilters()" title="Clear filters and search" aria-label="Clear filters and search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h6"/><circle cx="15" cy="7" r="2"/><path d="m14.5 14 6 6M20.5 14l-6 6"/></svg></button>
     </div>
     <div class="page-body" id="tx-body"></div>
     </div>
@@ -2428,18 +2408,6 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 </div>
 
 <!-- Settings Sheets (Firebase) -->
-<div class="overlay" id="sheet-firebase">
-  <div class="sheet key-sheet">
-    <div class="sheet-handle"></div>
-    <div class="key-hd"><span class="key-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="sheet-title">Connect Firebase</span></div>
-    <label class="key-field"><span>Firebase config JSON</span>
-      <textarea id="fb-config-input" rows="7" spellcheck="false" placeholder='{"apiKey":"…","projectId":"…"}'></textarea></label>
-    <div id="fb-connect-status" class="key-status"></div>
-    <button class="key-btn" onclick="connectFirebase()">Connect</button>
-  </div>
-</div>
-
-<!-- Stock prices key Sheet -->
 <div class="overlay" id="sheet-stock">
   <div class="sheet key-sheet">
     <div class="sheet-handle"></div>
@@ -2621,7 +2589,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.6';
+window.APP_VER='v1.16.7';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -2645,12 +2613,12 @@ window.APP_VER='v1.16.6';
 // Firebase is fetched after the page is on screen; until then these are empty and db is null
 let initializeApp, getApps,
   initializeAppCheck, ReCaptchaEnterpriseProvider,
-  getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction, deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence,
+  getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction, deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence,
   initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, updateProfile, signOut;
 const loadSdk=()=>Promise.all([
   import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js').then(m=>({ initializeApp, getApps }=m)),
   import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js').then(m=>({ initializeAppCheck, ReCaptchaEnterpriseProvider }=m)),
-  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(m=>({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction, deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence }=m)),
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(m=>({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocs, onSnapshot, query, orderBy, where, writeBatch, serverTimestamp, limit, runTransaction, deleteField, FieldPath, documentId, increment, arrayUnion, arrayRemove, clearIndexedDbPersistence }=m)),
   import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js').then(m=>({ initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, linkWithPopup, signInAnonymously, updateProfile, signOut }=m))
 ]);
 
@@ -2919,50 +2887,7 @@ async function fetchWithTimeout(url, options={}, timeoutMs=4500){
   }
 }
 
-async function fetchFxFrankfurter(currency,date){
-  const bc=baseCur().toUpperCase();
-  currency=currency.toUpperCase();
-  if(!frankfurterSupported(currency)||!frankfurterSupported(bc)) throw new Error('Frankfurter unsupported currency');
-  const r=await fetchWithTimeout(`https://api.frankfurter.dev/v1/${date}?from=${encodeURIComponent(currency)}&to=${encodeURIComponent(bc)}`, {}, 4500);
-  if(!r.ok) throw new Error('Frankfurter HTTP '+r.status);
-  const j=await r.json();
-  const rate=j?.rates?.[bc];
-  if(rate==null||isNaN(rate)) throw new Error('Frankfurter missing rate');
-  return {rate:Number(rate), source:'frankfurter', sourceDate:j.date||date};
-}
 
-async function fetchFxYahoo(currency,date){
-  const bc=baseCur().toUpperCase();
-  currency=yahooCurrency(currency);
-  const start=new Date(date+'T00:00:00Z');
-  const end=new Date(start.getTime()+4*86400000); // include next market day if selected date is weekend/holiday
-  const p1=Math.floor(start.getTime()/1000);
-  const p2=Math.floor(end.getTime()/1000);
-  const pair=`${currency}${bc}=X`;
-  const url=`https://query1.finance.yahoo.com/v8/finance/chart/${pair}?interval=1d&period1=${p1}&period2=${p2}`;
-
-  async function read(u, source){
-    const r=await fetchWithTimeout(u, {}, source==='yahoo-proxy'?6500:4500);
-    if(!r.ok) throw new Error(source+' HTTP '+r.status);
-    const j=await r.json();
-    const res=j?.chart?.result?.[0];
-    const ts=res?.timestamp||[];
-    const close=res?.indicators?.quote?.[0]?.close||[];
-    for(let i=0;i<ts.length;i++){
-      if(close[i]!=null&&!isNaN(close[i])){
-        return {rate:Number(close[i]), source, sourceDate:isoDate(new Date(ts[i]*1000))};
-      }
-    }
-    throw new Error(source+' missing rate');
-  }
-
-  try{
-    return await read(url,'yahoo');
-  }catch(e){
-    const proxy=`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-    return await read(proxy,'yahoo-proxy');
-  }
-}
 
 // ── Exchange rates ──────────────────────────────────────────────
 // Rates are stored as "1 unit of X = n AUD" per date (cfg.fxRates[date][X]) and cross-computed for other bases.
@@ -3057,9 +2982,6 @@ async function syncFxRates(){
   }catch(e){ console.warn('fx latest',e); }
 }
 
-function toBase(amount, currency, date){
-  return amount * fxRateForDate(currency, date);
-}
 
 async function downloadFxRates(){
   const btn=document.getElementById('fx-update-btn');
@@ -3300,10 +3222,6 @@ function entityLabel(type){
 }
 function entityLocalArray(type){
   return normalizeEntityType(type) === 'person' ? (cfg.people || []) : (cfg.categories || []);
-}
-function setEntityLocalArray(type, arr){
-  if(normalizeEntityType(type) === 'person') cfg.people = cleanMetaPeople(arr || []);
-  else cfg.categories = cleanMetaCategories(arr || []);
 }
 
 function normalizeEntityName(name){
@@ -4018,7 +3936,7 @@ function showGate(mode){
     offline:()=>page(z?'離線中':'You’re offline',z?'第一次使用需要網絡。':'The first time needs an internet connection.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
     retry:()=>page(z?'未能完成':'That didn’t finish',z?'資料沒有遺失，可以再試。':'Nothing was lost. You can try again.',`<button class="numpad-action ok" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
     connect:()=>page(z?'開始使用':'Get started',z?'貼上你收到的邀請連結。':'Paste the invitation link you received.',
-      `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請連結':'Invitation link','autocomplete="off" autocapitalize="off" spellcheck="false"')}<button class="numpad-action ok">${z?'繼續':'Continue'}</button></form><button class="gate-link" onclick="openFirebaseSheet()">${z?'用自己的 Firebase':'Use my own Firebase'}</button>`),
+      `<form onsubmit="gateInvite(event)">${field('g-code',z?'邀請連結':'Invitation link','autocomplete="off" autocapitalize="off" spellcheck="false"')}<button class="numpad-action ok">${z?'繼續':'Continue'}</button></form><button class="gate-link" onclick="location.reload()">${z?'再試':'Try again'}</button>`),
     login:()=>page(z?'登入':'Sign in',inviting?(z?'登入後會自動加入帳簿。':'You’ll join the ledger after signing in.'):'',
       `<button class="numpad-action ok" onclick="gateGoogle()">${z?'用 Google 登入':'Sign in with Google'}</button><button class="numpad-action cancel" onclick="gateGuest()">${z?'以訪客身分使用':'Continue as a guest'}</button>
       <p class="gate-note">${z?'訪客資料只能在這部裝置開啟，之後可用 Google 保存。':'A guest account only opens on this device. You can save it with Google later.'}</p>`),
@@ -4253,9 +4171,6 @@ function utilityMonthlyBreakdownForYear(year){
   const items=Object.entries(itemTotals).filter(([,v])=>Math.abs(v)>0.0001).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([name,total])=>({name,total,color:utilityItemColor(name)}));
   return {months, items};
 }
-function utilityMonthlyTotalsForYear(year){
-  return utilityMonthlyBreakdownForYear(year).months.map(m=>m.total);
-}
 function makeEmptyStats(){ return { month:{}, year:{}, all:{ total:0, count:0, cats:{}, people:{} }, rebuiltAt:null }; }
 function statsForLedger(ledgerId=currentLedgerId()){
   if(!ledgerStats[ledgerId]) ledgerStats[ledgerId]=makeEmptyStats();
@@ -4342,23 +4257,6 @@ function summaryMemberUsedTotal(scope){
     if(!isSummaryMemberId(pid)) return sum;
     return sum + Math.max(0, Number(d?.used || 0));
   },0);
-}
-function summaryAllPeople(scope){
-  const pm = scope?.people || {};
-  const known = (cfg.people || []).map(p => [p.id, pm[p.id] || {paid:0, used:0}]);
-  const unknown = Object.entries(pm).filter(([pid]) => !(cfg.people || []).some(p => p.id === pid));
-  return [...known, ...unknown]
-    .map(([pid,d]) => [pid, { paid:Number(d?.paid||0), used:Number(d?.used||0) }])
-    .filter(([,d]) => Math.abs(d.used) > 0.0001)
-    .sort((a,b) => (Number(b[1].paid||0)+Number(b[1].used||0)) - (Number(a[1].paid||0)+Number(a[1].used||0)));
-}
-function summaryMemberPeriodTotal(mode, year, monthIndex){
-  const st=viewStats(currentLedgerId());
-  if(mode==='month'){
-    const key=`${year}-${String(monthIndex+1).padStart(2,'0')}`;
-    return summaryMemberUsedTotal(st.month?.[key] || {people:{}});
-  }
-  return summaryMemberUsedTotal(st.year?.[String(year)] || {people:{}});
 }
 
 function addPersonAmounts(scope, pid, paidDelta=0, usedDelta=0){
@@ -4690,10 +4588,10 @@ let summaryChart=localStorage.getItem('summary-chart')==='pie'?'pie':'bar';
 window.setSummaryChart=function(v){ summaryChart=v; localStorage.setItem('summary-chart',v); window._barsAnim=true; redrawHere(); };
 // leave out rent / split by person: two icons on one grey base; one that is on opens up to show its name
 let _viewFx=''; // the one just tapped, so only that one moves
-function viewToggles(rent=true){
+function viewToggles(rent=true,person=true){
   const z=_zh(), fx=_viewFx; _viewFx='';
   const b=(key,on,fn,label,d)=>`<button class="vt-b${on?' on':''}${fx===key?' fx':''}" onclick="${fn}()" aria-label="${label}" aria-pressed="${on}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span class="vt-l"><span>${label}</span></span></button>`;
-  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>')}</div>`;
+  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${person?b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>'):''}</div>`;
 }
 // One month's categories as bars (against the average of the 3 months before) or as a pie
 function catCardRows(cats,key){
@@ -4969,20 +4867,6 @@ async function rebuildLedgerStats(mode){
     showToast(isRebuild?`Stats rebuilt from ${snap.size} records`:`Loaded all ${snap.size} records`);
   }catch(e){ console.error(e); setSyncDot('err'); showToast((isRebuild?'Rebuild failed: ':'Loading failed: ')+(e?.code||e?.message||e)); }
 }
-window.connectFirebase=async function(){
-  const raw=document.getElementById('fb-config-input').value.trim();
-  let parsed; try{parsed=JSON.parse(raw);}catch(e){showToast('Invalid JSON');return;}
-  document.getElementById('fb-connect-status').textContent='Connecting…';
-  const other=db&&cfg.fbConfig?.projectId!==parsed.projectId;
-  if(other) forgetLocal();
-  cfg.fbConfig=parsed; saveCfg();
-  if(other){ location.reload(); return; }
-  if(db){ closeSheet('sheet-firebase'); return; }
-  const ok=await initFb(parsed);
-  document.getElementById('fb-connect-status').textContent=ok?'✓ Connected':'✗ Connection failed — check the config';
-  if(ok){ closeSheet('sheet-firebase'); showToast('Firebase connected'); }
-};
-
 // ════════════════════════════════════════════════
 // UI STATE
 // ════════════════════════════════════════════════
@@ -5004,14 +4888,6 @@ const formDate=()=>document.getElementById(shortForm()?'d-tr-date':'d-date')?.va
 let pickerCtx='';
 // filters
 let filters={catId:'',personId:'',type:'',currency:'',dateFrom:'',dateTo:'',amtMin:'',amtMax:''};
-let filterRecent=false;
-function toggleRecentFilter(){
-  filterRecent=!filterRecent;
-  const chip=document.getElementById('chip-recent');
-  if(chip) chip.classList.toggle('active',filterRecent);
-  renderHistory();
-}
-window.toggleRecentFilter=toggleRecentFilter;
 let filterActive=false;
 
 // ════════════════════════════════════════════════
@@ -5156,12 +5032,6 @@ function setTxTab(tab,el){
   if(prev!==tab) slideIn(document.getElementById('tx-body'),tab==='future'?1:-1);
 }
 
-window.openFirebaseSheet=function(){
-  const el=document.getElementById('fb-config-input');
-  if(el && cfg.fbConfig) el.value=JSON.stringify(cfg.fbConfig,null,2);
-  openSheet('sheet-firebase');
-};
-// Optional Twelve Data key (free at twelvedata.com) — backup source for closing prices when Yahoo can't be reached
 window.setStockApiKey=function(){ const el=document.getElementById('stock-key-input'); if(el) el.value=stockKey; openSheet('sheet-stock'); };
 window.saveStockKey=function(){
   if(!db||!me) return showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.');
@@ -5198,7 +5068,7 @@ function closeSheet(id){
   };
 }
 // ── Closing a form with unsaved changes asks first (saving calls closeSheet directly) ──
-const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style','sheet-firebase','sheet-stock'];
+const GUARDED=['sheet-recurring-edit','sheet-budget','sheet-new-ledger','sheet-category-style','sheet-stock'];
 function formState(id){
   const ov=document.getElementById(id);
   return JSON.stringify([[...ov.querySelectorAll('input,textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value),
@@ -5231,7 +5101,6 @@ function showToast(msg,dur=3800){
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),dur);
 }
 window.showToast=showToast; // for the update check, which lives outside this script
-function setMsg(m){ document.getElementById('loading-msg').textContent=m||'Loading…'; }
 function showApp(){ document.getElementById('loading-screen').classList.add('gone'); document.getElementById('app').style.display=''; }
 
 function setSyncDot(s){
@@ -5269,19 +5138,6 @@ async function refreshNow(showDone=true){
   }
 }
 
-function selectedBoxValue(groupId){
-  return document.querySelector(`#${groupId} .option-box.selected`)?.dataset.value || '';
-}
-function setBoxValue(groupId,value){
-  const group=document.getElementById(groupId);
-  if(!group) return;
-  group.querySelectorAll('.option-box').forEach(box=>{
-    box.classList.toggle('selected',box.dataset.value===String(value));
-  });
-}
-window.selectBox=function(groupId,value){
-  setBoxValue(groupId,value);
-};
 
 // ════════════════════════════════════════════════
 // LEDGER
@@ -5532,12 +5388,6 @@ window.npDel=function(){
   if(npVal==='') npVal='0';
   updateNpDisplay();
 };
-window.npToggleSign=function(){
-  if(npVal.startsWith('-')) npVal=npVal.slice(1)||'0';
-  else if(npVal!=='0') npVal='-'+npVal;
-  else npVal='-';
-  updateNpDisplay();
-};
 // keep what's typed in the form: refreshDetailSheet() refills it from flowData when you come back
 function keepDetailInputs(){
   const val=id=>document.getElementById(id)?.value||'';
@@ -5598,7 +5448,6 @@ window.backToNumpad=function(){
 // ════════════════════════════════════════════════
 // DETAIL SHEET
 // ════════════════════════════════════════════════
-let recurringOn=false;
 
 function refreshDetailAmountOnly(){
   const v=npAmount()||0;
@@ -5680,7 +5529,6 @@ function refreshDetailSheet(){
   document.getElementById('d-work-start').value=flowData.workStart||'';
   document.getElementById('d-work-end').value=flowData.workEnd||'';
 
-  recurringOn=false;
   if(isTravelLedger()||(!editTxId&&!flowData._keepRepeat)){ flowData.repeat=''; flowData.repeatEnd=''; }
 
   document.getElementById('detail-title').textContent=editTxId?'Edit transaction':'New transaction';
@@ -5854,33 +5702,7 @@ window.setTxType=function(type, silent=false){
 // PICKER
 // ════════════════════════════════════════════════
 const pickerCfg={
-  cat:{ title:'Category', multi:false, items:()=>cfg.categories.map(c=>({id:c.id,label:`${catIcon(c.id,true)} ${catLabel(c)}`})),
-        getVal:()=>flowData.categoryId, setVal:v=>{ flowData.categoryId=v; renderDetailChips(); closeSheet('sheet-picker'); } },
-  paidby:{ title:'Paid By', multi:false, items:()=>cfg.people.map(p=>({id:p.id,label:p.name})),
-           getVal:()=>flowData.paidById, setVal:v=>{ flowData.paidById=v; renderDetailChips(); closeSheet('sheet-picker'); } },
-  usedby:{ title:'Used By', multi:true, items:()=>cfg.people.map(p=>({id:p.id,label:p.name})),
-           getVal:()=>flowData.usedByIds||[], setVal:ids=>{ flowData.usedByIds=ids; renderDetailChips(); } },
-  from:{ title:window.UI_LANG==='zh'?'付款人':'From', multi:false, items:()=>cfg.people.map(p=>({id:p.id,label:p.name})),
-         getVal:()=>flowData.fromId, setVal:v=>{ flowData.fromId=v; renderDetailChips(); closeSheet('sheet-picker'); } },
-  to:{ title:window.UI_LANG==='zh'?'收款人':'To', multi:false, items:()=>cfg.people.map(p=>({id:p.id,label:p.name})),
-       getVal:()=>flowData.toId, setVal:v=>{ flowData.toId=v; renderDetailChips(); closeSheet('sheet-picker'); } },
-  'filter-cat':{ title:'Category', multi:false,
-    items:()=>[{id:'',label:'All'},...cfg.categories.map(c=>({id:c.id,label:`${catIcon(c.id,true)} ${catLabel(c)}`}))],
-    getVal:()=>filters.catId,
-    setVal:v=>{ filters.catId=v; document.getElementById('filter-cat-val').textContent=v?catName(v):'All'; closeSheet('sheet-picker'); } },
-  'filter-person':{ title:'Person', multi:false,
-    items:()=>[{id:'',label:'All'},...cfg.people.map(p=>({id:p.id,label:p.name}))],
-    getVal:()=>filters.personId,
-    setVal:v=>{ filters.personId=v; document.getElementById('filter-person-val').textContent=v?personName(v):'All'; closeSheet('sheet-picker'); } },
-  'filter-type':{ title:'Type', multi:false,
-    items:()=>[{id:'',label:'All'},{id:'expense',label:ic('expense','lead')+'Expense'},{id:'income',label:ic('income','lead')+'Income'},{id:'transfer',label:ic('transfer','lead')+'Transfer'}],
-    getVal:()=>filters.type,
-    setVal:v=>{ filters.type=v; document.getElementById('filter-type-val').textContent=filterTypeLabel(v); closeSheet('sheet-picker'); } },
-  'filter-cur':{ title:'Currency', multi:false,
-    items:()=>[{id:'',label:'All'},...filterCurrencyItems.map(c=>({id:c,label:c}))],
-    getVal:()=>filters.currency,
-    setVal:v=>{ filters.currency=v; document.getElementById('filter-cur-val').textContent=v||'All'; closeSheet('sheet-picker'); } },
-  'export-csv':{ title:window.UI_LANG==='zh'?'匯出哪本帳簿？':'Export which ledger?', multi:false,
+  'export-csv':{ title:window.UI_LANG==='zh'?'匯出哪本帳簿？':'Export which ledger?',
     items:()=>[...cfg.ledgers.map(l=>({id:l.id,label:`${ic(l.type==='travel'?'plane':'book','lead')}<span class="ent-name">${escapeHtml(l.name)}</span>${l.archived?` <span class="ent-alt">${_zh()?'已封存':'Archived'}</span>`:''}`})),
       ...(cfg.ledgers.length>1?[{id:'all',label:ic('copy','lead')+(_zh()?`全部帳簿（${cfg.ledgers.length} 個檔案）`:`All ledgers (${cfg.ledgers.length} files)`)}]:[])],
     getVal:()=>null,
@@ -5892,45 +5714,21 @@ window.openPickerSheet=function(ctx){
   const pc=pickerCfg[ctx]; if(!pc) return;
   document.getElementById('picker-title').textContent=pc.title;
   const items=pc.items();
-  const cur=pc.multi?(pc.getVal()||[]):[pc.getVal()];
-
   let html='';
-  if(pc.multi){
-    // multi-select with done button
-    html+=`<div class="chip-wrap">`;
-    items.forEach(item=>{
-      const sel=cur.includes(item.id);
-      html+=`<div class="chip${sel?' sel':''}" id="pchip-${item.id}" onclick="togglePickerChip('${item.id}')">${item.label}</div>`;
-    });
-    html+=`</div><div style="padding:12px"><button onclick="pickerMultiDone()" class="numpad-action ok" style="width:100%">Done</button></div>`;
-  } else {
-    html+=`<div class="sheet-inner">`;
-    items.forEach(item=>{
-      const sel=item.id===pc.getVal();
-      html+=`<div class="settings-row" style="cursor:pointer" onclick="pickerSingleSel('${item.id}')">
-        <span class="settings-lbl" style="color:${sel?'var(--accent)':'var(--text)'}">${item.label}</span>
-        ${sel?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" style="width:16px;height:16px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>':''}
-      </div>`;
-    });
-    html+=`</div>`;
-  }
+  html+=`<div class="sheet-inner">`;
+  items.forEach(item=>{
+    const sel=item.id===pc.getVal();
+    html+=`<div class="settings-row" style="cursor:pointer" onclick="pickerSingleSel('${item.id}')">
+      <span class="settings-lbl" style="color:${sel?'var(--accent)':'var(--text)'}">${item.label}</span>
+      ${sel?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" style="width:16px;height:16px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>':''}
+    </div>`;
+  });
+  html+=`</div>`;
   document.getElementById('picker-body').innerHTML=html;
   openSheet('sheet-picker');
 };
 
 window.pickerSingleSel=function(id){ pickerCfg[pickerCtx]?.setVal(id); };
-window.togglePickerChip=function(id){
-  const pc=pickerCfg[pickerCtx]; if(!pc||!pc.multi) return;
-  const cur=pc.getVal()||[];
-  const idx=cur.indexOf(id);
-  const next=idx>=0?cur.filter(x=>x!==id):[...cur,id];
-  pc.setVal(next);
-  // update chip visual
-  const el=document.getElementById('pchip-'+id);
-  if(el) el.classList.toggle('sel',next.includes(id));
-};
-window.pickerMultiDone=function(){ closeSheet('sheet-picker'); };
-
 // ════════════════════════════════════════════════
 // SAVE TRANSACTION
 // ════════════════════════════════════════════════
@@ -6329,15 +6127,11 @@ window.applyFilters=function(){
 window.clearFilters=function(){
   filters=FD_EMPTY(); delete filters.datePreset; fd=null;
   filterActive=false;
-  filterRecent=false;
   lastFilterLoadKey='';
   document.querySelector('.search-side[onclick="openFilterSheet()"]')?.classList.remove('has-filter');
-  const chip=document.getElementById('chip-recent'); if(chip) chip.classList.remove('active');
   const q=document.getElementById('tx-search'); if(q) q.value='';
   closeSheet('sheet-filter'); renderHistory();
 };
-function filterTypeLabel(v){ return v==='expense'?'Expense':v==='income'?'Income':v==='transfer'?'Transfer':'All'; }
-let filterCurrencyItems=[];
 let lastFilterLoadKey='';
 let filterLoadInFlight=false;
 function currentFilterLoadKey(){
@@ -6391,7 +6185,6 @@ function goHistoryWithFilter(extra={}){
   document.querySelector('.search-side[onclick="openFilterSheet()"]')?.classList.add('has-filter');
   // start from a clean Past list: an old search, "Recent" or the Upcoming tab would hide the records
   const q=document.getElementById('tx-search'); if(q) q.value='';
-  filterRecent=false; document.getElementById('chip-recent')?.classList.remove('active');
   if(txTab!=='history'){ txTab='history'; document.querySelectorAll('.future-tab').forEach((t,i)=>t.classList.toggle('active',i===0)); }
   const tab=[...document.querySelectorAll('.tab')].find(t=>t.getAttribute('onclick')?.includes('history')) || document.querySelector('.tab');
   switchTab('history', tab);
@@ -6495,24 +6288,6 @@ function utilityLegend(items){
   if(!items?.length) return '';
   return `<div class="utility-legend">${items.map(it=>`<div class="utility-legend-item"><span class="utility-legend-dot" style="background:${it.color}"></span><span>${escapeHtml(it.name)}</span></div>`).join('')}</div>`;
 }
-function renderUtilityYearCard(year){
-  const bd=utilityMonthlyBreakdownForYear(year);
-  const total=bd.months.reduce((s,v)=>s+Number(v.total||0),0);
-  if(Math.abs(total)<0.0001) return '';
-  const avgMonths=averageMonthsForYear(year);
-  const avg=avgMonths ? total/avgMonths : 0;
-  const max=Math.max(...bd.months.map(v=>Math.abs(Number(v.total||0))),1);
-  const bars=bd.months.map((mon,m)=>utilityStackBar(mon,max,70,year,m,false)).join('');
-  return `<div class="sec-label">Utilities</div>
-    <div class="card card-glass utility-summary-card" onclick="openUtilitySummary(${year})" style="padding:14px 14px 12px">
-      <div class="cat-summary-metrics">
-        <div class="cat-summary-metric"><div class="lbl">Year total</div><div class="num">${fmtBase(total)}</div></div>
-        <div class="cat-summary-metric"><div class="lbl">Monthly avg</div><div class="num">${fmtBase(avg)}</div></div>
-      </div>
-      <div class="cat-chart-bars" style="height:104px;padding:8px 0 2px">${bars}</div>
-      ${utilityLegend(bd.items)}
-    </div>`;
-}
 function openUtilitySummary(year){
   categorySummaryCatId=UTILITY_CATEGORY_ID;
   categorySummaryYear=Number(year||statsYear)||new Date().getFullYear();
@@ -6547,11 +6322,6 @@ window.changeUtilitySummaryYear=function(dir){
   renderUtilitySummarySheet();
 };
 window.openUtilitySummary=openUtilitySummary;
-window.goUtilityMonthRecords=function(year, monthIndex){
-  closeSheet('sheet-category-summary');
-  const r=monthRangeForYearMonth(Number(year), Number(monthIndex));
-  goHistoryWithFilter({catId:UTILITY_CATEGORY_ID, dateFrom:r.from, dateTo:r.to});
-};
 function summaryCategoryClick(catId){
   if(!catId) return;
   if(statsMode==='year'&&!isTravelLedger()) (isUtilityCategoryId(catId)?openUtilitySummary(statsYear):openCategorySummary(catId));
@@ -6620,18 +6390,13 @@ function renderHistory(keepPage=false){
   if(filters.dateTo) list=list.filter(t=>String(t.date||'')<=filters.dateTo);
   if(filters.amtMin!==''&&filters.amtMin!=null) list=list.filter(t=>filterAmt(t,filters)>=Number(filters.amtMin));
   if(filters.amtMax!==''&&filters.amtMax!=null) list=list.filter(t=>filterAmt(t,filters)<=Number(filters.amtMax));
-  if(filterRecent){
-    const cutoff=Date.now()-7*24*3600*1000;
-    list=list.filter(t=>(txMillis(t._created)||0)>=cutoff);
-    list=[...list].sort((a,b)=>(txMillis(b._created)||0)-(txMillis(a._created)||0));
-  }
   const body=document.getElementById('tx-body');
   if(!list.length){
     if(!recordsHere()||(isFuture&&!basicsHere())) body.innerHTML=skeleton('list');
     else if(filterActive && filterLoadInFlight){
       body.innerHTML=`<div class="empty"><div class="empty-icon">${ic('hourglass')}</div>Loading records</div>`;
     }else{
-      body.innerHTML=`<div class="empty"><div class="empty-icon">${ic(isFuture?'calendar':'clipboard')}</div>${isFuture?'No upcoming transactions':'No records found'}${isFuture?'':filterActive||filterRecent||document.getElementById('tx-search')?.value?`<button class="summary-toggle-btn" onclick="clearFilters()">${_zh()?'清除搜尋及篩選':'Clear search and filters'}</button>`:isLedgerArchived()?'':`<span>${_zh()?'按右下角 ＋ 新增一筆':'Tap ＋ to add one'}</span>`}</div>`;
+      body.innerHTML=`<div class="empty"><div class="empty-icon">${ic(isFuture?'calendar':'clipboard')}</div>${isFuture?'No upcoming transactions':'No records found'}${isFuture?'':filterActive||document.getElementById('tx-search')?.value?`<button class="summary-toggle-btn" onclick="clearFilters()">${_zh()?'清除搜尋及篩選':'Clear search and filters'}</button>`:isLedgerArchived()?'':`<span>${_zh()?'按右下角 ＋ 新增一筆':'Tap ＋ to add one'}</span>`}</div>`;
     }
     return;
   }
@@ -6775,7 +6540,6 @@ function renderTxCard(t){
     }
     if(!t.private){
     rows+=row('wallet','Paid by',t._virtual&&!t.paidByPersonId?'<span class="muted">Ask when due</span>':personName(t.paidByPersonId));
-    const share=users.length?t.baseAmount/users.length:0;
     rows+=row('users','Used by',users.length?users.map(personName).join(' · '):'<span class="muted">—</span>');
     }
   }
@@ -6951,12 +6715,6 @@ function changePeriod(dir){
   page.addEventListener('click',e=>{ if(dragged){ dragged=false; e.stopPropagation(); e.preventDefault(); } },true);
 })();
 
-function completedLedgerTxs(){
-  return txs.filter(t=>((t.ledgerId===currentLedgerId())||(!t.ledgerId&&currentLedgerId()===SHARED_LEDGER_ID))&&t.status==='completed'&&t.type==='expense');
-}
-function allLedgerTxs(){
-  return txs.filter(t=>((t.ledgerId===currentLedgerId())||(!t.ledgerId&&currentLedgerId()===SHARED_LEDGER_ID))&&t.status==='completed');
-}
 
 
 // Summary hero number: when the total changes in place (e.g. a new transaction), flip the changed digits like a split-flap counter
@@ -7036,7 +6794,6 @@ function renderSummary(){
   { const b=document.getElementById('summary-body'); if(b){ b.classList.toggle('bars-anim',!!window._barsAnim); } window._barsAnim=false; }
   applyLedgerType();
   if(isTravelLedger()&&basicsHere()){ renderTrip(document.getElementById('summary-body')); return; }
-  const bc=baseCur();
   let label;
   if(statsMode==='month'){
     const y=statsPeriod.getFullYear();
@@ -7051,8 +6808,6 @@ function renderSummary(){
   const count=Math.max(0,Number(scope.count||0));
   const catMap=scope.cats||{};
   const cats=Object.entries(catMap).filter(([,v])=>Math.abs(Number(v||0))>0.0001).sort((a,b)=>b[1]-a[1]);
-  const maxCat=cats[0]?.[1]||1;
-  const pm=scope.people||{};
 
   const body=document.getElementById('summary-body');
   let html='';
@@ -7065,18 +6820,6 @@ function renderSummary(){
 
   const pnav=document.getElementById('period-nav'); if(pnav) pnav.style.display=statsMode==='year'?'none':'';
   if(statsMode==='year'){ renderTrend(body); return; }
-  if(false){
-    const st=viewStats(currentLedgerId());
-    html+=`<div class="card"><div class="month-grid">`;
-    for(let m=0;m<12;m++){
-      const key=`${statsYear}-${String(m+1).padStart(2,'0')}`;
-      const mT=monthMemberTotalForSummary(statsYear,m);
-      const now=new Date(); const isCur=m===now.getMonth()&&statsYear===now.getFullYear();
-      html+=`<div class="month-cell${isCur?' active':''}" style="cursor:pointer" onclick="goMonthFromYearView(${statsYear},${m})"><div class="mc-lbl">${MON[m]}</div><div class="mc-val">${mT?fmtBase(mT):'—'}</div></div>`;
-    }
-    html+=`</div></div>`;
-  }
-
   const mKey=`${statsPeriod.getFullYear()}-${String(statsPeriod.getMonth()+1).padStart(2,'0')}`;
   if(cats.length){
     html+=`<div class="summary-tools">${chartToggle()}${viewToggles()}</div>`;
@@ -7857,43 +7600,6 @@ function billAreaChart(id, months, items){
   window._trendCharts[id]={avgVals:null, W, n, legend:items.map(it=>({...it,vals:it.disp}))};
   return svg+'</svg>';
 }
-function stackBarChart(id, months, items, totals, opts={}){
-  const {COL,H,TOP,BOT,PADX}=TC;
-  const W=PADX*2+COL*(months.length-1);
-  const proj=opts.proj||null;
-  const max=Math.max(1,...totals,proj||0)*1.1;
-  const hOf=v=>(Number(v)||0)/max*(H-TOP-BOT);
-  const xOf=i=>PADX+i*COL;
-  const BW=24;
-  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><line class="t-grid" x1="0" x2="${W}" y1="${H-BOT}" y2="${H-BOT}"/>`;
-  months.forEach((x,i)=>{ if(x.key===trendSel) svg+=`<rect class="t-sel-bar" x="${xOf(i)-COL/2+1}" y="8" width="${COL-2}" height="${H-16}" rx="12"/>`; });
-  svg+=`<g class="t-avg" id="${id}-avg"><line x1="0" x2="${W}" y1="0" y2="0" style="stroke:rgba(var(--ov),.28)" stroke-dasharray="2 5" stroke-width="1.2"/><rect class="t-avg-bg" x="0" y="0" width="0" height="16" rx="8"/><text class="t-avg-lbl" x="0" y="-6" text-anchor="middle"></text></g>`;
-  months.forEach((x,i)=>{
-    const cx=xOf(i), sel=x.key===trendSel;
-    let y=H-BOT;
-    const segs=items.map(it=>({c:it.color,h:hOf(it.vals[i])})).filter(z=>z.h>0.3);
-    const totH=segs.reduce((a,z)=>a+z.h,0);
-    if(proj&&i===months.length-1){
-      const pH=hOf(proj);
-      svg+=`<rect x="${cx-BW/2+.75}" y="${(H-BOT-pH).toFixed(1)}" width="${BW-1.5}" height="${(pH).toFixed(1)}" rx="7" fill="rgba(var(--ov),.05)" stroke="rgba(var(--ov),.45)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
-      svg+=`<text class="t-val proj" x="${cx}" y="${(H-BOT-pH-8).toFixed(1)}" text-anchor="middle">~${shortNum(proj)}</text>`;
-    }
-    if(totH>0){
-      const _x0=cx-BW/2, _x1=cx+BW/2, _yt=H-BOT-totH, _yb=H-BOT, _r=Math.min(7,totH,BW/2);
-      svg+=`<clipPath id="${id}-c${i}"><path d="M${_x0} ${_yb}V${(_yt+_r).toFixed(1)}A${_r} ${_r} 0 0 1 ${(_x0+_r).toFixed(1)} ${_yt.toFixed(1)}H${(_x1-_r).toFixed(1)}A${_r} ${_r} 0 0 1 ${_x1} ${(_yt+_r).toFixed(1)}V${_yb}Z"/></clipPath><g clip-path="url(#${id}-c${i})" opacity="${sel?1:.82}">`;
-      segs.forEach(z=>{ y-=z.h; svg+=`<rect x="${cx-BW/2}" y="${y.toFixed(1)}" width="${BW}" height="${(z.h+.5).toFixed(1)}" fill="${z.c}"/>`; });
-      svg+=`</g>`;
-      if(!(proj&&i===months.length-1&&hOf(proj)-totH<18)) svg+=`<text class="t-val${sel?' sel':''}" x="${cx}" y="${H-BOT-totH-8}" text-anchor="middle">${shortNum(totals[i])}</text>`;
-    }
-    svg+=`<text class="t-lbl${sel?' sel':''}" x="${cx}" y="${H-BOT+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
-    if(x.m===0||i===0) svg+=`<text class="t-yr" x="${cx}" y="${H-BOT+32}" text-anchor="middle">${x.y}</text>`;
-    svg+=`<rect class="t-hit" x="${cx-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`;
-  });
-  svg+=`</svg>`;
-  window._trendCharts=window._trendCharts||{};
-  window._trendCharts[id]={avgVals:totals.map((v,i)=>i===months.length-1?null:v), yOf:v=>+(H-BOT-hOf(v)).toFixed(1), W, n:months.length, legend:items};
-  return svg;
-}
 function snapMarks(n){ let h=''; for(let i=0;i<n;i++) h+=`<i class="snap" style="left:${(i*TC.COL).toFixed(2)}px"></i>`; return h; }
 function syncLegend(sc,from,to){
   const id=sc.dataset.chart, c=window._trendCharts?.[id]; if(!c||!c.legend) return;
@@ -8020,7 +7726,6 @@ function renderTrend(body){
       <div class="bill-list" id="tc-bill-legend">${items.map((it,k)=>`<div data-item="${k}"><span style="color:${it.color}">${ic(UTILITY_TYPES.find(t=>t.label===it.name)?.icon||'bill')}</span><em>${escapeHtml(it.name)}</em><b>${it.proj?.[selIdx]!=null?'~':''}${fmtBase(it.disp[selIdx]||0)}</b><small>${dispTotals[selIdx]?Math.round((it.disp[selIdx]||0)/dispTotals[selIdx]*100):0}%</small></div>`).join('')}</div>`;
   }
 
-  const cats=Object.entries(sel.cats).filter(([id,v])=>Math.abs(v)>0.0001&&!(summaryExcludeRent&&id==='cat-rent')).sort((a,b)=>b[1]-a[1]);
   const isCur=sel.key===curKey;
   let html=renderDuePanel()+`<div class="card hero-light">
     <div class="hero-top"><span class="eyebrow">${_zh()?'近 12 個月支出':'12-month spending'}</span><span class="eyebrow">${baseCur()}</span></div>
@@ -8028,7 +7733,7 @@ function renderTrend(body){
     <div class="hero-sub"><span>${_zh()?'月均':'Avg'} <b class="amt">${fmtBase(avg12)}</b></span><span class="hero-tag">${cnt12} records</span></div>
   </div>
   <div class="card trend-card">
-    <div class="trend-row-head"><span class="eyebrow">${_zh()?'每月支出':'Monthly spending'}</span></div>
+    <div class="trend-row-head"><span class="eyebrow">${_zh()?'每月支出':'Monthly spending'}</span>${viewToggles(true,false)}</div>
     <div class="trend-scroll" data-chart="tc-all">${snapMarks(months.length)}${overall}</div>
   </div>
   <div class="card">
@@ -8038,10 +7743,7 @@ function renderTrend(body){
 </div>
       <button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button>
     </div>
-    <div class="summary-tools">${chartToggle()}${viewToggles()}</div>
-    ${summaryCatByPerson?'':!cats.length?`<div style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`:catCardRows(cats,sel.key)}
   </div>
-  ${summaryCatByPerson?trendByPersonHtml(sel):''}
   <div class="sec-label">By category</div>
   <div class="card trend-card">${catHtml}</div>
   ${ownHtml}
@@ -8049,10 +7751,9 @@ function renderTrend(body){
   <div class="card trend-card">${billHtml}</div>`;
   body.innerHTML=html;
   window._trendAnim=false;
-  segThumb(body.querySelector('.chart-seg'),false);
   flipHeroNum(body,`${currentLedgerId()}|trend|${summaryExcludeRent}`);
   const scs=[...document.querySelectorAll('.trend-scroll')];
-  const {COL,PADX}=TC;
+  const {COL}=TC;
   scs.forEach(sc=>{
     if(window._trendKeepScroll&&window._trendScrollLeft!=null) sc.scrollLeft=window._trendScrollLeft;
     else sc.scrollLeft=Math.max(0,Math.min(months.length-6,selIdx-5))*COL;
@@ -8077,14 +7778,6 @@ function trendIncome(months,curData){
   const start=rows.findIndex(x=>x.got>=0.005); if(start<0) return null; // both start with the first pay
   const now=rows[rows.length-1], spend=projectCurrent(now.used||0,curData,cur,t=>personShare(t,pid));
   return {inc:rows.map((x,i)=>i<start?null:x.got), left:rows.map((x,i)=>i<start?null:x.left), proj:spend==null?null:now.got-spend};
-}
-function trendByPersonHtml(sel){
-  const fromStats=pcFromStats([sel.key]);
-  if(fromStats) return renderByPersonCats(fromStats,sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
-  const yk=`${currentLedgerId()}:${sel.y}`;
-  if(!_yearTxsCache[yk]){ ensureYearTxs(sel.y).then(()=>{ keepTrendAnchor(()=>{ window._trendKeepScroll=true; renderSummary(); }); }).catch(()=>{}); }
-  const list=(_yearTxsCache[yk]||txs||[]).filter(t=>String(t.date||'').startsWith(sel.key));
-  return renderByPersonCats(catsByPersonFromList(list),sel.key)||`<div class="card" style="padding:16px;text-align:center;color:var(--text-3);font-size:var(--fs-body)">No spending this month</div>`;
 }
 // keep the chart you tapped in the same spot on screen (the cards above it change height between months)
 function keepTrendAnchor(fn){
@@ -8261,7 +7954,6 @@ function assetValue(a){
 }
 const assetIcon=t=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(ASSET_TYPES.find(x=>x.id===t)||ASSET_TYPES[3]).icon}</svg>`;
 function allAssetSymbols(){ const set=new Set(); Object.values(assetData.people||{}).forEach(list=>(list||[]).forEach(a=>(a.holdings||[]).forEach(h=>{ if(hSym(h)&&!isCash(hSym(h))) set.add(hSym(h)); }))); return [...set]; }
-function agoText(ms){ if(!ms) return ''; const m=Math.round((Date.now()-ms)/60000); return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`; }
 // Last closing price. Tries Yahoo Finance (direct, then public proxies), then Twelve Data if a key is set in Settings.
 function lastCloseFromYahoo(j,sym){
   const r=j?.chart?.result?.[0], m=r?.meta; if(!m) throw new Error('No data for '+sym);
@@ -8347,14 +8039,6 @@ window.setAssetCur=function(c){
   };
   if(c!==baseCur()) ensureFxRateForDate(c,isoDate()).then(repaint).catch(repaint); else setTimeout(repaint,0);
 };
-window.pickAssetCur=function(){
-  const {ov,close}=pickerShell(`<div class="sheet-title" style="padding:0 4px 12px">Show assets in</div><div class="chip-wrap" style="padding:0 0 12px">${ASSET_CURS.map(c=>`<div class="chip${aCur()===c?' sel':''}" data-c="${c}">${c}</div>`).join('')}</div>`);
-  ov.addEventListener('click',e=>{ const c=e.target.closest('[data-c]'); if(!c) return;
-    assetDispCur=c.dataset.c; try{ localStorage.setItem('asset-cur',assetDispCur); }catch(err){}
-    close(); renderSettle();
-    if(assetDispCur!==baseCur()) ensureFxRateForDate(assetDispCur,isoDate()).then(()=>renderSettle()).catch(()=>{});
-  });
-};
 function renderAssetsSection(){
   if(!me) return '';
   const people=['me'], mine=cfg.people.find(p=>p.id===myEntry()?.personId), myName=mine?.name||me.name, myCol=mine?.color||COLORS[0];
@@ -8371,7 +8055,7 @@ function renderAssetsSection(){
         <div style="flex:1;min-width:0"><div class="asset-pname">${escapeHtml(myName)}</div><div class="asset-sub">Net worth</div></div>
         <div class="asset-total${total<0?' neg':''}">${fmtA(total)}</div></div>`;
     list.forEach(a=>{
-      const v=assetValue(a), n=Array.isArray(a.holdings)?a.holdings.length:0, cur=a.currency||baseCur();
+      const v=assetValue(a);
       h+=`<div class="asset-row" onclick="openAssetSheet('${pid}','${a.id}')"><span class="asset-ic t-${a.type}">${assetIcon(a.type)}</span>
         <div style="flex:1;min-width:0"><div class="asset-name">${escapeHtml(a.name||'Untitled')}</div></div>
         <div class="asset-amt${v<0?' neg':''}">${fmtA(v)}</div><span class="settings-arrow">›</span></div>`;
@@ -8495,14 +8179,6 @@ window.setUiTheme=function(t){ try{ localStorage.setItem('ui-theme',t); }catch(e
   window._applyTheme();
   renderSettings(); renderAll();
 };
-window.setUiSkin=function(mode,id){ try{ localStorage.setItem('ui-skin-'+mode,id); }catch(e){} window._applyTheme(); renderSettings(); renderAll(); };
-// one row of colour sets for the mode in use; Auto shows a row for each
-function skinRows(){
-  const t=window.UI_THEME||'dark', z=_zh();
-  return (t==='auto'?['light','dark']:[t]).map(m=>{ const cur=window._skin(m);
-    return `<div class="settings-row skin-row" style="border-top:.5px solid var(--sep)"><span class="row-ic">${ic('palette')}</span><span class="settings-lbl" style="flex:1">${t==='auto'?(m==='light'?(z?'淺色配色':'Light colours'):(z?'深色配色':'Dark colours')):(z?'配色':'Colours')}</span>
-      <div class="skins">${window.SKINS[m].map(s=>`<button class="skin${s===cur?' active':''}" onclick="setUiSkin('${m}','${s[0]}')" aria-label="${z?s[1]:s[2]}" aria-pressed="${s===cur}"><i style="background:${s[3]};--c:${s[4]}"></i></button>`).join('')}</div></div>`; }).join('');
-}
 // ════════════════════════════════════════════════
 // RENDER — SETTINGS
 // ════════════════════════════════════════════════
@@ -8529,8 +8205,6 @@ function renderLedgersManage(){
 window.openLedgersSheet=function(){ archivedOpen=isLedgerArchived(); renderLedgersManage(); openSheet('sheet-ledgers'); };
 function renderSettings(){
   const body=document.getElementById('settings-body');
-  const isConnected=!!db;
-  const btnStyle='width:100%;padding:12px;border-radius:var(--radius-sm);font-size:var(--fs-body);font-weight:600;cursor:pointer;border:none;margin-bottom:8px';
   body.innerHTML=`
     <div class="sec-label">${_zh()?'帳戶':'Account'}</div>
     <div class="card" style="margin-bottom:8px">
@@ -8549,7 +8223,6 @@ function renderSettings(){
         <span class="settings-lbl" style="flex:1">Theme</span>
         <div class="seg-ctrl glass-seg set-seg seg3">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([v,l])=>`<button class="seg-btn${(window.UI_THEME||'dark')===v?' active':''}" onclick="segGo(this,()=>setUiTheme('${v}'))">${l}</button>`).join('')}</div>
       </div>
-      ${skinRows()}
     </div>
 
     <div class="sec-label">Manage</div>
@@ -8592,13 +8265,7 @@ function renderSettings(){
 
     <div class="sec-label">Connections</div>
     <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="openFirebaseSheet()" style="cursor:pointer">
-        <span class="row-ic orange">${ic('bolt')}</span>
-        <span class="settings-lbl" style="flex:1">Firebase</span>
-        <span class="lbl-badge${isConnected?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${isConnected?ic('check')+' Connected':ic('x')+' Not connected'}</span>
-        <span class="settings-arrow">›</span>
-      </div>
-      <div class="settings-row" onclick="setStockApiKey()" style="cursor:pointer;border-top:.5px solid var(--sep)">
+      <div class="settings-row" onclick="setStockApiKey()" style="cursor:pointer">
         <span class="row-ic green">${ic('chart')}</span>
         <span class="settings-lbl" style="flex:1">Twelve Data</span>
         <span class="lbl-badge${stockKey?' green':''}" style="font-size:var(--fs-small);margin-right:6px">${stockKey?ic('check')+' Set':ic('x')+' Not set'}</span>
@@ -8609,7 +8276,6 @@ function renderSettings(){
     <div style="padding:24px 0 8px;text-align:center;font-size:var(--fs-small);color:var(--text-2);line-height:1.8">
       <div>${APP_VER}</div>
       <button class="upd-btn" onclick="checkUpdate()">${_zh()?'檢查更新':'Check for updates'}</button>
-      <div>Last updated: 2026-12-28</div>
     </div>
   `;
   body.querySelectorAll('.glass-seg').forEach(c=>segThumb(c,false));
@@ -8667,12 +8333,6 @@ window.togglePersonVisibility=async function(id, visible){
   renderDetailChips();
 };
 
-window.forceReloadSharedMeta=async function(){
-  if(!db){ showToast(_zh()?'仍在連接，請稍後再試':'Still connecting. Try again in a moment.'); return; }
-  await syncSharedMeta();
-  renderSettings(); renderEntityList(); renderDetailChips(); renderSummary(); renderHistory(); renderSettle();
-  showToast('Reloaded people and categories');
-};
 
 // ════════════════════════════════════════════════
 // ENTITY MANAGEMENT
@@ -8987,17 +8647,6 @@ function fmtStamp(ms){
   const ymd=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
   return `${ymd} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
-function fmtAgo(ms){
-  if(!ms) return '';
-  const s=Math.round((Date.now()-ms)/1000);
-  if(s<0) return '';
-  if(s<60) return 'just now';
-  if(s<3600) return `${Math.floor(s/60)} min ago`;
-  if(s<86400) return `${Math.floor(s/3600)} h ago`;
-  if(s<86400*30) return `${Math.floor(s/86400)} d ago`;
-  if(s<86400*365) return `${Math.floor(s/86400/30)} mo ago`;
-  return `${Math.floor(s/86400/365)} y ago`;
-}
 function fmtDateLong(s){
   const d=new Date(s+'T00:00:00'); if(isNaN(d)) return s||'—';
   return d.toLocaleDateString(window.UI_LANG==='zh'?'zh-HK':'en-AU',{weekday:_zh()?'long':'short',day:'numeric',month:'short',year:'numeric'});
@@ -9222,7 +8871,6 @@ function namesSimilar(a,b){
   const A=nameTokens(a), B=nameTokens(b); let inter=0; A.forEach(t=>{ if(B.has(t)) inter++; });
   return inter/Math.max(1,new Set([...A,...B]).size)>=0.6;
 }
-function dayGap(a,b){ return Math.abs((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000); }
 function findDuplicates(d, excludeId){
   const lid=currentLedgerId();
   return txs.filter(t=>{
@@ -9275,8 +8923,6 @@ Object.assign(window, {
   onUtilityPeriodChange,
   openPickerSheet,
   pickerSingleSel,
-  togglePickerChip,
-  pickerMultiDone,
   saveTx,
   deleteTx,
   toggleTxExpand,
@@ -9286,7 +8932,6 @@ Object.assign(window, {
   switchLedger,
   openNewLedgerSheet,
   createLedger,
-  connectFirebase,
   downloadFxRates,
   openEntitySheet,
   addEntity,
@@ -9684,7 +9329,6 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
       const shop=String(parsed.shopName||'').replace(/[\[\]]/g,'').trim();
       scanSharedShop=shop;
       scanSharedTime=/^\d{1,2}:\d{2}/.test(String(parsed.time||''))?String(parsed.time).slice(0,5).padStart(5,'0'):'';
-      const isForeign=parsed.foreign===true||scanResults.some(t=>FOREIGN_SCRIPT_RE.test(String(t.itemName||'')));
       // shop name is stored separately (Shop field); item names are kept clean
       scanResults.forEach(t=>{ t.itemName=dropUnits(t.itemName); });
       scanResults=mergeScanDuplicates(applyScanDiscounts(scanResults,scanSharedCurrency));
@@ -9713,7 +9357,6 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
     }
   };
 
-  // kana / hangul / thai — fallback when the model doesn't flag a foreign receipt
   // "Bananas per kg" → "Bananas"; real sizes (1kg, 500g, 12pk) stay. Backs up the same rule in the AI prompts
   function dropUnits(name){
     const n=String(name||'').replace(/^\s*[*%#]+\s*(?=\D)/,'').replace(/(\d)\s*grams?\b/gi,'$1g');
@@ -9724,7 +9367,6 @@ CHECK before answering: all amounts, with discounts as negatives, must add up to
     if(out===n) return n;
     return out.replace(/\s{2,}/g,' ').replace(/[\s,\-–]+(?=\*\s*\d+\s*$)/,' ').replace(/[\s,\-–]+$/,'').trim().replace(/^\*\s*\d+$/,'')||n;
   }
-  const FOREIGN_SCRIPT_RE=/[\u3040-\u30ff\uac00-\ud7af\u0e00-\u0e7f]/;
   // "Buy 3 save $2" lines aren't purchases: take them off the items they belong to
   const PROMO_RE=/multi-?buy|^\s*(?:discount|savings?)\s*(?:[-$\d:(]|$)|\bdiscount\s*$|^\s*(?:buy|any)\s*\d+\b|\bsave\s*\$?\d|\d\s*%?\s*off\b|\b\d+\s*for\s*\$?\d|折扣|減\s*(?:HK)?\$?\s*\d|減.{0,4}元|買.{1,4}(?:送|減)|第.{1,2}件.{0,4}(?:折|減)|\d\s*折|優惠(?!裝)/i;
   function applyScanDiscounts(list,cur){
@@ -10495,13 +10137,13 @@ Return ONLY a JSON array: [{"index":0,"category":"CategoryName"}]`;
   let blob=null, fileName='balance.png';
   function draw(){
     const snap=window._settleSnap||{balances:[],settlements:[]};
-    const zh=window.UI_LANG==='zh', T=t=>(window._trTxt?window._trTxt(t):t);
+    const T=t=>(window._trTxt?window._trTxt(t):t);
     const led=(cfg.ledgers||[]).find(l=>l.id===currentLedgerId());
     const bc=baseCur();
     const css=getComputedStyle(document.documentElement);
     const NUM=(css.getPropertyValue('--num')||'ui-monospace, monospace').trim();
     const SANS='"Mono Digits", -apple-system, BlinkMacSystemFont, "PingFang HK", "Helvetica Neue", sans-serif';
-    const W=1080, P=64, ROW=120, ROW2=104, S=2;
+    const W=1080, P=64, ROW=120, ROW2=104;
     const nb=snap.balances.length, ns=snap.settlements.length;
     const H=P-20+ (60+Math.max(1,nb)*ROW+20) + (ns?(60+ns*ROW2+20):0) + 30;
     const c=document.createElement('canvas'); c.width=W; c.height=H;
