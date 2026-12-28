@@ -732,10 +732,11 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-svg .t-yr{font-family:var(--mono);font-size:var(--fs-micro);fill:var(--text-2);letter-spacing:.8px}
 .trend-svg .t-val{paint-order:stroke;stroke:var(--surface-solid);stroke-width:3px;stroke-linejoin:round;font-family:var(--num);font-size:var(--fs-micro);fill:var(--text-2)}
 .trend-svg .t-val.sel{fill:var(--accent-ink);font-weight:700}
-.trend-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 2px}
+.trend-sel{padding:10px 16px 6px}
+.trend-sel>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
+.trend-sel>div+div{margin-top:8px}
 .trend-sel .m{font-family:var(--mono);font-size:var(--fs-small);letter-spacing:1px;text-transform:uppercase;color:var(--text-2)}
-.trend-sel .v{font-size:var(--fs-figure);font-weight:800;letter-spacing:-.6px;margin-top:2px;font-variant-numeric:tabular-nums}
-.trend-sel .d{font-size:var(--fs-small);margin-top:2px}
+.trend-sel .v{font-size:var(--fs-figure);font-weight:800;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
 .trend-go{background:var(--accent);color:var(--on-accent);white-space:nowrap}
 /* add-expense sheet */
 .amount-display.pass{background:var(--light-card);box-shadow:none;border-radius:var(--radius);text-align:left;padding:14px 16px 16px}
@@ -1731,9 +1732,7 @@ body::after{content:'';display:block;height:1px}
 
 /* selected-month comparison */
 .ts-chg{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-small);font-weight:600;padding:3px 9px;border-radius:var(--r-tag);font-variant-numeric:tabular-nums}
-.ts-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:2px}
 .ts-chg{white-space:nowrap}
-.trend-sel>div{min-width:0}
 .ts-chg em{font-style:normal;font-weight:500;margin-right:3px}
 .ts-chg.up{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .ts-chg.down{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
@@ -1973,6 +1972,7 @@ body::after{content:'';display:block;height:1px}
 .glass-seg.chart-seg>.seg-btn{padding:5px 0}
 .chart-seg .ic{width:16px;height:16px;margin:0}
 .vt{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:rgba(var(--ov),.1)}
+.trend-row-head .vt{padding:0;margin:-5px 0} /* no taller than the title's line, so the title sits as close to the edge as on the other cards */
 .vt-side{display:flex;gap:6px}
 .vt-btn{position:relative;height:35px;align-items:center;padding:0 13px;font-size:var(--fs-small);font-weight:600;color:var(--text)}
 .vt-b{position:relative;display:flex;align-items:center;justify-content:center;height:27px;min-width:34px;padding:0 9px;border-radius:999px;color:var(--text-2);touch-action:manipulation}
@@ -1982,6 +1982,7 @@ body::after{content:'';display:block;height:1px}
 .vt-b.on .ic{color:var(--accent)}
 :root[data-theme="light"] .vt-b.on{background:#fff;color:var(--text)}
 :root[data-theme="light"] .vt-b.on .ic{color:var(--accent-ink)}
+:root .trend-row-head .vt .vt-b.on{background:none} /* one switch: its grey shape is enough, on or off */
 .vt-cut{stroke:#55555c;stroke-width:6}
 :root[data-theme="light"] .vt-cut{stroke:#fff}
 .vt-l{display:grid;grid-template-columns:0fr;font-size:var(--fs-small);font-weight:600;white-space:nowrap}
@@ -2562,7 +2563,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.11';
+window.APP_VER='v1.16.12';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -3542,6 +3543,7 @@ async function onUser(u){
   if(!cfg.uid) cfg.ledgers=[]; // the list kept on this phone from before accounts
   setMe(u);
   cfg.uid=me.uid; saveCfg();
+  if(document.getElementById('page-settings').classList.contains('active')) renderSettings(); // reopened on Settings after a language change, drawn before sign-in
   setSyncDot(navigator.onLine?'pending':'offline');
   // the ledger open last time: ask for it now instead of after the list of ledgers
   const l=cfg.ledgers.find(x=>x.id===cfg.currentLedgerId); if(l&&(l.id!==SHARED_LEDGER_ID||l.migratedAt)) openLedger();
@@ -7609,7 +7611,7 @@ function trendBillsHtml(months,selIdx){
 function renderTrend(body){
   const bcs=getComputedStyle(body);
   const cw=(body.clientWidth||375)-parseFloat(bcs.paddingLeft||0)-parseFloat(bcs.paddingRight||0)-2;
-  TC.COL=Math.max(30,(cw-2*TC.PADX)/7); // eight months on screen; earlier ones are a swipe away
+  TC.COL=Math.max(30,(cw-30)/8); TC.PADX=15+TC.COL/2; // eight months on screen, the selected month's band ending 16px from the edge like the rest of the card; earlier ones are a swipe away
   const months=trendMonths();
   // opening Trend always starts on the latest month (selected and scrolled into view)
   if(window._trendAnim){ trendSel=null; trendCatAll=false; window._trendKeepScroll=false; }
@@ -7674,8 +7676,8 @@ function renderTrend(body){
     <div class="trend-row-head"><span class="eyebrow">${_zh()?'每月支出':'Monthly spending'}</span>${viewToggles(true,false)}</div>
     <div class="trend-scroll" data-chart="tc-all">${snapMarks(months.length)}${overall}</div>
     <div class="trend-sel">
-      <div><div class="m">${monYr(sel.m,sel.y)}${isCur?' · so far':''}</div><div class="ts-line"><span class="v">${fmtBase(sel.total)}</span>${diff==null?'':`<span class="ts-chg ${diff>0?'up':'down'}"><em>${cmpLabel}</em>${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}%</span>`}</div></div>
-      <button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button>
+      <div><span class="m">${monYr(sel.m,sel.y)}${isCur?' · so far':''}</span>${diff==null?'':`<span class="ts-chg ${diff>0?'up':'down'}"><em>${cmpLabel}</em>${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}%</span>`}</div>
+      <div><span class="v">${fmtBase(sel.total)}</span><button class="trend-go" onclick="goMonthFromYearView(${sel.y},${sel.m})">View month →</button></div>
     </div>
   </div>
   <div class="sec-label">By category</div>
@@ -8149,7 +8151,7 @@ function renderSettings(){
   body.innerHTML=`
     <div class="sec-label">${_zh()?'帳戶':'Account'}</div>
     <div class="card" style="margin-bottom:8px">
-      <div class="settings-row" onclick="accountActions()" style="cursor:pointer"><span class="row-ic blue">${ic('users')}</span><span class="settings-lbl" data-raw style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${me?.guest?(_zh()?'訪客（未保存）':'Guest (not saved)'):escapeHtml(me?.email||'—')}</span><span class="settings-arrow">›</span></div>
+      <div class="settings-row" onclick="accountActions()" style="cursor:pointer"><span class="row-ic blue">${ic('users')}</span><span class="settings-lbl" data-raw style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${me?.guest?(_zh()?'訪客（未保存）':'Guest (not saved)'):escapeHtml(me?.email||me?.name||'')||'&nbsp;'}</span><span class="settings-arrow">›</span></div>
     </div>
 
     <div class="sec-label">Appearance</div>
