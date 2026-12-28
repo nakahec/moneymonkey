@@ -951,12 +951,11 @@ button.due-n::after{content:'';position:absolute;inset:-11px -12px}
 /* bill types under the bills chart */
 :root{--bill-water:#5b9dff;--bill-elec:#ffd166;--bill-gas:#ff8f5e;--bill-net:#3ddc97}
 :root[data-theme="light"]{--bill-water:#2f74dc;--bill-elec:#c08a12;--bill-gas:#d9622b;--bill-net:#1f9d68}
-.bill-list{padding:4px 16px 8px}
-.bill-list>div{display:flex;align-items:center;gap:9px;height:30px;font-size:var(--fs-body)}
-.bill-list span{display:flex;font-size:14px}
-.bill-list em{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bill-list b{font-family:var(--num);font-weight:600}
-.bill-list small{width:36px;text-align:right;font-family:var(--dig);font-size:var(--fs-small);color:var(--text-2)}
+.bill-list{padding:2px 16px 0}
+.bill-list>div{display:flex;align-items:center;gap:9px;height:34px;font-size:var(--fs-body)}
+.bill-list .ic{color:var(--c);font-size:15px}
+.bill-list span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.bill-list b{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
 .trend-legend.grid b{font-family:var(--num);font-weight:600;color:var(--text);text-align:right}
 
 /* ── light theme ── */
@@ -1983,8 +1982,6 @@ body::after{content:'';display:block;height:1px}
 :root[data-theme="light"] .vt-b.on{background:#fff;color:var(--text)}
 :root[data-theme="light"] .vt-b.on .ic{color:var(--accent-ink)}
 :root .trend-row-head .vt .vt-b.on{background:none} /* one switch: its grey shape is enough, on or off */
-.vt-cut{stroke:#55555c;stroke-width:6}
-:root[data-theme="light"] .vt-cut{stroke:#fff}
 .vt-l{display:grid;grid-template-columns:0fr;font-size:var(--fs-small);font-weight:600;white-space:nowrap}
 .vt-l>span{overflow:hidden;min-width:0}
 .vt-b.on .vt-l{grid-template-columns:1fr;margin-left:5px}
@@ -2563,7 +2560,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.12';
+window.APP_VER='v1.16.13';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -4566,7 +4563,7 @@ let _viewFx=''; // the one just tapped, so only that one moves
 function viewToggles(rent=true,person=true){
   const z=_zh(), fx=_viewFx; _viewFx='';
   const b=(key,on,fn,label,d)=>`<button class="vt-b${on?' on':''}${fx===key?' fx':''}" onclick="${fn}()" aria-label="${label}" aria-pressed="${on}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span class="vt-l"><span>${label}</span></span></button>`;
-  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key+(summaryExcludeRent?'<path class="vt-cut" d="M3.500 3.500l17 17"/><path d="M3.500 3.500l17 17"/>':'')):''}${person?b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>'):''}</div>`;
+  return `<div class="vt">${rent?b('rent',summaryExcludeRent,'toggleSummaryExcludeRent',z?'不計租金':'Excl. rent',ICONS.key):''}${person?b('person',summaryCatByPerson,'toggleSummaryCatByPerson',z?'按人':'By person','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M18 14.500c2.100.9 3.500 2.900 3.500 5.500"/>'):''}</div>`;
 }
 // One month's categories as bars (against the average of the 3 months before) or as a pie
 function catCardRows(cats,key){
@@ -7512,39 +7509,27 @@ function utilityProjections(months){
   });
   return out;
 }
-// Bill types as soft layers stacked up to the month's total. Each layer is solid as far as its own bills go;
-// only the part of that type that isn't billed yet is fainter, with a dashed edge
-function billAreaChart(id, months, items){
-  const {COL,H,TOP,BOT,PADX}=TC;
-  const n=months.length, W=PADX*2+COL*(n-1), B=H-BOT, T=TOP-14;
-  const tot=months.map((_,i)=>items.reduce((a,it)=>a+(Number(it.disp[i])||0),0));
-  const max=Math.max(1,...tot);
-  const xOf=i=>+(PADX+i*COL).toFixed(1), yOf=v=>+(B-(Number(v)||0)/max*(B-T)).toFixed(1);
-  // every edge bends at the same x, so layers never cross
-  const curve=(a,cmd)=>a.reduce((d,q,i)=>{ if(!i) return cmd+q; const o=a[i-1], m=((o[0]+q[0])/2).toFixed(1); return `${d}C${m},${o[1]} ${m},${q[1]} ${q}`; },'');
-  const cutOf=it=>{ const fp=months.findIndex((_,i)=>it.proj?.[i]!=null); return fp<0?W:xOf(Math.max(0,fp-1)); };
-  let base=months.map(()=>0), fills='', edges='', clips='';
-  items.forEach((it,k)=>{
-    const lo=base.map((v,i)=>[xOf(i),yOf(v)]);
-    base=base.map((v,i)=>v+(Number(it.disp[i])||0));
-    const up=base.map((v,i)=>[xOf(i),yOf(v)]), d=curve(up,'M');
-    const cut=cutOf(it), fill=`<path d="${d}${curve(lo.reverse(),'L')}Z" fill="url(#${id}-g${k})"/>`, edge=`<path d="${d}" fill="none" style="stroke:${it.color}" stroke-width="1.6" stroke-linecap="round"/>`;
-    clips+=`<clipPath id="${id}-a${k}"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-e${k}"><rect x="${cut}" y="0" width="${W-cut}" height="${H}"/></clipPath>`;
-    fills+=`<g clip-path="url(#${id}-a${k})">${fill}</g><g clip-path="url(#${id}-e${k})" opacity=".55">${fill}</g>`;
-    edges+=`<g clip-path="url(#${id}-a${k})">${edge}</g><g clip-path="url(#${id}-e${k})" stroke-dasharray="3 4">${edge}</g>`;
-  });
-  const si=months.findIndex(x=>x.key===trendSel);
-  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${items.map((it,k)=>`<linearGradient id="${id}-g${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${T}" y2="${B}"><stop offset="0" style="stop-color:${it.color}" stop-opacity=".6"/><stop offset="1" style="stop-color:${it.color}" stop-opacity=".22"/></linearGradient>`).join('')}${clips}</defs>
-    <g class="t-areaf">${fills}${edges}</g>`;
-  if(si>=0) svg+=`<line x1="${xOf(si)}" x2="${xOf(si)}" y1="${yOf(tot[si])}" y2="${B}" style="stroke:var(--text)" stroke-width="1" opacity=".5"/><circle cx="${xOf(si)}" cy="${yOf(tot[si])}" r="4.5" style="fill:var(--text);stroke:var(--bg)" stroke-width="2"/>`;
+// One bar a month, with the bill types stacked up to the month's total. A type that isn't fully billed yet is faint with a dashed edge
+function billBarChart(id, months, items, tot, est){
+  const {COL,TOP,PADX}=TC, H=172, BOT=38, BW=24, B=H-BOT, W=PADX*2+COL*(months.length-1); // as tall as the monthly spending chart
+  const max=Math.max(1,...tot), xOf=i=>+(PADX+i*COL).toFixed(1), hOf=v=>v/max*(B-TOP);
+  let svg=`<svg class="trend-svg${window._trendAnim?' anim':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`, bars='', text='';
   months.forEach((x,i)=>{
-    svg+=`<text class="t-lbl${i===si?' sel':''}" x="${xOf(i)}" y="${B+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
-    if(x.m===0||i===0) svg+=`<text class="t-yr" x="${xOf(i)}" y="${B+32}" text-anchor="middle">${x.y}</text>`;
-    svg+=`<rect class="t-hit" x="${xOf(i)-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`;
+    const sel=x.key===trendSel, a=xOf(i)-BW/2, b=a+BW, parts=items.filter(it=>it.disp[i]>0); let y=B;
+    if(sel) svg+=`<rect class="t-sel-bar" x="${xOf(i)-COL/2+1}" y="8" width="${COL-2}" height="${H-16}" rx="12"/>`;
+    parts.forEach((it,k)=>{
+      const last=k===parts.length-1, h=Math.max(1,hOf(it.disp[i])-(last?0:1.5)), t=y-h, r=last?Math.min(4,h):0, guess=it.proj?.[i]!=null; // a thin gap between the types
+      bars+=`<path d="M${a} ${y.toFixed(1)}V${(t+r).toFixed(1)}Q${a} ${t.toFixed(1)} ${a+r} ${t.toFixed(1)}H${b-r}Q${b} ${t.toFixed(1)} ${b} ${(t+r).toFixed(1)}V${y.toFixed(1)}Z" style="fill:${it.color};stroke:${guess?it.color:'none'}" ${guess?`fill-opacity=".22" stroke-width="1.2" stroke-dasharray="3 3"`:sel?'':'opacity=".7"'}/>`;
+      y=t-(last?0:1.5);
+    });
+    if(tot[i]>0) text+=`<text class="t-val${sel?' sel':''}" x="${xOf(i)}" y="${(B-hOf(tot[i])-7).toFixed(1)}" text-anchor="middle"${sel?' style="fill:var(--text)"':''}>${est(i)?'~':''}${shortNum(tot[i])}</text>`;
+    text+=`<text class="t-lbl${sel?' sel':''}" x="${xOf(i)}" y="${B+18}" text-anchor="middle">${MON[x.m].toUpperCase()}</text>`;
+    if(x.m===0||i===0) text+=`<text class="t-yr" x="${xOf(i)}" y="${B+32}" text-anchor="middle">${x.y}</text>`;
+    text+=`<rect class="t-hit" x="${xOf(i)-COL/2}" y="0" width="${COL}" height="${H}" onclick="selectTrendMonth('${x.key}')"/>`;
   });
   window._trendCharts=window._trendCharts||{};
-  window._trendCharts[id]={avgVals:null, W, n, legend:items.map(it=>({...it,vals:it.disp}))};
-  return svg+'</svg>';
+  window._trendCharts[id]={avgVals:null, W, n:months.length, legend:items.map(it=>({...it,vals:it.disp}))};
+  return svg+`<line class="t-grid" x1="0" x2="${W}" y1="${B}" y2="${B}"/>${bars}${text}</svg>`;
 }
 function snapMarks(n){ let h=''; for(let i=0;i<n;i++) h+=`<i class="snap" style="left:${(i*TC.COL).toFixed(2)}px"></i>`; return h; }
 function syncLegend(sc,from,to){
@@ -7604,9 +7589,13 @@ function trendBillsHtml(months,selIdx){
   // months a bill type hasn't been billed for yet are projected from its own recent bill-period average
   const projs=utilityProjections(months);
   items.forEach(it=>{ it.proj=projs[it.name]||null; it.disp=it.vals.map((v,i)=>it.proj?.[i]??v); });
-  const dispTotals=months.map((_,i)=>items.reduce((a,it)=>a+(it.disp[i]||0),0));
-  return `<div class="trend-scroll" data-chart="tc-bill">${snapMarks(months.length)}${billAreaChart('tc-bill',months,items)}</div>
-    <div class="bill-list" id="tc-bill-legend">${items.map((it,k)=>`<div data-item="${k}"><span style="color:${it.color}">${ic(UTILITY_TYPES.find(t=>t.label===it.name)?.icon||'bill')}</span><em>${escapeHtml(it.name)}</em><b>${it.proj?.[selIdx]!=null?'~':''}${fmtBase(it.disp[selIdx]||0)}</b><small>${dispTotals[selIdx]?Math.round((it.disp[selIdx]||0)/dispTotals[selIdx]*100):0}%</small></div>`).join('')}</div>`;
+  const est=i=>items.some(it=>it.proj?.[i]!=null), totals=k=>months.map((_,i)=>items.reduce((a,it)=>a+(it[k][i]||0),0)), z=_zh();
+  // the average leaves out months that are partly an estimate, unless there are no others
+  const disp=totals('disp'), y=disp.map((v,i)=>[v,est(i)]).slice(-12).filter(x=>x[0]>0), full=y.filter(x=>!x[1]), u=full.length?full:y, avg=u.reduce((a,x)=>a+x[0],0)/(u.length||1);
+  return `<div class="sec-label">Bills</div><div class="card trend-card bills">
+    <div class="trend-row-head"><i>${z?'12 個月':'12 mo'} <b>${fmtBase(totals('vals').slice(-12).reduce((x,y)=>x+y,0))}</b></i><i>${z?'月均':'Avg'} <b>${fmtBase(avg)}</b></i></div>
+    <div class="trend-scroll" data-chart="tc-bill">${snapMarks(months.length)}${billBarChart('tc-bill',months,items,disp,est)}</div>
+    <div class="bill-list" id="tc-bill-legend">${items.map((it,k)=>`<div data-item="${k}" style="--c:${it.color}">${ic(UTILITY_TYPES.find(t=>t.label===it.name)?.icon||'bill')}<span>${escapeHtml(it.name)}</span><b>${it.proj?.[selIdx]!=null?'~':''}${fmtBase(it.disp[selIdx]||0)}</b></div>`).reverse().join('')}</div></div>`; // listed from the top layer of the chart down
 }
 function renderTrend(body){
   const bcs=getComputedStyle(body);
@@ -7645,14 +7634,13 @@ function renderTrend(body){
   last12.forEach(x=>Object.entries(x.cats||{}).forEach(([id,v])=>{ if(!(summaryExcludeRent&&id==='cat-rent')) catTotals[id]=(catTotals[id]||0)+Number(v||0); }));
   const catList=Object.entries(catTotals).filter(([,v])=>v>0.0001).sort((a,b)=>b[1]-a[1]).map(([id])=>id);
   if(!catList.slice(0,trendCatAll?undefined:6).includes(trendCat)) trendCat=null;
-  const bills=trendCat===UTILITY_CATEGORY_ID?trendBillsHtml(months,selIdx):'';
   const catHtml=!catList.length?`<div style="padding:18px 16px;color:var(--text-3);font-size:var(--fs-body)">No category data yet.</div>`:catList.slice(0,trendCatAll?undefined:6).map(id=>{
     const cv=months.map(x=>Number(st.month?.[x.key]?.cats?.[id]||0)), y=cv.slice(-12), top=Math.max(1,...y), col=catColor(id), open=id===trendCat;
     const total=y.reduce((a,b)=>a+b,0), avg=total/(active.length||1); // over every month with spending, so the categories add up to the total
     let chart='';
     if(open){
       const cp=projectCurrent(cv[cv.length-1],curData,curKey,t=>t.categoryId===id?Number(t.baseAmount||0):0);
-      chart=`<div class="tcat-open"><div class="trend-row-head"><i>${_zh()?'12 個月':'12 mo'} <b>${fmtBase(total)}</b></i><i>${_zh()?'月均':'Avg'} <b>${fmtBase(avg)}</b></i></div>${bills||`<div class="trend-scroll" data-chart="tc-cat">${snapMarks(months.length)}${lineChart('tc-cat',months,[{vals:cv,color:col,area:true,labels:true}],{proj:cp?{val:cp}:null})}</div>`}</div>`;
+      chart=`<div class="tcat-open"><div class="trend-row-head"><i>${_zh()?'12 個月':'12 mo'} <b>${fmtBase(total)}</b></i><i>${_zh()?'月均':'Avg'} <b>${fmtBase(avg)}</b></i></div><div class="trend-scroll" data-chart="tc-cat">${snapMarks(months.length)}${lineChart('tc-cat',months,[{vals:cv,color:col,area:true,labels:true}],{proj:cp?{val:cp}:null})}</div></div>`;
     }
     return `<button class="tcat${open?' open':''}" data-cat="${id}" onclick="selectTrendCat('${id}')" aria-expanded="${open}" style="--c:${col}"><span class="tcat-n">${catIcon(id,true)}<span>${escapeHtml(catName(id))}</span></span>
       <span class="tcat-b" aria-hidden="true">${y.map((v,i)=>`<i${months.length-y.length+i===selIdx?' class="on"':''} style="height:${v>0?Math.max(8,v/top*100).toFixed(0):0}%"></i>`).join('')}</span>
@@ -7682,7 +7670,8 @@ function renderTrend(body){
   </div>
   <div class="sec-label">By category</div>
   <div class="card tcats">${catHtml}</div>
-  ${ownHtml}`;
+  ${ownHtml}
+  ${trendBillsHtml(months,selIdx)}`;
   body.innerHTML=html;
   window._trendAnim=false;
   flipHeroNum(body,`${currentLedgerId()}|trend|${summaryExcludeRent}`);
