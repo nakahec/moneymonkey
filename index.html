@@ -704,6 +704,7 @@ input,textarea,select{caret-color:var(--accent)}
 .trend-svg+.trend-row-head{padding-top:10px}
 .tcat{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 84px 76px;align-items:center;gap:12px;padding:9px 16px;min-height:52px;background:none;border:0;border-top:.5px solid var(--sep);color:var(--text);text-align:left}
 .tcat:first-child{border-top:0}
+.tcat-more{width:100%;min-height:44px;background:none;border:0;border-top:.5px solid var(--sep);color:var(--accent-ink);font-size:var(--fs-body)}
 @media (max-width:360px){.tcat{grid-template-columns:minmax(0,1fr) 52px 70px;gap:8px}}
 .tcat-n{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-body);font-weight:500}
 .tcat-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2561,7 +2562,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.10';
+window.APP_VER='v1.16.11';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -7352,7 +7353,7 @@ function shortNum(v){
   if(v>=10000) return (v/1000).toFixed(v>=100000?0:1)+'k';
   return Math.round(v).toLocaleString('en-US');
 }
-let trendCat=null;
+let trendCat=null, trendCatAll=false; // the 6 largest categories, or all of them
 const TC={COL:58,H:196,TOP:30,BOT:40,PADX:26};
 // One month's completed expenses, or null when they aren't all on this phone yet
 function monthTxsIfComplete(key){
@@ -7611,7 +7612,7 @@ function renderTrend(body){
   TC.COL=Math.max(30,(cw-2*TC.PADX)/7); // eight months on screen; earlier ones are a swipe away
   const months=trendMonths();
   // opening Trend always starts on the latest month (selected and scrolled into view)
-  if(window._trendAnim){ trendSel=null; window._trendKeepScroll=false; }
+  if(window._trendAnim){ trendSel=null; trendCatAll=false; window._trendKeepScroll=false; }
   if(trendSel==null||!months.some(x=>x.key===trendSel)) trendSel=months[months.length-1].key;
   const st=viewStats(currentLedgerId());
   const curKey=months[months.length-1].key;
@@ -7641,9 +7642,9 @@ function renderTrend(body){
   const catTotals={};
   last12.forEach(x=>Object.entries(x.cats||{}).forEach(([id,v])=>{ if(!(summaryExcludeRent&&id==='cat-rent')) catTotals[id]=(catTotals[id]||0)+Number(v||0); }));
   const catList=Object.entries(catTotals).filter(([,v])=>v>0.0001).sort((a,b)=>b[1]-a[1]).map(([id])=>id);
-  if(!catList.includes(trendCat)) trendCat=null;
+  if(!catList.slice(0,trendCatAll?undefined:6).includes(trendCat)) trendCat=null;
   const bills=trendCat===UTILITY_CATEGORY_ID?trendBillsHtml(months,selIdx):'';
-  const catHtml=!catList.length?`<div style="padding:18px 16px;color:var(--text-3);font-size:var(--fs-body)">No category data yet.</div>`:catList.map(id=>{
+  const catHtml=!catList.length?`<div style="padding:18px 16px;color:var(--text-3);font-size:var(--fs-body)">No category data yet.</div>`:catList.slice(0,trendCatAll?undefined:6).map(id=>{
     const cv=months.map(x=>Number(st.month?.[x.key]?.cats?.[id]||0)), y=cv.slice(-12), top=Math.max(1,...y), col=catColor(id), open=id===trendCat;
     const total=y.reduce((a,b)=>a+b,0), avg=total/(active.length||1); // over every month with spending, so the categories add up to the total
     let chart='';
@@ -7654,7 +7655,7 @@ function renderTrend(body){
     return `<button class="tcat${open?' open':''}" data-cat="${id}" onclick="selectTrendCat('${id}')" aria-expanded="${open}" style="--c:${col}"><span class="tcat-n">${catIcon(id,true)}<span>${escapeHtml(catName(id))}</span></span>
       <span class="tcat-b" aria-hidden="true">${y.map((v,i)=>`<i${months.length-y.length+i===selIdx?' class="on"':''} style="height:${v>0?Math.max(8,v/top*100).toFixed(0):0}%"></i>`).join('')}</span>
       <span class="tcat-v"><b>${fmtBase(cv[selIdx]||0)}</b><small>${_zh()?'月均':'Avg'} ${fmtBase(avg)}</small></span></button>${chart}`;
-  }).join('');
+  }).join('')+(catList.length>6?`<button class="tcat-more" onclick="toggleTrendCats()" aria-expanded="${trendCatAll}">${trendCatAll?(_zh()?'收起':'Show less'):(_zh()?'更多':'More')}</button>`:'');
 
   // ── my income and savings: one scroller, so their months stay in line ──
   const ownHtml=!own?'':`<div class="sec-label">${_zh()?'收入及結餘':'Income & savings'}</div><div class="card trend-card">${!own.inc?`<div role="status" style="padding:6px 16px;color:var(--text-2);font-size:var(--fs-body)">${_zh()?'載入中…':'Loading…'}</div>`
@@ -7693,6 +7694,10 @@ function renderTrend(body){
   window._trendKeepScroll=false;
   wireTrendScroll();
 }
+window.toggleTrendCats=function(){
+  const page=document.getElementById('page-summary'), top=page.scrollTop;
+  trendCatAll=!trendCatAll; window._trendKeepScroll=true; renderSummary(); page.scrollTop=top;
+};
 window.selectTrendCat=function(id){
   const page=document.getElementById('page-summary'), at=()=>document.querySelector(`.tcat[data-cat="${id}"]`)?.getBoundingClientRect().top||0, top=page.scrollTop, was=at();
   trendCat=trendCat===id?null:id; window._trendKeepScroll=true; renderSummary(); window._trEl?.(document.getElementById('summary-body'));
