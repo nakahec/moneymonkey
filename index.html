@@ -1615,9 +1615,9 @@ body::after{content:'';display:block;height:1px}
 .rcx-pend{flex-shrink:0;font-size:var(--fs-small);font-weight:700;padding:2px 7px;border-radius:var(--r-tag);background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
 .rcx-sub{display:flex;flex-wrap:wrap;gap:0 6px;font-size:var(--fs-small);color:var(--text-2);margin-top:2px}
 .rcx-sub span+span::before{content:'·';margin-right:6px;color:var(--text-3)}
+.rcx-list .rcx-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcx-list .rcx-sub span+span::before{margin:0 6px}
 .rcx-freq{color:var(--text)}
-.rcx-when{font-size:var(--fs-small);color:var(--text-3);margin-top:2px}
-.rcx-when.on{color:var(--accent-ink)}
 .rcx-amt{font-family:var(--num);font-size:var(--fs-body);font-weight:700;white-space:nowrap;text-align:right}
 .rcx-amt small{font-size:var(--fs-small);font-weight:600;color:var(--text-3);margin-right:3px}
 
@@ -2560,7 +2560,7 @@ window.ic=function(n,cls,style){const p=ICONS[n]||ICONS.tag;return '<svg class="
 /* Updates. iOS keeps a home screen app frozen and resumes the old page, so look for a new version every time the
    app comes back to the front. Kept outside the main script so it still works if that one fails to start.
    APP_VER must match CACHE in sw.js. */
-window.APP_VER='v1.16.13';
+window.APP_VER='v1.16.14';
 (function(){
   if(location.protocol==='file:') return;
   var KEY='upd-tried', last=0, z=function(){ return window.UI_LANG==='zh'; }, say=function(m){ window.showToast&&window.showToast(m); };
@@ -7097,18 +7097,15 @@ function renderRecurringList(){
     const inc=r.type==='income', title=inc?(z?'收入':'Income'):(r.itemName||'Recurring');
     const payer=inc?personName(r.toPersonId):r.paidByPersonId?personName(r.paidByPersonId):(z?'到期時再問':'Ask when due');
     const pend=inc?0:(r.pending||[]).length, col=inc?'var(--green)':catColor(r.categoryId), tint=inc?'color-mix(in srgb,var(--green) 16%,transparent)':col+'22';
-    const when=r.ended?(z?'已結束':'Ended'):r.active===false?(z?'已暫停':'Paused'):`${z?'下次':'Next'} ${fmtDate(r.nextDue)}`;
+    const state=r.ended?(z?'已結束':'Ended'):r.active===false?(z?'已暫停':'Paused'):'';
     const open=_recOpen===r.id;
     const dl=(icn,k,v)=>`<div class="rcx-dl"><span>${ic(icn)}${k}</span><b>${v}</b></div>`;
     const detail=`<div class="rcx-x${open?' open':''}" id="rcx-x-${r.id}" onclick="event.stopPropagation()">
-        ${inc?r.private?'':dl('user',z?'收款人':'To',escapeHtml(payer)):`${dl('tag',z?'種類':'Category',`${catIcon(r.categoryId,true)} ${escapeHtml(catName(r.categoryId))}`)}${r.private?'':`
-        ${dl('wallet',z?'付款人':'Paid by',escapeHtml(payer))}
-        ${dl('users',z?'使用者':'Used by',escapeHtml((r.usedByPersonIds||[]).map(personName).join(', ')||'—'))}`}`}
+        ${/* only what the row above doesn't say */inc?'':dl('tag',z?'種類':'Category',`${catIcon(r.categoryId,true)} ${escapeHtml(catName(r.categoryId))}`)}
+        ${inc||r.private?'':dl('users',z?'使用者':'Used by',escapeHtml((r.usedByPersonIds||[]).map(personName).join(', ')||'—'))}
         ${r.shop?dl('bag',z?'商店':'Shop',escapeHtml(r.shop)):''}
-        ${dl('repeat',z?'重複':'Repeats',freqLabel(r.freq))}
-        ${dl('calendar',z?'下次日期':'Next date',r.ended?'—':fmtDateLong(r.nextDue))}
         ${inc&&r.workStart&&r.workDue&&!r.ended?dl('calendarRange',z?'工作期':'Work period',(w=>dayRange(w.s,w.e))(ruleWork(r,ruleNth(r,r.nextDue)))):''}
-        ${dl('hourglass',z?'結束':'Ends',ruleEndText(r)||(z?'不會結束':'Never'))}
+        ${ruleEndText(r)?dl('hourglass',z?'結束':'Ends',ruleEndText(r)):''}
         ${r.remark?dl('note',z?'備註':'Note',escapeHtml(r.remark)):''}
         <div class="rcx-btns">
           <button class="tx-btn tx-btn-edit" onclick="openRecurringEdit('${r.id}')">${ic('edit')}${z?'編輯':'Edit'}</button>
@@ -7120,8 +7117,7 @@ function renderRecurringList(){
       <div class="rcx-ic" style="background:${tint};color:${col}">${inc?ic('income'):txIcon(r)}</div>
       <div class="rcx-main">
         <div class="rcx-top"><span class="rec-name">${escapeHtml(title)}</span>${pend?`<span class="rcx-pend">${pend} ${z?'待處理':'due'}</span>`:''}</div>
-        <div class="rcx-sub"><span class="rcx-freq">${freqLabel(r.freq)}</span>${r.private?privTag():`<span>${escapeHtml(payer)}</span>`}${ruleEndText(r)?`<span>${ruleEndText(r)}</span>`:''}</div>
-        <div class="rcx-when${off?'':' on'}">${when}</div>
+        <div class="rcx-sub">${state?`<span>${state}</span>`:''}<span class="rcx-freq">${freqLabel(r.freq)}</span>${r.private?privTag():`<span>${escapeHtml(payer)}</span>`}</div>
       </div>
       <div class="rcx-amt">${r.currency!==baseCur()?`<small>${r.currency}</small>`:''}${inc?'+':''}${fmt(r.amount,r.currency)}</div>
       <svg class="ic rcx-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
@@ -8559,10 +8555,6 @@ function fmtStamp(ms){
   const d=new Date(ms), p=n=>String(n).padStart(2,'0');
   const ymd=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
   return `${ymd} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-function fmtDateLong(s){
-  const d=new Date(s+'T00:00:00'); if(isNaN(d)) return s||'—';
-  return d.toLocaleDateString(window.UI_LANG==='zh'?'zh-HK':'en-AU',{weekday:_zh()?'long':'short',day:'numeric',month:'short',year:'numeric'});
 }
 function fmtDateShort(s){
   const d=new Date(s+'T00:00:00'); if(isNaN(d)) return s||'—';
